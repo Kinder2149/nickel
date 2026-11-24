@@ -1,5 +1,7 @@
 # CHANGELOG — Nickel
 
+## 2026-11-24 — Mise à plat (v7.7, lot 4) : statut unique En pause
+
 ## 2026-11-11 — Clôture de la mission « Jeu, missions 1 à 3 »
 - [DOC] Statut Close : police au maximum réparée, validée par Kinder le 2026-11-11, fusionnée dans main (c6ec4e4). « Publication Play Store » reste « En attente (1) ». Renvois aux annexes de la Revue remplacés par leurs verdicts.
 

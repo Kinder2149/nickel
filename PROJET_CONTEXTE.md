@@ -5,10 +5,10 @@
 > Créé le 2026-09-07 — Habitat pilote : appartement Val / Sam / Yo
 > La **section 4** contient les décisions figées inviolables.
 
-## STATUT — fait foi pour les statuts (lu par DevBoard)
+## STATUT — fait foi pour les statuts (lu par Pilotage et par le tableau de mission)
 
 ```
-STATUT DU PROJET : En développement
+STATUT DU PROJET : En pause
 MISSION : Jeu, missions 1 à 3 (accessibilité, boucle de la semaine, collections) — Close — police au maximum réparée, validée par Kinder le 2026-11-11, fusionnée dans main (c6ec4e4)
 MISSION : Publication Play Store, test fermé — En attente (1) — mise en attente le 2026-11-10 le temps de la réparation Jeu 1-3 (R29) ; reprise : test fermé, rien n'est envoyé sans l'accord de Kinder
 PHASE : 6 Implémentation
