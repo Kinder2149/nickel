@@ -18,7 +18,7 @@ PHASE : 6 Implémentation
   Étape : 3 Les tâches par pièce — Close — critère : chaque pièce se déplie sur toutes ses tâches avec leur état et « Fait », sauf celles déjà faites aujourd'hui
   Étape : 4 Notification « quelqu'un a fait une tâche » — Close — critère : un téléphone, application fermée, reçoit la notification quand un autre membre coche
   Étape : 5 Bloc « Mes notifications » — Close — critère : Paramètres montre ce qui est autorisé, mène au bon réglage et envoie une notification de test
-  Étape : 6 Nouvelle version en test fermé — Planifiée — critère : la nouvelle version et sa fiche corrigée sont envoyées dans la Play Console, après accord de Kinder
+  Étape : 6 Nouvelle version en test fermé — En cours — critère : la nouvelle version et sa fiche corrigée sont envoyées dans la Play Console, après accord de Kinder
   Étape : 7 Clôture — Planifiée — critère : vérification finale réussie sur les critères de fin du § 33
 MISSION : Publication Play Store, test fermé (étapes 1 et 2 closes, test fermé depuis le 27/10) — En attente (1)
 MISSION : Vérifications terrain (Mission A) — En attente (2)

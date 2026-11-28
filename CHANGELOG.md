@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-11-28 — Retour d'usage n°6, étape 6 (préparation) : version 1.2.0 (5001) prête, rien d'envoyé
+- [CODE] [DOC] Version 1.2.0+5001, paquet signé construit (`publication/app-release.aab`, même certificat que la 5000 ; seule autorisation ajoutée : réception des notifications). Fiche sans la bibliothèque d'astuces, notes de version, « Sécurité des données » avec l'identifiant d'appareil, 7 captures refaites (maison de démonstration supprimée), politique de confidentialité réécrite pour les notifications (**non mise en ligne**). `flutter analyze` sans problème. Restent, sur accord de Kinder : mise en ligne de la politique et envoi dans la Play Console.
+
 ## 2026-11-28 — Retour d'usage n°6, étape 5 : bloc « Mes notifications »
 - [CODE] Dans Paramètres, un seul bloc « Mes notifications » : notifications autorisées ou bloquées, batterie « sans limite » ou « peut les retarder » (relus au retour dans l'application), boutons vers les deux réglages Android, « Envoyer un test » (notification locale ; si bloquées, c'est dit), puis le rappel quotidien et l'interrupteur entre membres. Aucune permission ni dépendance ajoutée (lecture et ouverture des réglages dans `MainActivity.kt`). N1 : `flutter analyze` sans problème, 19 tests ciblés sur 19 (320 et 360 de large, police x1 à x2). N2 (1 passage, émulateur) : états bloquées / autorisées et batterie limitée / sans limite, deux écrans de réglage ouverts, notification de test reçue ; maison jetable supprimée.
 
