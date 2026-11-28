@@ -1,0 +1,526 @@
+// Accueil : les trois blocs À faire / Fait / À venir (§ 33), leurs listes et,
+// dessous, les tâches pièce par pièce.
+// Sans Firebase : tout arrive en paramètres.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import 'donnees.dart';
+import 'jeu.dart';
+import 'palette.dart';
+import 'widgets_fiche.dart';
+
+// ------------------------------------------------------------ classement
+
+/// Réalisation du jour de chaque tâche faite aujourd'hui. `realisations` est
+/// triée de la plus récente à la plus ancienne : la première trouvée gagne.
+Map<String, Map<String, dynamic>> faitesAujourdhui(List<Map<String, dynamic>> realisations) {
+  final aujourdhui = dateAujourdhui();
+  final faites = <String, Map<String, dynamic>>{};
+  for (final r in realisations) {
+    if (r['dateRealisation'] == aujourdhui) faites.putIfAbsent(r['tacheId'] as String, () => r);
+  }
+  return faites;
+}
+
+typedef ClassementTaches = ({
+  List<Map<String, dynamic>> aFaire,
+  List<Map<String, dynamic>> fait,
+  List<Map<String, dynamic>> aVenir,
+  Map<String, Map<String, dynamic>> faitesDuJour,
+  int enRetard,
+});
+
+/// Range chaque tâche dans un seul des trois blocs et trie les listes. Une
+/// coche encore annulable (`enAttente`) compte déjà comme faite.
+ClassementTaches classerTaches(
+  List<Map<String, dynamic>> taches, {
+  required List<Map<String, dynamic>> realisations,
+  required Set<String> enAttente,
+  required String Function(Map<String, dynamic>) nomPiece,
+}) {
+  final faitesDuJour = faitesAujourdhui(realisations);
+  final aFaire = <Map<String, dynamic>>[];
+  final fait = <Map<String, dynamic>>[];
+  final aVenir = <Map<String, dynamic>>[];
+
+  for (final t in taches) {
+    final id = t['id'] as String;
+    if (enAttente.contains(id) || faitesDuJour.containsKey(id)) {
+      fait.add(t);
+    } else if (statutTache(t) == 'avenir') {
+      aVenir.add(t);
+    } else {
+      aFaire.add(t);
+    }
+  }
+
+  int rang(Map<String, dynamic> t) => switch (statutTache(t)) {
+        'retard' => 0,
+        'aujourdhui' => 1,
+        _ => 2,
+      };
+
+  // Départage final par pièce puis par nom : le tri de Dart n'est pas
+  // stable, sans ça les lignes changent d'ordre à chaque mise à jour et
+  // "sautent" sous le doigt au moment de cocher.
+  int parPieceEtNom(Map<String, dynamic> a, Map<String, dynamic> b) {
+    final p = nomPiece(a).compareTo(nomPiece(b));
+    if (p != 0) return p;
+    return (a['nom'] as String).compareTo(b['nom'] as String);
+  }
+
+  aFaire.sort((a, b) {
+    final r = rang(a).compareTo(rang(b));
+    if (r != 0) return r;
+    final e = ((a['prochaineEcheance'] as String?) ?? '').compareTo((b['prochaineEcheance'] as String?) ?? '');
+    return e != 0 ? e : parPieceEtNom(a, b);
+  });
+  aVenir.sort((a, b) {
+    final e = (a['prochaineEcheance'] as String).compareTo(b['prochaineEcheance'] as String);
+    return e != 0 ? e : parPieceEtNom(a, b);
+  });
+  fait.sort(parPieceEtNom);
+
+  return (
+    aFaire: aFaire,
+    fait: fait,
+    aVenir: aVenir,
+    faitesDuJour: faitesDuJour,
+    enRetard: aFaire.where((t) => statutTache(t) == 'retard').length,
+  );
+}
+
+typedef TachesPiece = ({
+  String id,
+  String nom,
+  List<Map<String, dynamic>> taches,
+  int aFaire,
+  int enRetard,
+});
+
+/// Les mêmes tâches rangées par pièce, dans l'ordre de `pieces`. Dans une
+/// pièce : en retard, aujourd'hui ou jamais faites, à venir, puis faites
+/// aujourd'hui. Une pièce sans tâche n'apparaît pas ; une tâche sans pièce
+/// connue va dans « Autres », en dernier.
+List<TachesPiece> rangerParPiece(ClassementTaches c, List<Map<String, dynamic>> pieces) {
+  final connues = {for (final p in pieces) p['id'] as String};
+  final resultat = <TachesPiece>[];
+
+  void ajouter(String id, String nom, bool Function(Object?) ici) {
+    List<Map<String, dynamic>> filtrer(List<Map<String, dynamic>> l) => l.where((t) => ici(t['pieceId'])).toList();
+    final aFaire = filtrer(c.aFaire);
+    final taches = [...aFaire, ...filtrer(c.aVenir), ...filtrer(c.fait)];
+    if (taches.isEmpty) return;
+    resultat.add((id: id, nom: nom, taches: taches, aFaire: aFaire.length, enRetard: aFaire.where((t) => statutTache(t) == 'retard').length));
+  }
+
+  for (final p in pieces) {
+    ajouter(p['id'] as String, p['nom'] as String, (id) => id == p['id']);
+  }
+  ajouter('', 'Autres', (id) => !connues.contains(id));
+  return resultat;
+}
+
+// ------------------------------------------------- « Fait » avec annulation
+
+/// Le "Fait" est différé de quelques secondes pour permettre l'annulation
+/// sans jamais écrire puis effacer (décision du 2026-09-08, § 15 point 4).
+class FaitsEnAttente {
+  FaitsEnAttente({required this.surChangement});
+
+  static const delai = Duration(seconds: 5);
+
+  /// Appelé quand une coche est posée, annulée ou enregistrée.
+  final VoidCallback surChangement;
+
+  final Map<String, ({VoidCallback forcer, VoidCallback annuler})> _attentes = {};
+
+  Set<String> get ids => _attentes.keys.toSet();
+
+  bool contient(String tacheId) => _attentes.containsKey(tacheId);
+
+  /// Déjà faite aujourd'hui, coche annulable comprise : pas de second
+  /// « Fait » le même jour (D16).
+  bool dejaFaite(String tacheId, List<Map<String, dynamic>> realisations) =>
+      contient(tacheId) || faitesAujourdhui(realisations).containsKey(tacheId);
+
+  /// Pose une coche qui sera enregistrée à la fin du délai. Renvoie false,
+  /// sans rien faire, si la tâche est déjà faite aujourd'hui.
+  bool cocher(String tacheId, {required List<Map<String, dynamic>> realisations, required VoidCallback enregistrer}) {
+    if (dejaFaite(tacheId, realisations)) return false;
+    late final Timer minuteur;
+
+    void valider() {
+      if (_attentes.remove(tacheId) == null) return;
+      minuteur.cancel();
+      surChangement();
+      enregistrer();
+    }
+
+    minuteur = Timer(delai, valider);
+    _attentes[tacheId] = (
+      forcer: valider,
+      annuler: () {
+        minuteur.cancel();
+        _attentes.remove(tacheId);
+        surChangement();
+      },
+    );
+    surChangement();
+    return true;
+  }
+
+  void annuler(String tacheId) => _attentes[tacheId]?.annuler();
+
+  /// Enregistre tout de suite ce qui attend (on quitte l'écran).
+  void toutEnregistrer() {
+    // Copie de la liste : chaque enregistrement retire son entrée.
+    for (final a in _attentes.values.toList()) {
+      a.forcer();
+    }
+  }
+}
+
+// ----------------------------------------------------------------- écran
+
+enum BlocAccueil { aFaire, fait, aVenir }
+
+/// Les trois cases côte à côte, la liste de la case ouverte (une seule à la
+/// fois) puis les pièces, dépliables séparément. Rien n'est ouvert à
+/// l'ouverture de l'écran.
+class VueAccueil extends StatefulWidget {
+  const VueAccueil({
+    super.key,
+    required this.classement,
+    required this.pieces,
+    required this.enAttente,
+    required this.nomPiece,
+    required this.prenomMembre,
+    required this.surFait,
+    required this.surFiche,
+  });
+
+  final ClassementTaches classement;
+  final List<Map<String, dynamic>> pieces;
+  final FaitsEnAttente enAttente;
+  final String Function(Map<String, dynamic>) nomPiece;
+  final String? Function(String?) prenomMembre;
+  final ValueChanged<Map<String, dynamic>> surFait;
+  final ValueChanged<Map<String, dynamic>> surFiche;
+
+  @override
+  State<VueAccueil> createState() => _VueAccueilState();
+}
+
+class _VueAccueilState extends State<VueAccueil> {
+  BlocAccueil? _ouvert;
+  final Set<String> _depliees = {};
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.classement;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(22, 0, 22, 32),
+      children: [
+        BlocsAccueil(
+          aFaire: c.aFaire.length,
+          enRetard: c.enRetard,
+          fait: c.fait.length,
+          aVenir: c.aVenir.length,
+          ouvert: _ouvert,
+          surChoix: (bloc) => setState(() => _ouvert = _ouvert == bloc ? null : bloc),
+        ),
+        const SizedBox(height: 8),
+        ...switch (_ouvert) {
+          null => const <Widget>[],
+          BlocAccueil.aFaire => _liste(c.aFaire, 'Rien à faire pour l\'instant. 🎉', _ligneAFaire),
+          BlocAccueil.fait => _liste(c.fait, 'Rien de coché aujourd\'hui.', _ligneFait),
+          BlocAccueil.aVenir => _liste(c.aVenir, 'Rien de prévu.', _ligneAVenir),
+        },
+        const Divider(color: Palette.encre, thickness: 2, height: 24),
+        for (final piece in rangerParPiece(c, widget.pieces)) ..._piece(piece),
+      ],
+    );
+  }
+
+  List<Widget> _liste(List<Map<String, dynamic>> taches, String vide, Widget Function(Map<String, dynamic>) ligne) {
+    if (taches.isEmpty) {
+      return [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Text(vide, style: const TextStyle(color: Palette.encreDouce)),
+        ),
+      ];
+    }
+    return taches.map(ligne).toList();
+  }
+
+  /// En-tête de la pièce (nom et nombres) et, dépliée, toutes ses tâches.
+  List<Widget> _piece(TachesPiece piece) {
+    final depliee = _depliees.contains(piece.id);
+    return [
+      Semantics(
+        button: true,
+        expanded: depliee,
+        child: InkWell(
+          key: ValueKey('piece-${piece.id}'),
+          onTap: () => setState(() => depliee ? _depliees.remove(piece.id) : _depliees.add(piece.id)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(piece.nom, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Palette.encre)),
+                      const SizedBox(height: 2),
+                      Text.rich(
+                        TextSpan(
+                          text: piece.aFaire == 0 ? 'Rien à faire' : '${piece.aFaire} à faire',
+                          children: [
+                            if (piece.enRetard > 0) ...[
+                              const TextSpan(text: ' · '),
+                              TextSpan(text: '${piece.enRetard} en retard', style: const TextStyle(color: Palette.rouge)),
+                            ],
+                          ],
+                        ),
+                        style: const TextStyle(fontSize: 12, color: Palette.encreDouce),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(depliee ? Icons.expand_less : Icons.expand_more, color: Palette.encreDouce),
+              ],
+            ),
+          ),
+        ),
+      ),
+      if (depliee)
+        for (final t in piece.taches) _ligneDePiece(t),
+      const Divider(color: Palette.trait, height: 1),
+    ];
+  }
+
+  Widget _ligneDePiece(Map<String, dynamic> t) {
+    final id = t['id'] as String;
+    if (widget.enAttente.contient(id) || widget.classement.faitesDuJour.containsKey(id)) {
+      return _ligneFait(t, dansPiece: true);
+    }
+    return statutTache(t) == 'avenir' ? _ligneAVenir(t, dansPiece: true) : _ligneAFaire(t, dansPiece: true);
+  }
+
+  /// Sous-titre d'une ligne : l'état, suivi de la pièce hors de la vue par
+  /// pièce (où elle est déjà écrite au-dessus).
+  String _sousTitre(String etat, Map<String, dynamic> t, bool dansPiece) =>
+      [etat, if (!dansPiece) widget.nomPiece(t)].where((x) => x.isNotEmpty).join(' · ');
+
+  Widget _ligneAFaire(Map<String, dynamic> t, {bool dansPiece = false}) {
+    final statut = statutTache(t);
+    var etat = '';
+    var couleur = Palette.encreDouce;
+    if (statut == 'retard') {
+      final jours = _joursEntre(t['prochaineEcheance'] as String, dateAujourdhui());
+      etat = 'En retard de $jours j';
+      couleur = Palette.rouge;
+    } else if (statut == 'aujourdhui') {
+      etat = 'Aujourd\'hui';
+    } else if (dansPiece) {
+      etat = 'Jamais faite';
+    }
+    return _ligne(t, sousTitre: _sousTitre(etat, t, dansPiece), couleurSousTitre: couleur, caseAppuyee: true, bouton: _bouton('FAIT', () => widget.surFait(t)));
+  }
+
+  Widget _ligneFait(Map<String, dynamic> t, {bool dansPiece = false}) {
+    final id = t['id'] as String;
+    if (widget.enAttente.contient(id)) {
+      return _ligne(t, sousTitre: 'Fait · +${xpPourTache(t)} XP · annulable quelques secondes', bouton: _bouton('ANNULER', () => widget.enAttente.annuler(id)));
+    }
+    final par = widget.prenomMembre(widget.classement.faitesDuJour[id]?['realiseParId'] as String?);
+    final etat = par != null ? 'Fait par $par' : (dansPiece ? 'Fait' : '');
+    return _ligne(t, sousTitre: _sousTitre(etat, t, dansPiece), couleurSousTitre: Palette.vert);
+  }
+
+  Widget _ligneAVenir(Map<String, dynamic> t, {bool dansPiece = false}) {
+    final jours = _joursEntre(dateAujourdhui(), t['prochaineEcheance'] as String);
+    final quand = jours == 1 ? 'Demain' : 'Dans $jours j';
+    // Toujours cochable, même en avance (D7, règle héritée de la V1).
+    return _ligne(t, sousTitre: _sousTitre(quand, t, dansPiece), bouton: _bouton('FAIT', () => widget.surFait(t)));
+  }
+
+  Widget _ligne(Map<String, dynamic> t, {required String sousTitre, Color couleurSousTitre = Palette.encreDouce, bool caseAppuyee = false, Widget? bouton}) {
+    return LigneTache(
+      tache: t,
+      sousTitre: sousTitre,
+      couleurSousTitre: couleurSousTitre,
+      caseAppuyee: caseAppuyee,
+      bouton: bouton,
+      onTap: () => widget.surFiche(t),
+    );
+  }
+
+  Widget _bouton(String texte, VoidCallback surAppui) {
+    return OutlinedButton(
+      onPressed: surAppui,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: Palette.encre,
+        side: const BorderSide(color: Palette.encre, width: 1.5),
+        shape: const RoundedRectangleBorder(),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+      ),
+      child: Text(texte, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+    );
+  }
+
+  int _joursEntre(String de, String a) {
+    DateTime lire(String s) {
+      final x = s.split('-').map(int.parse).toList();
+      // UTC : un passage à l'heure d'été ne doit pas fausser le décompte.
+      return DateTime.utc(x[0], x[1], x[2]);
+    }
+
+    return lire(a).difference(lire(de)).inDays;
+  }
+}
+
+/// Les trois cases de même largeur : nombre bien visible et libellé. La case
+/// ouverte est pleine, les autres seulement entourées.
+class BlocsAccueil extends StatelessWidget {
+  const BlocsAccueil({
+    super.key,
+    required this.aFaire,
+    required this.enRetard,
+    required this.fait,
+    required this.aVenir,
+    required this.ouvert,
+    required this.surChoix,
+  });
+
+  final int aFaire;
+  final int enRetard;
+  final int fait;
+  final int aVenir;
+  final BlocAccueil? ouvert;
+  final ValueChanged<BlocAccueil> surChoix;
+
+  @override
+  Widget build(BuildContext context) {
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _case(BlocAccueil.aFaire, 'À faire', aFaire, enRetard > 0 ? Palette.rouge : Palette.encre, detail: enRetard > 0 ? '$enRetard en retard' : null),
+          const SizedBox(width: 8),
+          _case(BlocAccueil.fait, 'Fait', fait, Palette.vert),
+          const SizedBox(width: 8),
+          _case(BlocAccueil.aVenir, 'À venir', aVenir, Palette.encreDouce),
+        ],
+      ),
+    );
+  }
+
+  Widget _case(BlocAccueil bloc, String libelle, int nombre, Color couleur, {String? detail}) {
+    final choisie = ouvert == bloc;
+    final texte = choisie ? Palette.papier : couleur;
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: choisie,
+        child: Material(
+          key: ValueKey(bloc),
+          color: choisie ? couleur : Palette.papierClair,
+          child: InkWell(
+            onTap: () => surChoix(bloc),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+              decoration: BoxDecoration(border: Border.all(color: couleur, width: 2)),
+              child: Column(
+                children: [
+                  // Un grand nombre rétrécit au lieu de passer à la ligne.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('$nombre', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: texte)),
+                  ),
+                  Text(libelle, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: texte)),
+                  if (detail != null) Text(detail, textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: texte)),
+                  const Spacer(),
+                  Icon(choisie ? Icons.expand_less : Icons.expand_more, color: texte, size: 20),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Une tâche dans une liste : emoji, nom, sous-titre et son bouton (une coche
+/// verte quand il n'y en a pas). À grande police, le bouton passe dessous.
+class LigneTache extends StatelessWidget {
+  const LigneTache({
+    super.key,
+    required this.tache,
+    required this.sousTitre,
+    required this.onTap,
+    this.couleurSousTitre = Palette.encreDouce,
+    this.caseAppuyee = false,
+    this.bouton,
+  });
+
+  final Map<String, dynamic> tache;
+  final String sousTitre;
+  final Color couleurSousTitre;
+  final bool caseAppuyee;
+  final Widget? bouton;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final grande = grandePolice(context);
+    const coche = Padding(
+      padding: EdgeInsets.symmetric(horizontal: 12),
+      child: Icon(Icons.check, color: Palette.vert),
+    );
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Palette.papierClair,
+                border: Border.all(color: caseAppuyee ? Palette.encre : Palette.trait, width: caseAppuyee ? 2.5 : 1),
+              ),
+              // L'emoji est un dessin dans une case fixe : il ne grossit pas.
+              child: Text((tache['emoji'] as String?) ?? emojiParDefaut, textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 20)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(tache['nom'] as String, style: const TextStyle(fontWeight: FontWeight.w600, color: Palette.encre)),
+                  if (sousTitre.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(sousTitre, style: TextStyle(fontSize: 12, color: couleurSousTitre)),
+                    ),
+                  if (grande && bouton != null) Padding(padding: const EdgeInsets.only(top: 6), child: bouton),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            if (bouton == null) coche else if (!grande) bouton!,
+          ],
+        ),
+      ),
+    );
+  }
+}

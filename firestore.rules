@@ -112,6 +112,23 @@ service cloud.firestore {
       }
     }
 
+    // Notification « un membre a fait une tâche » (D14, § 33). Un document
+    // par téléphone (id = uid de l'appareil) : son jeton de notification et
+    // la liste des maisons de ce téléphone. Chacun n'écrit que le sien ;
+    // PERSONNE ne le lit depuis l'application, pas même son propriétaire :
+    // seul le programme serveur (fonction prevenirMembres) le lit.
+    match /appareils/{uid} {
+      allow create, update: if estAuthentifie() && request.auth.uid == uid &&
+        request.resource.data.keys().hasOnly(['jeton', 'maisons', 'majLe']) &&
+        request.resource.data.jeton is string &&
+        request.resource.data.jeton.size() > 0 &&
+        request.resource.data.jeton.size() < 4096 &&
+        request.resource.data.maisons is list &&
+        request.resource.data.maisons.size() <= 50;
+      allow delete: if estAuthentifie() && request.auth.uid == uid;
+      allow read: if false;
+    }
+
     // Tout le reste est refusé : si un jour une collection inattendue
     // apparaît dans le code, elle échouera bruyamment plutôt que
     // d'ouvrir silencieusement la base.

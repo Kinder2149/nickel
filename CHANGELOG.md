@@ -1,5 +1,36 @@
 # CHANGELOG — Nickel
 
+## 2026-11-28 — Retour d'usage n°6, clôture : vérifié, en attente de la capture de Kinder
+- [CHECK] N3 : analyse propre, 136 tests de l'application, 6 du serveur, 5 des règles, paquet construit. Vérification finale par une session neuve (émulateur, 1.2.0) : 11 critères sur 11 et contrôle rapide réussis ; limite : second membre simulé et un seul appareil, pas deux vrais téléphones. Graphify : aucune carte dans le projet, rien à mettre à jour.
+- [DOC] Bilan : menu Maison / Équipe / Mon profil, bibliothèque d'astuces retirée, trois blocs et tâches par pièce à l'accueil, notification quand un membre fait une tâche, bloc « Mes notifications ». Play Console : publication constatée le 28/11, plus de modification en attente. Défauts notés hors critères (déjà en 1.1.0) : écran « MODIFIER » du profil, « Bonjour » après changement de prénom. Reste : accord de fusion, test final de Kinder.
+
+## 2026-11-28 — Retour d'usage n°6, étape 6 : 1.2.0 (5001) envoyée pour examen
+- [DOC] Sur accord de Kinder : politique de confidentialité en ligne (datée du 28/11) ; Play Console : 4 modifications envoyées pour examen (version 1.2.0 (5001) en test fermé, description, captures, « Sécurité des données » avec l'identifiant d'appareil), fiche déclarée sans élément généré par IA. Fichier .aab déposé par Kinder. Examen Google en cours.
+
+## 2026-11-28 — Retour d'usage n°6, étape 6 (préparation) : version 1.2.0 (5001) prête, rien d'envoyé
+- [CODE] [DOC] Version 1.2.0+5001, paquet signé construit (`publication/app-release.aab`, même certificat que la 5000 ; seule autorisation ajoutée : réception des notifications). Fiche sans la bibliothèque d'astuces, notes de version, « Sécurité des données » avec l'identifiant d'appareil, 7 captures refaites (maison de démonstration supprimée), politique de confidentialité réécrite pour les notifications (**non mise en ligne**). `flutter analyze` sans problème. Restent, sur accord de Kinder : mise en ligne de la politique et envoi dans la Play Console.
+
+## 2026-11-28 — Retour d'usage n°6, étape 5 : bloc « Mes notifications »
+- [CODE] Dans Paramètres, un seul bloc « Mes notifications » : notifications autorisées ou bloquées, batterie « sans limite » ou « peut les retarder » (relus au retour dans l'application), boutons vers les deux réglages Android, « Envoyer un test » (notification locale ; si bloquées, c'est dit), puis le rappel quotidien et l'interrupteur entre membres. Aucune permission ni dépendance ajoutée (lecture et ouverture des réglages dans `MainActivity.kt`). N1 : `flutter analyze` sans problème, 19 tests ciblés sur 19 (320 et 360 de large, police x1 à x2). N2 (1 passage, émulateur) : états bloquées / autorisées et batterie limitée / sans limite, deux écrans de réglage ouverts, notification de test reçue ; maison jetable supprimée.
+
+## 2026-11-28 — Retour d'usage n°6, étape 4 : notification « quelqu'un a fait une tâche »
+- [CODE] [SERVEUR] Interrupteur « Me prévenir quand un membre fait une tâche » dans Paramètres (éteint par défaut, propre au téléphone, autorisation Android demandée, refus dit clairement) ; premier programme côté serveur `functions/` (fonction `prevenirMembres`, europe-west1, 2 instances au plus) : « [prénom] a fait N tâche(s) aujourd'hui, dernière : [tâche] », une par membre, remplacée à chaque coche, jamais à l'auteur ; jetons dans `appareils/{uid}` (écrits par leur seul propriétaire, lus par personne), retirés à l'extinction, suivis à chaque changement de maison, nettoyés s'ils sont invalides. Déployés : fonction et règles (ajout seul). N1 : `flutter analyze` sans problème, 8 tests d'écran, 6 tests de logique, 5 tests de règles sur émulateur Firestore. N2 (1 passage) : émulateur application balayée, notification reçue puis remplacée (« 2 tâches »), rien pour l'auteur, rien après extinction.
+
+## 2026-11-28 — Retour d'usage n°6, étape 3 : les tâches par pièce
+- [CODE] Sous les trois blocs, les pièces repliées avec leur nombre à faire et en retard ; dépliée : toutes ses tâches (en retard d'abord, faites aujourd'hui en dernier) avec leur état et « Fait », sauf celles faites aujourd'hui (D16) ; tâche sans pièce connue dans « Autres ». `flutter analyze` sans problème, tests ciblés 46 sur 46.
+
+## 2026-11-28 — Retour d'usage n°6, étape 2 : trois blocs en haut de l'accueil
+- [CODE] « À faire », « Fait », « À venir » en trois cases sur une ligne avec leur nombre (retard en rouge) ; une seule liste ouverte à la fois, aucune à l'ouverture ; « Fait » et annulation inchangés, pas de second « Fait » le jour même (D16, y compris depuis la fiche) ; nouveau `widgets_accueil.dart`. `flutter analyze` sans problème, tests ciblés 57 sur 57.
+
+## 2026-11-28 — Retour d'usage n°6, étape 1 : menu du bas et retrait de la bibliothèque
+- [CODE] Menu « Maison, Équipe, Mon profil » (troisième onglet : sa propre fiche, sans flèche retour) ; bouton « Mon profil » retiré de Paramètres ; bibliothèque d'astuces et page Sécurité supprimées (D15), le champ astuce d'une tâche reste. `flutter analyze` sans problème, tests ciblés 73 sur 73.
+
+## 2026-11-28 — Retour d'usage n°6, étape 0 : version publiée et travail en cours réunis
+- [GIT] `systeme-v8` puis `publication-test-ferme` fusionnées dans `main` (accord écrit de Kinder), puis `main` dans `nickel-retour-6`. Version 1.1.0+5000. `flutter analyze` sans problème, `flutter test` 84 sur 84. Aucun code modifié hors fusion.
+
+## 2026-11-28 — Retour d'usage n°6 : cadrage et plan validés (« Plan prêt »)
+- [DOC] Décisions D14 à D16 (notification entre membres et forfait Blaze, suppression des astuces, pas de second « Fait » le même jour) ; plan en 8 étapes au § 33. Aucun code touché.
+
 ## 2026-11-28 — Statuts à jour (chantier final, étape 1)
 - Publication Play Store : étape 2 close (constat Play Console : test fermé depuis le 27/10) ; mission toujours « En attente (1) ». Ligne « Publié » ajoutée en section 1.
 

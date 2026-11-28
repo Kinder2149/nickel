@@ -90,7 +90,7 @@ class CarteMembre extends StatelessWidget {
       );
 }
 
-/// Menu du bas (Maison, Équipe, Astuces) : mis en widget pour être testé.
+/// Menu du bas (Maison, Équipe, Mon profil) : mis en widget pour être testé.
 class MenuBas extends StatelessWidget {
   const MenuBas({super.key, required this.onglet, required this.onChoix, required this.questesPretes});
 
@@ -117,9 +117,9 @@ class MenuBas extends StatelessWidget {
           label: 'Équipe',
         ),
         const NavigationDestination(
-          icon: Icon(Icons.lightbulb_outline, color: Palette.encreDouce),
-          selectedIcon: Icon(Icons.lightbulb, color: Palette.papier),
-          label: 'Astuces',
+          icon: Icon(Icons.person_outline, color: Palette.encreDouce),
+          selectedIcon: Icon(Icons.person, color: Palette.papier),
+          label: 'Mon profil',
         ),
       ],
     );

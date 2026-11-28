@@ -344,6 +344,20 @@ Future<void> enregistrerRealisation(
   await lot.commit();
 }
 
+/// Inscrit ce téléphone pour la notification « un membre a fait une tâche »
+/// (D14) : son jeton de notification et ses maisons. Un document par
+/// téléphone (id = uid) ; les règles interdisent à quiconque de le lire, seul
+/// le programme serveur s'en sert.
+Future<void> enregistrerAppareil(String uid, String jeton, List<String> maisons) =>
+    _db.collection('appareils').doc(uid).set({
+      'jeton': jeton,
+      'maisons': maisons,
+      'majLe': DateTime.now().toIso8601String(),
+    });
+
+/// Désinscrit ce téléphone : plus aucune notification de ce type.
+Future<void> supprimerAppareil(String uid) => _db.collection('appareils').doc(uid).delete();
+
 /// Supprime une Réalisation cochée par erreur (règle figée "jamais
 /// supprimée" levée le 2026-09-10, § 19) et recalcule l'échéance de la
 /// tâche : dernière réalisation restante + fréquence actuelle, ou "à faire"

@@ -6,16 +6,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'catalogue_distant.dart';
 import 'donnees.dart';
 import 'ecran_accueil.dart';
-import 'ecran_astuces.dart';
 import 'ecran_equipe.dart';
+import 'ecran_fiche.dart';
 import 'jeu.dart';
 import 'quetes.dart';
 import 'palette.dart';
 import 'widgets_equipe.dart';
 
-/// Les trois portes de l'app (§ 21, § 25) : je fais ce qui est à faire chez
-/// moi, je vois où en est l'équipe, ou je cherche une astuce. L'accueil reste la vitrine — les
-/// astuces sont un second temps, jamais le premier écran.
+/// Les trois portes de l'app (§ 25, § 33) : je fais ce qui est à faire chez
+/// moi, je vois où en est l'équipe, ou je regarde mon profil. L'accueil reste
+/// le premier écran.
 class EcranRacine extends StatefulWidget {
   const EcranRacine({super.key, required this.profil, required this.maisonId});
 
@@ -186,13 +186,13 @@ class _EcranRacineState extends State<EcranRacine> {
     return Scaffold(
       // IndexedStack : revenir sur l'accueil ne recharge pas la maison, et
       // un "Fait" en attente d'annulation n'est pas interrompu par un
-      // aller-retour vers les astuces.
+      // aller-retour vers un autre onglet.
       body: IndexedStack(
         index: _onglet,
         children: [
           EcranAccueil(profil: widget.profil, maisonId: widget.maisonId),
           EcranEquipe(profil: widget.profil, maisonId: widget.maisonId),
-          const EcranAstuces(),
+          EcranFiche(maisonId: widget.maisonId, profil: widget.profil, membreId: widget.profil.id, enOnglet: true),
         ],
       ),
       bottomNavigationBar: MenuBas(onglet: _onglet, onChoix: (i) => setState(() => _onglet = i), questesPretes: _questesPretes),

@@ -13,6 +13,226 @@ import 'notifications.dart';
 import 'palette.dart';
 import 'stockage_local.dart';
 
+/// Interrupteur « Me prévenir quand un membre fait une tâche » (D14) :
+/// éteint par défaut, propre à ce téléphone, vaut pour toutes ses maisons.
+/// L'allumer demande l'autorisation Android ; refusée, on le dit clairement
+/// et l'interrupteur reste éteint.
+class ReglageNotificationsMembres extends StatefulWidget {
+  const ReglageNotificationsMembres({super.key, this.services = const ServicesNotificationsMembres()});
+
+  final ServicesNotificationsMembres services;
+
+  @override
+  State<ReglageNotificationsMembres> createState() => _ReglageNotificationsMembresState();
+}
+
+class _ReglageNotificationsMembresState extends State<ReglageNotificationsMembres> {
+  bool _actif = false;
+  bool _enCours = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.services.lireReglage().then((v) {
+      if (mounted) setState(() => _actif = v);
+    });
+  }
+
+  Future<void> _changer(bool allumer) async {
+    setState(() => _enCours = true);
+    try {
+      if (!allumer) {
+        await widget.services.eteindre();
+        if (mounted) setState(() => _actif = false);
+        return;
+      }
+      if (!await widget.services.demanderAutorisation()) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Notifications refusées : Nickel ne peut pas vous prévenir. '
+              'Autorisez-les dans les réglages Android (Applications, Nickel, Notifications), puis rallumez.'),
+          backgroundColor: Palette.rouge,
+          duration: Duration(seconds: 8),
+        ));
+        return;
+      }
+      await widget.services.allumer();
+      if (!mounted) return;
+      setState(() => _actif = true);
+      signalerSucces(context, 'C\'est noté : vous serez prévenu quand un membre fait une tâche.');
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('La notification n\'a pas été allumée. ${texteErreur(e)}'),
+        backgroundColor: Palette.rouge,
+        duration: const Duration(seconds: 6),
+      ));
+    } finally {
+      if (mounted) setState(() => _enCours = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      activeThumbColor: Palette.papier,
+      activeTrackColor: Palette.encre,
+      value: _actif,
+      onChanged: _enCours ? null : _changer,
+      title: const Text('Me prévenir quand un membre fait une tâche', style: TextStyle(color: Palette.encre)),
+      subtitle: const Text(
+        'Une seule notification par membre, mise à jour à chaque tâche, même application fermée. '
+        'Vaut pour toutes vos maisons sur ce téléphone.',
+        style: TextStyle(fontSize: 12, color: Palette.encreFaible),
+      ),
+    );
+  }
+}
+
+/// Haut du bloc « Mes notifications » : ce que le téléphone autorise, les
+/// boutons vers ses réglages et le test. Relu au retour dans l'application.
+class EtatNotifications extends StatefulWidget {
+  const EtatNotifications({super.key, this.services = const ServicesEtatNotifications()});
+
+  final ServicesEtatNotifications services;
+
+  @override
+  State<EtatNotifications> createState() => _EtatNotificationsState();
+}
+
+class _EtatNotificationsState extends State<EtatNotifications> with WidgetsBindingObserver {
+  EtatTelephone? _etat;
+  bool _illisible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _lire();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _lire();
+  }
+
+  Future<EtatTelephone?> _lire() async {
+    EtatTelephone? etat;
+    try {
+      etat = await widget.services.lire();
+    } catch (_) {}
+    if (mounted) {
+      setState(() {
+        _etat = etat;
+        _illisible = etat == null;
+      });
+    }
+    return etat;
+  }
+
+  void _dire(String texte, {bool erreur = false}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(texte),
+      backgroundColor: erreur ? Palette.rouge : null,
+      duration: const Duration(seconds: 6),
+    ));
+  }
+
+  Future<void> _ouvrir(Future<void> Function() reglage) async {
+    try {
+      await reglage();
+    } catch (_) {
+      _dire('Impossible d\'ouvrir ce réglage. Passez par les réglages du téléphone : Applications, Nickel.', erreur: true);
+    }
+  }
+
+  Future<void> _tester() async {
+    final etat = await _lire();
+    if (etat != null && !etat.autorisees) {
+      _dire('Test non envoyé : les notifications sont bloquées. Autorisez-les avec « Réglages des notifications ».', erreur: true);
+      return;
+    }
+    try {
+      await widget.services.envoyerTest();
+      _dire('Test envoyé : la notification doit apparaître en haut de l\'écran.');
+    } catch (e) {
+      _dire('Le test n\'a pas pu être envoyé. ${texteErreur(e)}', erreur: true);
+    }
+  }
+
+  Widget _ligne(IconData icone, String texte, bool alerte) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            Icon(icone, size: 20, color: alerte ? Palette.rouge : Palette.encreDouce),
+            const SizedBox(width: 12),
+            Expanded(child: Text(texte, style: TextStyle(color: alerte ? Palette.rouge : Palette.encre))),
+          ],
+        ),
+      );
+
+  Widget _bouton(String texte, VoidCallback action) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: OutlinedButton(
+          onPressed: action,
+          style: boutonSecondaire().copyWith(padding: const WidgetStatePropertyAll(EdgeInsets.all(12))),
+          child: Text(texte, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final etat = _etat;
+    const aide = TextStyle(fontSize: 12, color: Palette.encreFaible);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (etat == null)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Text(
+              _illisible ? 'L\'état des notifications n\'a pas pu être lu.' : 'Lecture des réglages du téléphone…',
+              style: aide,
+            ),
+          )
+        else ...[
+          _ligne(
+            etat.autorisees ? Icons.notifications_active_outlined : Icons.notifications_off_outlined,
+            etat.autorisees ? 'Notifications : autorisées' : 'Notifications : bloquées',
+            !etat.autorisees,
+          ),
+          _ligne(
+            etat.batterieSansLimite ? Icons.battery_full : Icons.battery_alert_outlined,
+            etat.batterieSansLimite ? 'Batterie : sans limite' : 'Batterie : peut les retarder',
+            false,
+          ),
+        ],
+        _bouton('Réglages des notifications', () => _ouvrir(widget.services.ouvrirReglagesNotifications)),
+        _bouton('Réglages de la batterie', () => _ouvrir(widget.services.ouvrirReglagesBatterie)),
+        const Text(
+          'Pour la batterie : dans l\'écran qui s\'ouvre, touchez la ligne sur la batterie, puis choisissez « Sans restriction » '
+          '(parfois après « Utilisation en arrière-plan » ; les mots varient selon le téléphone).',
+          style: aide,
+        ),
+        const SizedBox(height: 6),
+        _bouton('Envoyer un test', _tester),
+        const Text(
+          'Le test vérifie que ce téléphone affiche les notifications de Nickel, pas qu\'il reçoit celles des autres membres.',
+          style: aide,
+        ),
+      ],
+    );
+  }
+}
+
 /// Écran "Paramètres" : code d'invitation (déplacé ici depuis l'accueil,
 /// § 19), "Historique", "Pièces et tâches", membres (avec "Retirer") et
 /// "Quitter cette maison". Toutes les tâches sont désormais sur l'accueil,
@@ -299,16 +519,6 @@ class _EcranParametresState extends State<EcranParametres> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          OutlinedButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => EcranFiche(maisonId: widget.maisonId, profil: widget.profil, membreId: widget.profil.id),
-              ),
-            ),
-            style: boutonSecondaire(),
-            child: const Text('MON PROFIL', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1)),
-          ),
           const SizedBox(height: 24),
           const Text('Mes maisons', style: TextStyle(fontWeight: FontWeight.w600, color: Palette.encreDouce)),
           const SizedBox(height: 4),
@@ -328,7 +538,10 @@ class _EcranParametresState extends State<EcranParametres> {
             child: const Text('+ AJOUTER OU REJOINDRE UNE MAISON', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1)),
           ),
           const SizedBox(height: 28),
-          const Text('Rappel quotidien', style: TextStyle(fontWeight: FontWeight.w600, color: Palette.encreDouce)),
+          const Text('Mes notifications', style: TextStyle(fontWeight: FontWeight.w600, color: Palette.encreDouce)),
+          const SizedBox(height: 4),
+          const EtatNotifications(),
+          const SizedBox(height: 8),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             activeThumbColor: Palette.papier,
@@ -363,6 +576,7 @@ class _EcranParametresState extends State<EcranParametres> {
               child: const Text('Voir ce que ça donne maintenant', style: TextStyle(color: Palette.encreDouce)),
             ),
           ],
+          const ReglageNotificationsMembres(),
           const SizedBox(height: 28),
           const Text('Cette maison', style: TextStyle(fontWeight: FontWeight.w600, color: Palette.encreDouce)),
           const SizedBox(height: 8),

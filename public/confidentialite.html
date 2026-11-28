@@ -19,7 +19,7 @@
 <body>
 <main>
   <h1>Nickel — Politique de confidentialité</h1>
-  <p class="date">Dernière mise à jour : 10 octobre 2026</p>
+  <p class="date">Dernière mise à jour : 28 novembre 2026</p>
 
   <p>Nickel est une application gratuite pour organiser le ménage d'une maison partagée : chaque membre voit les tâches à faire, coche ce qu'il a fait, et la maison progresse ensemble. Cette page explique quelles données l'application utilise et pourquoi.</p>
 
@@ -32,22 +32,30 @@
     <li><strong>Votre maison</strong> : son nom, son code d'invitation, ses pièces et ses tâches (nom, fréquence, produit, astuce…).</li>
     <li><strong>Les tâches faites</strong> : quelle tâche, quel jour, à quelle heure et par quel membre.</li>
     <li><strong>La progression du jeu</strong> : points d'expérience, Bulles (monnaie virtuelle gagnée en jouant, jamais achetée), objets obtenus, quêtes et succès.</li>
-    <li><strong>Sur votre téléphone seulement</strong> : vos réglages (heure du rappel quotidien, maison affichée).</li>
+    <li><strong>Seulement si vous allumez « Me prévenir quand un membre fait une tâche »</strong> : le jeton de notification de votre téléphone (un identifiant technique qui permet de lui envoyer un message), la liste des maisons présentes sur ce téléphone et la date de cette inscription, rattachés à votre identifiant anonyme.</li>
+    <li><strong>Sur votre téléphone seulement</strong> : vos réglages (heure du rappel quotidien, interrupteurs de notification, maison affichée). L'état des autorisations Android montré dans « Mes notifications » (notifications, batterie) est lu sur place et n'est pas envoyé.</li>
   </ul>
   <p>Nickel ne collecte pas votre position, vos contacts, vos photos, ni aucune donnée de santé ou de paiement. Il n'y a ni publicité, ni outil de mesure d'audience, ni achat intégré.</p>
 
   <h2>Qui voit ces données</h2>
   <p>Les données d'une maison sont visibles uniquement par ses membres, c'est-à-dire les personnes qui ont reçu son code d'invitation. Elles ne sont ni vendues, ni louées, ni partagées avec des tiers à des fins commerciales.</p>
-  <p>Elles sont stockées chez Google Firebase (Cloud Firestore), le service technique qui permet de les synchroniser entre les téléphones de la maison. Les échanges entre l'application et Firebase sont chiffrés.</p>
+  <p>Elles sont stockées chez Google Firebase (Cloud Firestore), le service technique qui permet de les synchroniser entre les téléphones de la maison. Pour les notifications entre membres, un programme de Nickel hébergé chez Google (Cloud Functions) prépare le message et le service de notification de Google (Firebase Cloud Messaging, qui utilise un identifiant d'installation) l'achemine. Les échanges entre l'application et Firebase sont chiffrés.</p>
+  <p>Le jeton de notification et la liste des maisons ne sont lisibles ni par les autres membres ni par l'application : seul ce programme les lit.</p>
 
   <h2>Notifications</h2>
-  <p>Si vous activez le rappel quotidien, une notification locale vous indique le nombre de tâches à faire. Elle est calculée sur votre téléphone ; aucune notification ne vous est envoyée de l'extérieur.</p>
+  <p>Les deux notifications de Nickel sont éteintes tant que vous ne les allumez pas, dans Paramètres.</p>
+  <ul>
+    <li><strong>Le rappel quotidien</strong> indique le nombre de tâches à faire. Il est calculé et affiché par votre téléphone.</li>
+    <li><strong>« Me prévenir quand un membre fait une tâche »</strong> : quand un autre membre coche une tâche, votre téléphone reçoit, même application fermée, un message avec le nom de la maison, le prénom de ce membre, le nombre de tâches qu'il a faites dans la journée et le nom de la dernière.</li>
+  </ul>
+  <p>De la même façon, quand vous cochez une tâche, les membres de la maison qui ont allumé cette notification reçoivent votre prénom et le nom de la tâche, que la vôtre soit allumée ou non. Le message peut s'afficher sur leur écran verrouillé, selon les réglages de leur téléphone.</p>
 
   <h2>Supprimer vos données</h2>
   <ul>
+    <li><strong>Éteindre « Me prévenir quand un membre fait une tâche »</strong> supprime le jeton de notification et la liste des maisons enregistrés (sans réseau : dès son retour).</li>
     <li><strong>Quitter une maison</strong> (Paramètres → Quitter cette maison) retire votre profil de cette maison.</li>
     <li><strong>Supprimer une maison</strong> (Paramètres → Supprimer cette maison) efface définitivement ses pièces, ses tâches et son historique, pour tous ses membres.</li>
-    <li>Désinstaller l'application efface les réglages enregistrés sur le téléphone.</li>
+    <li>Désinstaller l'application efface les réglages enregistrés sur le téléphone. Si la notification entre membres était allumée, éteignez-la avant : sinon son inscription n'est supprimée que lorsqu'un envoi ultérieur constate que le jeton n'est plus valable, ou sur demande.</li>
     <li>Pour toute autre demande (accès, correction, suppression), écrivez à l'adresse ci-dessous : nous répondons sous 30 jours.</li>
   </ul>
 

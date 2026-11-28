@@ -8,20 +8,30 @@
 ## STATUT — fait foi pour les statuts (lu par Pilotage et par le tableau de mission)
 
 ```
-STATUT DU PROJET : En pause
-MISSION : Jeu, missions 1 à 3 (accessibilité, boucle de la semaine, collections) — Close
-  Détail : police au maximum réparée, validée par Kinder le 2026-11-11, fusionnée dans main (c6ec4e4)
-MISSION : Publication Play Store, test fermé (mise en attente le 2026-11-10 le temps de la réparation Jeu 1-3, R29 ; reprise : rien n'est envoyé sans l'accord de Kinder) — En attente (1)
-PHASE : 6 Implémentation
-  Étape : 1 Préparation (valeurs, images, confidentialité) — Close — critère : tout est prêt dans publication/PUBLICATION_PLAYSTORE.md
-  Étape : 2 Saisie dans la Play Console avec Chrome — Close — critère : constat Play Console du 2026-11-28 : application en test fermé ; l'application « Nickel » est créée dans la Play Console, la fiche et les questionnaires sont remplis, une version 1.1.0 (5000) est prête à envoyer en test fermé (piste Alpha, liste de testeurs existante) ; rien n'est envoyé sans l'accord de Kinder (d'après publication/PUBLICATION_PLAYSTORE.md §6, à valider au cadrage)
-MISSION : Retour d'usage n°5 (formulaires guidés, messages d'erreur, historique) — Close
-  Détail : validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance); vérifié à l'écran sur émulateur, 4 critères sur 4 réussis : champs vides en rouge avec leur phrase, « Historique de cette tâche » avec « N j après » (rouge au-delà de la fréquence), « Dernières réalisations » dans Équipe, plus de bouton Historique dans Paramètres
-MISSION : Jeu, mission 4 (objets permanents remplacés) — Close
+STATUT DU PROJET : Actif
+MISSION : Retour d'usage n°6 (notifications, vue des tâches, menu du bas) — En attente de ma capture
+  Détail : vérification finale réussie le 2026-11-28 (11 critères sur 11, émulateur) ; 1.2.0 (5001) publiée en test fermé ; fusion dans main en attente de l'accord de Kinder ; test final de Kinder sur deux vrais téléphones à faire
+CAPTURE : aucune
+PHASE : Clôture
+  Étape : 0 Réunir la version publiée et le travail en cours — Close — critère : la version 1.1.0 (5000) et les statuts à jour sont dans la même base, analyse et tests au vert
+  Étape : 1 Menu du bas — Close — critère : le menu affiche Maison, Équipe, Mon profil ; Paramètres n'a plus de bouton Mon profil
+  Étape : 2 Les trois blocs en haut de l'accueil — Close — critère : À faire, Fait, À venir sur une ligne avec leur nombre, chacun ouvre sa liste
+  Étape : 3 Les tâches par pièce — Close — critère : chaque pièce se déplie sur toutes ses tâches avec leur état et « Fait », sauf celles déjà faites aujourd'hui
+  Étape : 4 Notification « quelqu'un a fait une tâche » — Close — critère : un téléphone, application fermée, reçoit la notification quand un autre membre coche
+  Étape : 5 Bloc « Mes notifications » — Close — critère : Paramètres montre ce qui est autorisé, mène au bon réglage et envoie une notification de test
+  Étape : 6 Nouvelle version en test fermé — Close — critère : la nouvelle version et sa fiche corrigée sont envoyées dans la Play Console, après accord de Kinder
+  Étape : 7 Clôture — Close — critère : vérification finale réussie sur les critères de fin du § 33
+MISSION : Publication Play Store, test fermé (étapes 1 et 2 closes, test fermé depuis le 27/10) — En attente (1)
 MISSION : Vérifications terrain (Mission A) — En attente (2)
   Détail : statut d'origine « Plan validé » (hors liste)
+MISSION : Jeu, missions 1 à 3 (accessibilité, boucle de la semaine, collections) — Close
+  Détail : police au maximum réparée, validée par Kinder le 2026-11-11, fusionnée dans main (c6ec4e4)
+MISSION : Retour d'usage n°5 (formulaires guidés, messages d'erreur, historique) — Close
+  Détail : validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance)
+MISSION : Jeu, mission 4 (objets permanents remplacés) — Close
 IDÉES PARQUÉES :
-  - Lier une tâche à sa fiche d'astuce (Mission B)
+  - Profil : réparer l'écran « MODIFIER » (avatars blancs et décalés, couvertures vides) et le « Bonjour » qui garde l'ancien prénom jusqu'au redémarrage (défauts déjà présents en 1.1.0)
+  - Avant la production : aligner la phrase de confidentialité « visibles uniquement par ses membres » sur les règles d'accès réelles
   - Enrichir produits et astuces du modèle (Mission C)
   - Refonte du modèle de tâches (Mission D)
   - Objets de la Saison 1 inspirés de Game of Thrones, à traiter avant la production
@@ -131,6 +141,9 @@ Ces décisions ne se rouvrent pas sans décision explicite de Kinder.
 | D11 | `responsablePrevu` existe dans le modèle, mais **aucune interface d'attribution en V1**. | Les 35 tâches réelles sont toutes à "aucun". Le pilote teste si l'attribution est nécessaire |
 | D12 | Produit et méthode fusionnés en **un seul champ texte** `commentFaire`. | Reste dans D4 (pas d'entité Produit) sans jeter le travail de recherche |
 | D13 | **PWA** (app web installable sur l'écran d'accueil), hébergée sur Firebase Hosting. | Pas de store, pas de compte développeur, mise à jour par redéploiement, iPhone + Android identiques |
+| D14 | (2026-11-28) **Notification « un membre a fait une tâche »**, réglable sur chaque téléphone, éteinte par défaut ; une seule notification par personne, mise à jour au fil des coches. Forfait Firebase Blaze accepté. Remplace le refus du § 20 et le « sans Cloud Function » (§ 15 point 5). | Voir quand le ménage est fait sans ouvrir l'app |
+| D15 | (2026-11-28) **Bibliothèque d'astuces supprimée** (onglet, page Sécurité, contenu) ; « Mon profil » prend sa place dans le menu. Le champ astuce d'une tâche reste. Remplace « deux portes » (§ 21) ; abandonne la Mission B. | L'onglet ne sert pas |
+| D16 | (2026-11-28) **Une tâche déjà faite aujourd'hui ne se coche pas une seconde fois** ; toutes les autres restent cochables (D7). | Éviter les points gagnés deux fois |
 
 ### Hors périmètre V1 — reporté
 
@@ -199,6 +212,12 @@ Trois collections à plat. Pas de sous-collections, pas d'imbrication : un seul 
 Firestore synchronise en temps réel et gère le mode hors connexion nativement (cache local, envoi différé à la reconnexion). **Aucun code de synchronisation à écrire.**
 
 Sur le seul conflit réellement possible — deux habitants cochent la même tâche en même temps — le comportement est acceptable sans traitement particulier : deux Réalisations sont enregistrées (les deux sont vraies, les deux personnes l'ont bien fait), et `prochaineEcheance` prend la dernière valeur écrite. Les deux valeurs étant identiques ou à quelques secondes d'écart, l'effet est nul.
+
+---
+
+### Ajout du 2026-11-28 — notifications entre membres (D14)
+
+La description ci-dessus est celle de la V1 (l'application est depuis reconstruite en Flutter, § 18). Le retour d'usage n°6 ajoute un seul élément côté serveur : le programme `functions/` (fonction `prevenirMembres`, Europe), déclenché à chaque tâche cochée, qui envoie la notification aux autres membres. Chaque téléphone qui a allumé l'interrupteur dépose son identifiant d'envoi dans `appareils/{uid}` (écrit par lui seul, lu par personne, retiré à l'extinction). Forfait Blaze.
 
 ---
 
@@ -452,6 +471,15 @@ Ces observations décident du contenu de la 1.2. Elles ne se supposent pas à l'
 Rien. **L'architecture PWA (section 5) a été validée par Kinder le 2026-09-07** et rejoint les décisions figées.
 
 L'ensemble du cadrage est figé. L'exécution peut démarrer à l'étape 1.
+
+### Après le retour d'usage n°6 (2026-11-28)
+
+- Accord de fusion de `nickel-retour-6` dans `main`, puis test final sur deux vrais téléphones.
+- Alerte de budget sur le projet Firebase (forfait Blaze) : à poser par Kinder, absente au dernier constat.
+- Play Console : déclarer le statut de professionnel ou non avant février 2027 (bannière de Google).
+- Avant la production : la phrase de confidentialité « visibles uniquement par ses membres » promet plus que les règles d'accès.
+- Les deux défauts du profil (voir « Idées parquées ») : à décider s'ils font une prochaine mission.
+- Code de l'application : plus de 20 fichiers (limite de la méthode dépassée avant cette mission).
 
 
 ---
@@ -1910,3 +1938,44 @@ Tout est dans `publication/PUBLICATION_PLAYSTORE.md` (valeurs de chaque champ, r
 **À traiter avant la production** : objets de la Saison 1 inspirés de Game of Thrones (risque propriété intellectuelle) ; règle Google des 12 testeurs / 14 jours pour les comptes personnels récents.
 
 Politique de confidentialité mise en ligne le 2026-10-11 (accord de Kinder) : https://nickel-menage-57692.web.app/confidentialite.html — contact atelierconnecte.contact@gmail.com. Testeurs : liste déjà enregistrée dans la Play Console. Prochaine étape : étape 2 dans Chrome (prompt § 6 de publication/PUBLICATION_PLAYSTORE.md).
+
+## 33. RETOUR D'USAGE #6 — cadrage et plan validés le 2026-11-28
+
+**Retour** : être prévenu quand quelqu'un fait une tâche, même application fermée ; vue des tâches pas claire ; onglet « Astuces » inutile, mettre « Mon profil » à sa place.
+**Décisions** : D14, D15, D16 (section 4).
+**Validation** : plan, critères d'étape et critères de fin validés par Kinder le 2026-11-28 (« Je valide »).
+**Accord de fusion écrit** (même validation), pour l'étape 0 seulement : `systeme-v8` puis `publication-test-ferme` dans `main`. La fusion de la mission elle-même et l'envoi dans la Play Console demandent chacun un nouvel accord.
+**Constat du 2026-11-28** (console Firebase, Chrome) : projet au forfait Spark.
+**Action de Kinder avant l'étape 4** : passer au forfait Blaze et poser une alerte de budget.
+
+### Hors mission
+Ouverture automatique de l'application (inutile : la notification du système suffit) ; notification quand une coche est annulée ; réglage différent par maison (l'interrupteur vaut pour toutes les maisons du téléphone) ; iPhone.
+
+### Étapes et critères
+
+| # | Étape | Critère | Preuve |
+|---|---|---|---|
+| 0 | Fusionner `systeme-v8` puis `publication-test-ferme` dans `main`, repartir de là | Version 1.1.0 (5000) et statuts à jour dans la même base ; analyse et tests au vert | N1 |
+| 1 | Menu du bas ; retrait de la bibliothèque | Menu « Maison, Équipe, Mon profil » ; plus de bouton Mon profil dans Paramètres | N1 |
+| 2 | Trois blocs en haut de l'accueil | À faire / Fait / À venir sur une ligne avec leur nombre ; chacun ouvre sa liste ; « Fait » et son annulation y fonctionnent | N1 |
+| 3 | Tâches par pièce sous les blocs | Pièces repliées à l'ouverture avec le nombre à faire et en retard ; dépliée : toutes ses tâches, en retard d'abord, avec leur état et « Fait » ; déjà faite aujourd'hui : « Fait par … », sans bouton | N1 |
+| 4 | Notification entre membres (**opus** : premier programme côté serveur, règles d'accès, envoi vers d'autres téléphones) | Interrupteur dans Paramètres ; téléphone B, application fermée, reçoit « [prénom] a fait N tâche(s) aujourd'hui, dernière : [tâche] » ; l'auteur ne reçoit rien | N2 (plusieurs appareils) |
+| 5 | Bloc « Mes notifications » | Dit si les notifications sont autorisées et si la batterie les limite ; bouton vers le réglage du téléphone ; « Envoyer un test » fait arriver une notification | N2 (service du téléphone) |
+| 6 | Nouvelle version en test fermé | Version supérieure à 5000, fiche sans les astuces (texte et capture), politique de confidentialité et « Sécurité des données » à jour (identifiant de l'appareil pour les notifications) ; envoi sur accord de Kinder | N1 |
+| 7 | Clôture | Vérification finale réussie sur les critères ci-dessous | N3 |
+
+### Critères de fin de mission (à l'écran)
+1. Menu du bas : Maison, Équipe, Mon profil.
+2. Paramètres : plus de bouton « Mon profil ».
+3. Accueil : trois blocs sur une même ligne, avec leur nombre.
+4. Bloc « À faire » touché : la liste des tâches à faire.
+5. Bloc « Fait » touché : la liste des tâches faites aujourd'hui.
+6. Bloc « À venir » touché : la liste des tâches à venir.
+7. Accueil : les pièces repliées, avec leur nombre à faire.
+8. Pièce dépliée : toutes ses tâches et leur état, « Fait » sauf pour celles déjà faites aujourd'hui.
+9. Paramètres : l'interrupteur de notification et le bloc « Mes notifications ».
+10. Second appareil, application fermée : la notification après une coche sur le premier.
+11. Après « Envoyer un test » : la notification de test.
+
+**Test final de Kinder** : sur deux vrais téléphones, application fermée sur l'un, cocher sur l'autre.
+

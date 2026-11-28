@@ -2,6 +2,7 @@
 
 > Préparé le 2026-10-10 (étape 1, Claude Code). L'étape 2 se fait dans Chrome avec Claude : copier le **prompt de la section 6** dans une conversation Claude in Chrome, sur la page « Créer une application » de la Play Console.
 > Publication **telle quelle** (modèles actuels). Le modèle générique sera revu avant la production.
+> Mis à jour le 2026-11-28 pour la **1.2.0 (5001)** (retour d'usage n°6, étape 6) : **mise en ligne et envoyée pour examen le 2026-11-28** (section 8). Les sections 2 et 6 ont servi à la première publication.
 
 ---
 
@@ -9,14 +10,14 @@
 
 | Élément | Fichier | Note |
 |---|---|---|
-| Paquet à téléverser | `app-release.aab` (46 Mo) | version **1.1.0 (5000)**, signé avec la clé `nickel-release` ; non versionné dans git |
+| Paquet à téléverser | `app-release.aab` (46 Mo) | version **1.2.0 (5001)**, signé avec la clé `nickel-release` ; non versionné dans git |
 | Icône 512 × 512 | `icone-512.png` | |
 | Image de présentation 1024 × 500 | `image-presentation-1024x500.png` | |
-| 7 captures téléphone | `captures/1_accueil.png` … `7_astuces.png` | 1140 × 2240 (rapport accepté par Play) |
-| Politique de confidentialité | `public/confidentialite.html` | **à mettre en ligne** (voir § 5) |
+| 7 captures téléphone | `captures/1_accueil.png` … `7_profil.png` | 1140 × 2240 (rapport accepté par Play) |
+| Politique de confidentialité | `public/confidentialite.html` | en ligne depuis le 2026-10-11  ; version du 2026-11-28 en ligne |
 | Sauvegarde de la clé de signature | `V:\DEV\keys\nickel-release.keystore` + `nickel-key.properties` | **ne jamais perdre** : sans elle, plus aucune mise à jour possible |
 
-Ordre des captures : 1 accueil (à faire) · 2 fiche d'une tâche + son historique · 3 fait aujourd'hui · 4 équipe et quêtes · 5 succès débloqués · 6 profil · 7 astuces.
+Ordre des captures : 1 accueil (trois blocs, pièces repliées) · 2 tâches par pièce · 3 fiche d'une tâche + son historique · 4 fait aujourd'hui · 5 équipe et quêtes · 6 succès débloqués · 7 profil. Refaites le 2026-11-28 sur une maison de démonstration créée puis supprimée (prénom fictif « Camille »).
 Capture du **Marché volontairement écartée** (voir § 7).
 
 Changements de code faits pour la publication : version 1.1.0+5000 ; retrait de 3 permissions « service au premier plan » ajoutées par la bibliothèque du rappel et jamais utilisées (sinon Google exige une déclaration avec vidéo). Rappel quotidien re-testé après coup : il fonctionne.
@@ -50,7 +51,13 @@ Le ménage partagé de la maison : cocher, suivre, progresser ensemble.
 Nickel organise le ménage d'une maison partagée — colocation, famille, couple — sans tableau sur le frigo ni rappels à répétition.
 
 CHACUN VOIT CE QUI EST À FAIRE
-Chaque tâche a sa fréquence (tous les 7 jours, tous les 30 jours…). Nickel calcule tout seul ce qui est en retard, ce qui est à faire aujourd'hui et ce qui arrive. Un geste suffit : « Fait ». La prochaine échéance se recalcule à partir du jour où la tâche a vraiment été faite.
+Chaque tâche a sa fréquence (tous les 7 jours, tous les 30 jours…). Nickel calcule tout seul ce qui est en retard, ce qui est à faire aujourd'hui et ce qui arrive. L'accueil le résume en trois blocs : « À faire », « Fait », « À venir ». Un geste suffit : « Fait ». La prochaine échéance se recalcule à partir du jour où la tâche a vraiment été faite.
+
+PIÈCE PAR PIÈCE
+Sous les trois blocs, chaque pièce se déplie sur toutes ses tâches, avec leur état et qui a fait quoi aujourd'hui.
+
+SAVOIR QUAND C'EST FAIT
+Si vous le souhaitez, votre téléphone vous prévient quand un autre membre fait une tâche, même application fermée : une seule notification par personne, mise à jour au fil de la journée. « Mes notifications » indique ce que le téléphone autorise et envoie un test.
 
 UNE FICHE POUR CHAQUE TÂCHE
 Produit, ustensile, astuce, ce qu'il faut éviter, durée… et tout l'historique de la tâche : quand elle a été faite, par qui, et si le rythme prévu est tenu.
@@ -64,18 +71,16 @@ Partez d'une maison vide ou d'un modèle déjà rempli (pièces et tâches coura
 PROGRESSER ENSEMBLE
 Chaque tâche rapporte de l'expérience. La maison monte de niveau quand tout le monde s'y met. Quêtes de la semaine, 30 succès à débloquer, avatars et couvertures à collectionner avec les Bulles gagnées en jouant. Esprit coopératif : personne n'est classé.
 
-DES ASTUCES QUI MARCHENT
-Une bibliothèque d'astuces de nettoyage classées par pièce, avec les précautions de sécurité et les produits à ne pas mélanger.
-
 ET AUSSI
 • Un rappel quotidien optionnel, une seule notification par jour, aucune s'il n'y a rien à faire
+• Votre profil à portée de main dans le menu : niveau, succès, collections
 • Annulation possible si vous avez coché par erreur
 • Plusieurs maisons sur le même téléphone
 
 Gratuit, sans publicité, sans achat intégré.
 ```
 
-**Éléments graphiques** : icône `icone-512.png`, image de présentation `image-presentation-1024x500.png`, captures téléphone `captures/1_…` à `7_…` dans l'ordre.
+**Éléments graphiques** : icône `icone-512.png`, image de présentation `image-presentation-1024x500.png`, captures téléphone `captures/1_…` à `7_…` dans l'ordre des numéros.
 
 **Catégorie** : Appli · **Maison et habitat** (à défaut : Productivité). Tags : laisser vide si proposé.
 
@@ -87,7 +92,7 @@ Gratuit, sans publicité, sans achat intégré.
 
 | Rubrique | Réponse |
 |---|---|
-| Règles de confidentialité | `https://nickel-menage-57692.web.app/confidentialite.html` (après mise en ligne, § 5) |
+| Règles de confidentialité | `https://nickel-menage-57692.web.app/confidentialite.html` (adresse inchangée) |
 | Accès à l'application | Toutes les fonctionnalités sont disponibles sans accès particulier (pas de connexion : on crée une maison librement) |
 | Annonces | Non, l'application ne contient pas d'annonces |
 | Classification du contenu | e-mail de contact `atelierconnecte.contact@gmail.com` ; catégorie **« Toutes les autres catégories d'applications »** (utilitaire/productivité) ; violence, sexualité, langage, drogues, jeux d'argent : **Non** partout ; « Les utilisateurs peuvent-ils interagir ou échanger du contenu ? » : **Oui** (les membres d'une maison voient les prénoms et les tâches saisies par les autres) ; partage de position : Non ; achats numériques : Non ; contenu généré par l'utilisateur modéré : non applicable |
@@ -111,6 +116,9 @@ Gratuit, sans publicité, sans achat intégré.
 | Informations personnelles | ID utilisateur (identifiant anonyme) | Obligatoire | Fonctionnalités de l'appli | Non |
 | Activité dans les applis | Autre contenu généré par l'utilisateur (maison, pièces, tâches, astuces) | Obligatoire | Fonctionnalités de l'appli | Non |
 | Activité dans les applis | Interactions avec l'appli (tâches cochées : quoi, quand, par qui) | Obligatoire | Fonctionnalités de l'appli | Non |
+| Appareil ou autres ID | Appareil ou autres ID (jeton de notification, identifiant d'installation Firebase) — **nouveau en 1.2.0** | **Facultatif** (seulement si l'interrupteur « Me prévenir… » est allumé) | Fonctionnalités de l'appli | Non |
+
+Pour la nouvelle ligne : **collecté** (pas partagé : Google est un sous-traitant), chiffré en transit, supprimé quand l'utilisateur éteint l'interrupteur (ou sur demande). Références : [formulaire Sécurité des données](https://support.google.com/googleplay/android-developer/answer/10787469) et [données collectées par les outils Firebase](https://firebase.google.com/docs/android/play-data-disclosure), lues le 2026-11-28.
 
 Rien d'autre : pas de position, contacts, photos, e-mail, téléphone, données financières, santé, journaux de plantage, identifiants publicitaires.
 
@@ -125,6 +133,8 @@ Rien d'autre : pas de position, contacts, photos, e-mail, téléphone, données 
 ---
 
 ## 6. Prompt pour l'étape 2 (Claude in Chrome)
+
+*Historique de la première publication (1.1.0) — pour la mise à jour 1.2.0, suivre la section 8.*
 
 ```
 Tu m'aides à publier mon application Android « Nickel » en TEST FERMÉ sur la Google Play Console (je suis déjà connecté, la page « Créer une application » est ouverte). Toutes les valeurs à saisir sont dans le document ci-dessous : n'invente rien, et si un champ n'y figure pas, demande-moi.
@@ -154,4 +164,33 @@ Règles :
 - **Accès à la production (comptes personnels récents)** : Google exige un test fermé avec **au moins 12 testeurs** inscrits pendant **14 jours d'affilée** avant de pouvoir demander la production. Si le compte est concerné, il faudra recruter au-delà des habitants.
 - **Saison 1 du Marché « Trônes et dragons »** : objets et noms inspirés de Game of Thrones (« Fantôme », « Corbeau messager »…). Risque de refus ou de retrait pour propriété intellectuelle. Les images ne figurent pas dans les captures, mais les objets sont dans l'app (catalogue distant). **À traiter avant la production** ; le catalogue étant distant, un remplacement ne demanderait pas de nouvelle version de l'app.
 - Le nom du package `com.nickelmenage.nickel_mobile` est définitif une fois l'application créée.
-- Chaque nouvelle version devra avoir un numéro de version supérieur à 5000 (`version:` dans `mobile/pubspec.yaml`).
+- Chaque nouvelle version doit avoir un numéro supérieur à la précédente envoyée (`version:` dans `mobile/pubspec.yaml`) : après la 5001, au moins 5002.
+
+---
+
+## 8. Mise à jour 1.2.0 (5001) : ce qu'il faut changer cette fois
+
+**Fait le 2026-11-28 sur accord de Kinder : envoyé pour examen** (fiche déclarée sans élément généré par IA). Marche suivie :
+
+0. **Avant la Play Console** : mettre en ligne la politique de confidentialité (`firebase deploy --only hosting`) et vérifier l'adresse (date affichée : 28 novembre 2026).
+1. **Contenu de l'application → Sécurité des données** : ajouter le type « Appareil ou autres ID » (dernière ligne du tableau de la section 4). Les autres réponses ne changent pas.
+2. **Fiche Play Store principale → Description complète** : recoller le texte de la section 3. Nom, description courte, icône, image de présentation : inchangés.
+3. **Fiche Play Store principale → Captures téléphone** : retirer les 7 anciennes, ajouter les 7 nouvelles de `publication/captures/`, dans l'ordre des numéros.
+4. **Test fermé (Alpha) → Créer une version** : téléverser `publication/app-release.aab`, nom de version « 1.2.0 (5001) », notes de version ci-dessous. Testeurs et pays : inchangés.
+5. Vérifier les avertissements, puis envoyer pour examen.
+
+Classification du contenu, public cible, annonces, accès à l'application, règles de confidentialité (adresse) : **inchangés**. Autorisation Android ajoutée depuis la 5000 : une seule, `com.google.android.c2dm.permission.RECEIVE` (réception des notifications), sans déclaration à remplir.
+
+**Notes de version** (420 caractères sur 500) :
+```
+<fr-FR>
+Nouveautés :
+• Accueil en trois blocs : À faire, Fait, À venir
+• Les tâches pièce par pièce
+• « Mon profil » dans le menu du bas
+• Au choix : être prévenu quand un membre fait une tâche, même application fermée (Paramètres)
+• « Mes notifications » : vérifier le téléphone et envoyer un test
+• Une tâche faite aujourd'hui ne se coche plus deux fois
+• La bibliothèque d'astuces est retirée (l'astuce de chaque tâche reste)
+</fr-FR>
+```

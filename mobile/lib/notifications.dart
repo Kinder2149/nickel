@@ -1,5 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
@@ -114,6 +116,152 @@ Future<({int aFaire, int enRetard})?> compterTachesDuJour() async {
     if (statut == 'retard') enRetard++;
   }
   return (aFaire: aFaire, enRetard: enRetard);
+}
+
+// ---------------------------------------------------------------------------
+// Notification « un membre a fait une tâche » (D14, § 33).
+//
+// Envoyée par le programme serveur (functions/index.js) aux autres membres
+// qui l'ont allumée ; affichée par Android même application fermée. Ce
+// téléphone s'inscrit dans `appareils/{uid}` avec son jeton et ses maisons.
+// Le jeton n'est créé qu'à l'allumage (création automatique coupée dans
+// AndroidManifest.xml) : un téléphone qui n'allume pas n'en a aucun.
+
+const _canalMembresId = 'nickel-membres'; // le même que dans functions/logique.js
+const _canalMembresNom = 'Tâches faites par les autres';
+
+Future<void> _creerCanalMembres() async {
+  await _notifications
+      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+      ?.createNotificationChannel(const AndroidNotificationChannel(
+        _canalMembresId,
+        _canalMembresNom,
+        description: 'Quand un autre membre de la maison fait une tâche',
+        importance: Importance.defaultImportance,
+      ));
+}
+
+/// Allume : canal, jeton, inscription, puis réglage local. En cas d'échec,
+/// rien n'est allumé et une inscription restée en attente est annulée.
+Future<void> allumerNotificationsMembres() async {
+  final uid = FirebaseAuth.instance.currentUser?.uid;
+  if (uid == null) throw Exception('Nickel n\'est pas connecté. Rouvrez l\'application et réessayez.');
+  final prefs = await SharedPreferences.getInstance();
+  try {
+    await _creerCanalMembres();
+    final messagerie = FirebaseMessaging.instance;
+    await messagerie.setAutoInitEnabled(true);
+    final jeton = await messagerie.getToken().timeout(const Duration(seconds: 15));
+    if (jeton == null) throw Exception('Ce téléphone ne peut pas recevoir ces notifications.');
+    await enregistrerAppareil(uid, jeton, chargerMaisonsLocales(prefs)).timeout(const Duration(seconds: 8));
+    await enregistrerNotifMembres(prefs, true);
+  } catch (_) {
+    supprimerAppareil(uid).catchError((_) {});
+    rethrow;
+  }
+}
+
+/// Éteint : réglage local coupé tout de suite, inscription et jeton retirés
+/// (hors connexion, Firestore envoie la suppression au retour du réseau).
+Future<void> eteindreNotificationsMembres() async {
+  final prefs = await SharedPreferences.getInstance();
+  await enregistrerNotifMembres(prefs, false);
+  final uid = FirebaseAuth.instance.currentUser?.uid;
+  if (uid != null) supprimerAppareil(uid).catchError((_) {});
+  final messagerie = FirebaseMessaging.instance;
+  messagerie.setAutoInitEnabled(false).then((_) => messagerie.deleteToken()).catchError((_) {});
+}
+
+/// Remet l'inscription à jour (jeton renouvelé, maison ajoutée, quittée ou
+/// supprimée). Sans effet si l'interrupteur est éteint. Jamais d'erreur
+/// remontée : on réessaiera au prochain démarrage.
+Future<void> synchroniserNotificationsMembres() async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    if (!notifMembresActif(prefs)) return;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    await _creerCanalMembres();
+    final jeton = await FirebaseMessaging.instance.getToken().timeout(const Duration(seconds: 15));
+    if (jeton == null) return;
+    await enregistrerAppareil(uid, jeton, chargerMaisonsLocales(prefs)).timeout(const Duration(seconds: 8));
+  } catch (_) {}
+}
+
+/// Application ouverte, Android n'affiche pas lui-même la notification :
+/// on l'affiche, avec la même étiquette (remplace la précédente du même
+/// membre). Et un jeton renouvelé est réinscrit aussitôt.
+void ecouterNotificationsMembres() {
+  FirebaseMessaging.onMessage.listen((message) {
+    final n = message.notification;
+    if (n == null) return;
+    _notifications.show(
+      0,
+      n.title,
+      n.body,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          _canalMembresId,
+          _canalMembresNom,
+          channelDescription: 'Quand un autre membre de la maison fait une tâche',
+          tag: n.android?.tag,
+        ),
+      ),
+    );
+  });
+  FirebaseMessaging.instance.onTokenRefresh.listen((_) => synchroniserNotificationsMembres());
+}
+
+/// Les actions du réglage, regroupées pour pouvoir les remplacer dans les
+/// tests de l'écran.
+class ServicesNotificationsMembres {
+  const ServicesNotificationsMembres();
+
+  Future<bool> lireReglage() async => notifMembresActif(await SharedPreferences.getInstance());
+  Future<bool> demanderAutorisation() => demanderAutorisationNotifications();
+  Future<void> allumer() => allumerNotificationsMembres();
+  Future<void> eteindre() => eteindreNotificationsMembres();
+}
+
+// ---------------------------------------------------------------------------
+// Bloc « Mes notifications » de Paramètres : ce que le téléphone autorise.
+
+const _reglagesAndroid = MethodChannel('nickel/reglages'); // MainActivity.kt
+
+typedef EtatTelephone = ({bool autorisees, bool batterieSansLimite});
+
+/// Les actions du bloc, regroupées pour pouvoir les remplacer dans les tests.
+class ServicesEtatNotifications {
+  const ServicesEtatNotifications();
+
+  /// « Autorisées » : ni l'application ni l'une de ses catégories de
+  /// notification n'est bloquée dans les réglages Android.
+  Future<EtatTelephone> lire() async {
+    final android = _notifications.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    var autorisees = await android?.areNotificationsEnabled() ?? false;
+    if (autorisees) {
+      final canaux = await android?.getNotificationChannels() ?? const <AndroidNotificationChannel>[];
+      autorisees = !canaux.any((c) => (c.id == _canalId || c.id == _canalMembresId) && c.importance == Importance.none);
+    }
+    final sansLimite = await _reglagesAndroid.invokeMethod<bool>('batterieSansLimite') ?? false;
+    return (autorisees: autorisees, batterieSansLimite: sansLimite);
+  }
+
+  Future<void> ouvrirReglagesNotifications() => _reglagesAndroid.invokeMethod('ouvrirNotifications');
+  Future<void> ouvrirReglagesBatterie() => _reglagesAndroid.invokeMethod('ouvrirBatterie');
+
+  /// Notification immédiate fabriquée par ce téléphone, sans serveur.
+  Future<void> envoyerTest() async {
+    await _creerCanalMembres();
+    await _notifications.show(
+      2,
+      'Nickel : notification de test',
+      'Ce téléphone affiche bien les notifications de Nickel.',
+      const NotificationDetails(
+        android: AndroidNotificationDetails(_canalMembresId, _canalMembresNom),
+      ),
+    );
+  }
 }
 
 Future<void> afficherRappel(int aFaire, int enRetard) async {

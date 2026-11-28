@@ -19,6 +19,7 @@ Future<void> main() async {
   // Le rappel est réinstallé à chaque démarrage : ça le remet en place après
   // une réinstallation, une mise à jour ou un redémarrage du téléphone.
   await appliquerReglageRappel();
+  ecouterNotificationsMembres();
   runApp(const NickelApp());
 }
 
@@ -84,6 +85,10 @@ class _EcranDemarrageState extends State<EcranDemarrage> {
           await reprendreMaison(maisonId, profil, ancienId);
         }
       }
+
+      // Notification « un membre a fait une tâche » : jeton et maisons remis
+      // à jour à chaque démarrage (sans effet si elle est éteinte).
+      synchroniserNotificationsMembres();
 
       if (!mounted) return;
 
