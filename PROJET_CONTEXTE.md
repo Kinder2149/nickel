@@ -9,13 +9,13 @@
 
 ```
 STATUT DU PROJET : Actif
-MISSION : Retour d'usage n°7 (profil, fenêtre « Modifier », marché) — Plan prêt
+MISSION : Retour d'usage n°7 (profil, fenêtre « Modifier », marché) — En implémentation
   Détail : plan et critères validés par Kinder le 2026-11-28 (§ 34) ; branche nickel-retour-7
 MISSION : Retour d'usage n°6 (notifications, vue des tâches, menu du bas) — En attente de ma capture
   Détail : vérification finale réussie le 2026-11-28 (11 critères sur 11, émulateur) ; 1.2.0 (5001) publiée en test fermé ; fusionnée dans main le 2026-11-28 (1cf9134) sur accord de Kinder ; test final de Kinder sur deux vrais téléphones à faire
 CAPTURE : ouvrir Nickel 1.2.0 sur deux vrais téléphones, le fermer sur le premier et cocher une tâche sur le second (interrupteur « Me prévenir » allumé sur le premier) — regarder que le premier reçoit la notification « [prénom] a fait 1 tâche(s) aujourd'hui, dernière : [tâche] »
-PHASE : 4 Plan
-  Étape : 1 Réparer la fenêtre « Modifier » — Planifiée — critère : chaque case montre son contenu, centré et entier
+PHASE : 6 Implémentation
+  Étape : 1 Réparer la fenêtre « Modifier » — Close — critère : chaque case montre son contenu, centré et entier
   Étape : 2 Deux blocs sur Mon profil — Planifiée — critère : « Marché » et « Personnaliser » côte à côte en haut ; plus d'icône boutique ni de « MODIFIER » dans la barre
   Étape : 3 Vitrine et rayons du marché — Planifiée — critère : vitrine de la saison en haut et quatre rayons toujours visibles : Saison, Avatars, Couvertures, Bientôt
   Étape : 4 Grandes cartes — Planifiée — critère : l'image remplit la carte ; avatars sur deux colonnes, couvertures en pleine largeur

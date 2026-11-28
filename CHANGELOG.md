@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-11-28 — Retour d'usage n°7, étape 1 : fenêtre « Modifier » réparée
+- [CODE] Dans la fenêtre « Modifier » du profil, chaque case montre de nouveau son contenu, centré et entier : avatar dans son rond de couleur, couverture remplissant la case, badge (le contenu était réduit à une taille nulle). Nouveau test d'écran `fiche_cases_modifier_test.dart` (police x1 et x2), en échec avant la correction ; `flutter analyze` sans problème, tests ciblés 31 sur 31.
+
 ## 2026-11-28 — Retour d'usage n°7 : plan validé
 - [DOC] Profil (deux blocs Marché et Personnaliser), fenêtre « Modifier » à réparer (cause trouvée), marché avec vitrine et rayons : 6 étapes et 9 critères de fin validés par Kinder (§ 34), statut « Plan prêt », branche `nickel-retour-7`. Aucun code modifié.
 

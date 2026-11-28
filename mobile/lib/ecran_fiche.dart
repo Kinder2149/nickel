@@ -426,6 +426,7 @@ class EditeurProfilState extends State<EditeurProfil> {
                   _case(
                     choisi: c.id == _couverture,
                     largeur: 72,
+                    remplie: true,
                     onTap: () => setState(() => _couverture = c.id),
                     enfant: Container(decoration: decorationCouverture(c)),
                   ),
@@ -465,22 +466,22 @@ class EditeurProfilState extends State<EditeurProfil> {
     required VoidCallback onTap,
     required Widget enfant,
     double largeur = 46,
+    // Vrai pour un contenu sans taille propre (couverture) : il remplit la case.
+    bool remplie = false,
   }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: largeur,
+        height: remplie ? 46 : null,
+        // Taille minimale 46 : la case grandit si son contenu grandit.
         constraints: const BoxConstraints(minHeight: 46),
-        alignment: Alignment.center,
+        alignment: remplie ? null : Alignment.center,
         decoration: BoxDecoration(
           color: Palette.papierClair,
           border: Border.all(color: choisi ? Palette.encre : Palette.trait, width: choisi ? 2.5 : 1.5),
         ),
-        // Taille minimale 46 : la case grandit si son contenu grandit.
-        child: Stack(
-          alignment: Alignment.center,
-          children: [const SizedBox.shrink(), Positioned.fill(child: Center(child: enfant))],
-        ),
+        child: enfant,
       ),
     );
   }
