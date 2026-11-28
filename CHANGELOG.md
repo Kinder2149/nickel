@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-11-28 — Retour d'usage n°7 : plan validé
+- [DOC] Profil (deux blocs Marché et Personnaliser), fenêtre « Modifier » à réparer (cause trouvée), marché avec vitrine et rayons : 6 étapes et 9 critères de fin validés par Kinder (§ 34), statut « Plan prêt », branche `nickel-retour-7`. Aucun code modifié.
+
 ## 2026-11-28 — Retour d'usage n°6 fusionné dans main
 - [DOC] Sur accord de Kinder : `nickel-retour-6` fusionnée dans `main` (1cf9134), branche supprimée. La mission reste « En attente de ma capture ».
 
