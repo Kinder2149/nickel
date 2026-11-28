@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-11-28 — Retour d'usage n°7, étape 5 (préparation) : version 1.3.0 (5002) prête, rien d'envoyé
+- [CODE] [DOC] Version 1.3.0+5002, paquet signé construit (`publication/app-release.aab`, même certificat que la 5001, manifeste Android identique hors numéro de version) ; notes de version dans `publication/PUBLICATION_PLAYSTORE.md` (section 9). Capture 7 (profil) de la fiche Play Store désormais ancienne, non refaite ; description inchangée. `flutter analyze` sans problème. Reste, sur accord de Kinder : l'envoi dans la Play Console.
+
 ## 2026-11-28 — Retour d'usage n°7, étape 4 : grandes cartes
 - [CODE] Au marché, l'image remplit la carte : avatars sur deux colonnes (une seule à police agrandie), couvertures en pleine largeur, nom plus grand, boutons alignés en bas ; un avatar à pictogramme a son fond à la couleur du joueur sur toute l'image. Acheter, équiper, fiche d'un objet, objectif et lecteur d'écran inchangés. Nouveau test `marche_cartes_test.dart` (320 et 360 de large, police x1 à x2) ; `flutter analyze` sans problème, tests ciblés 55 sur 55.
 
