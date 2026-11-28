@@ -1,0 +1,21 @@
+{
+  "name": "nickel-functions",
+  "description": "Nickel : notification « un membre a fait une tâche » (D14)",
+  "private": true,
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "test": "node --test test/logique.test.js",
+    "test:regles": "firebase emulators:exec --only firestore --project demo-nickel \"node --test test/regles.test.js\""
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.4.0"
+  }
+}

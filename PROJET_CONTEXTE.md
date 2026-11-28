@@ -16,7 +16,7 @@ PHASE : 6 Implémentation
   Étape : 1 Menu du bas — Close — critère : le menu affiche Maison, Équipe, Mon profil ; Paramètres n'a plus de bouton Mon profil
   Étape : 2 Les trois blocs en haut de l'accueil — Close — critère : À faire, Fait, À venir sur une ligne avec leur nombre, chacun ouvre sa liste
   Étape : 3 Les tâches par pièce — Close — critère : chaque pièce se déplie sur toutes ses tâches avec leur état et « Fait », sauf celles déjà faites aujourd'hui
-  Étape : 4 Notification « quelqu'un a fait une tâche » — Planifiée — critère : un téléphone, application fermée, reçoit la notification quand un autre membre coche
+  Étape : 4 Notification « quelqu'un a fait une tâche » — Close — critère : un téléphone, application fermée, reçoit la notification quand un autre membre coche
   Étape : 5 Bloc « Mes notifications » — Planifiée — critère : Paramètres montre ce qui est autorisé, mène au bon réglage et envoie une notification de test
   Étape : 6 Nouvelle version en test fermé — Planifiée — critère : la nouvelle version et sa fiche corrigée sont envoyées dans la Play Console, après accord de Kinder
   Étape : 7 Clôture — Planifiée — critère : vérification finale réussie sur les critères de fin du § 33

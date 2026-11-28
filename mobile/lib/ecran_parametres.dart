@@ -13,6 +13,83 @@ import 'notifications.dart';
 import 'palette.dart';
 import 'stockage_local.dart';
 
+/// Interrupteur « Me prévenir quand un membre fait une tâche » (D14) :
+/// éteint par défaut, propre à ce téléphone, vaut pour toutes ses maisons.
+/// L'allumer demande l'autorisation Android ; refusée, on le dit clairement
+/// et l'interrupteur reste éteint.
+class ReglageNotificationsMembres extends StatefulWidget {
+  const ReglageNotificationsMembres({super.key, this.services = const ServicesNotificationsMembres()});
+
+  final ServicesNotificationsMembres services;
+
+  @override
+  State<ReglageNotificationsMembres> createState() => _ReglageNotificationsMembresState();
+}
+
+class _ReglageNotificationsMembresState extends State<ReglageNotificationsMembres> {
+  bool _actif = false;
+  bool _enCours = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.services.lireReglage().then((v) {
+      if (mounted) setState(() => _actif = v);
+    });
+  }
+
+  Future<void> _changer(bool allumer) async {
+    setState(() => _enCours = true);
+    try {
+      if (!allumer) {
+        await widget.services.eteindre();
+        if (mounted) setState(() => _actif = false);
+        return;
+      }
+      if (!await widget.services.demanderAutorisation()) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Notifications refusées : Nickel ne peut pas vous prévenir. '
+              'Autorisez-les dans les réglages Android (Applications, Nickel, Notifications), puis rallumez.'),
+          backgroundColor: Palette.rouge,
+          duration: Duration(seconds: 8),
+        ));
+        return;
+      }
+      await widget.services.allumer();
+      if (!mounted) return;
+      setState(() => _actif = true);
+      signalerSucces(context, 'C\'est noté : vous serez prévenu quand un membre fait une tâche.');
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('La notification n\'a pas été allumée. ${texteErreur(e)}'),
+        backgroundColor: Palette.rouge,
+        duration: const Duration(seconds: 6),
+      ));
+    } finally {
+      if (mounted) setState(() => _enCours = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      activeThumbColor: Palette.papier,
+      activeTrackColor: Palette.encre,
+      value: _actif,
+      onChanged: _enCours ? null : _changer,
+      title: const Text('Me prévenir quand un membre fait une tâche', style: TextStyle(color: Palette.encre)),
+      subtitle: const Text(
+        'Une seule notification par membre, mise à jour à chaque tâche, même application fermée. '
+        'Vaut pour toutes vos maisons sur ce téléphone.',
+        style: TextStyle(fontSize: 12, color: Palette.encreFaible),
+      ),
+    );
+  }
+}
+
 /// Écran "Paramètres" : code d'invitation (déplacé ici depuis l'accueil,
 /// § 19), "Historique", "Pièces et tâches", membres (avec "Retirer") et
 /// "Quitter cette maison". Toutes les tâches sont désormais sur l'accueil,
@@ -353,6 +430,9 @@ class _EcranParametresState extends State<EcranParametres> {
               child: const Text('Voir ce que ça donne maintenant', style: TextStyle(color: Palette.encreDouce)),
             ),
           ],
+          const SizedBox(height: 28),
+          const Text('Tâches des autres membres', style: TextStyle(fontWeight: FontWeight.w600, color: Palette.encreDouce)),
+          const ReglageNotificationsMembres(),
           const SizedBox(height: 28),
           const Text('Cette maison', style: TextStyle(fontWeight: FontWeight.w600, color: Palette.encreDouce)),
           const SizedBox(height: 8),

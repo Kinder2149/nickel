@@ -23,6 +23,14 @@ const _cleRappelHeure = 'nickel-rappel-heure'; // "HH:mm"
 
 bool rappelActif(SharedPreferences prefs) => prefs.getBool(_cleRappelActif) ?? false;
 
+// Notification « un membre a fait une tâche » (D14) : propre à ce téléphone,
+// éteinte par défaut, vaut pour toutes les maisons du téléphone.
+const _cleNotifMembres = 'nickel-notif-membres-actif';
+
+bool notifMembresActif(SharedPreferences prefs) => prefs.getBool(_cleNotifMembres) ?? false;
+
+Future<void> enregistrerNotifMembres(SharedPreferences prefs, bool actif) => prefs.setBool(_cleNotifMembres, actif);
+
 /// Heure du rappel, "HH:mm". 19:00 par défaut : en fin de journée, on sait
 /// ce qui a été fait et il reste du temps pour agir.
 String rappelHeure(SharedPreferences prefs) => prefs.getString(_cleRappelHeure) ?? '19:00';

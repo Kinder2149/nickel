@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-11-28 — Retour d'usage n°6, étape 4 : notification « quelqu'un a fait une tâche »
+- [CODE] [SERVEUR] Interrupteur « Me prévenir quand un membre fait une tâche » dans Paramètres (éteint par défaut, propre au téléphone, autorisation Android demandée, refus dit clairement) ; premier programme côté serveur `functions/` (fonction `prevenirMembres`, europe-west1, 2 instances au plus) : « [prénom] a fait N tâche(s) aujourd'hui, dernière : [tâche] », une par membre, remplacée à chaque coche, jamais à l'auteur ; jetons dans `appareils/{uid}` (écrits par leur seul propriétaire, lus par personne), retirés à l'extinction, suivis à chaque changement de maison, nettoyés s'ils sont invalides. Déployés : fonction et règles (ajout seul). N1 : `flutter analyze` sans problème, 8 tests d'écran, 6 tests de logique, 5 tests de règles sur émulateur Firestore. N2 (1 passage) : émulateur application balayée, notification reçue puis remplacée (« 2 tâches »), rien pour l'auteur, rien après extinction.
+
 ## 2026-11-28 — Retour d'usage n°6, étape 3 : les tâches par pièce
 - [CODE] Sous les trois blocs, les pièces repliées avec leur nombre à faire et en retard ; dépliée : toutes ses tâches (en retard d'abord, faites aujourd'hui en dernier) avec leur état et « Fait », sauf celles faites aujourd'hui (D16) ; tâche sans pièce connue dans « Autres ». `flutter analyze` sans problème, tests ciblés 46 sur 46.
 
