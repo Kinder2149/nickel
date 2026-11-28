@@ -1,5 +1,6 @@
 # CHANGELOG — Nickel
 
+## 2026-11-28 — Retour d'usage n°6, étape 0 : version publiée et travail en cours réunis - [GIT] `systeme-v8` puis `publication-test-ferme` fusionnées dans `main` (accord écrit de Kinder), puis `main` dans `nickel-retour-6`. Version 1.1.0+5000. `flutter analyze` sans problème, `flutter test` 84 sur 84. Aucun code modifié hors fusion. 
 ## 2026-11-28 — Retour d'usage n°6 : cadrage et plan validés (« Plan prêt »)
 - [DOC] Décisions D14 à D16 (notification entre membres et forfait Blaze, suppression des astuces, pas de second « Fait » le même jour) ; plan en 8 étapes au § 33. Aucun code touché.
 

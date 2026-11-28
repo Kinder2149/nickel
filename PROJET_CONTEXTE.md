@@ -9,10 +9,10 @@
 
 ```
 STATUT DU PROJET : Actif
-MISSION : Retour d'usage n°6 (notifications, vue des tâches, menu du bas) — Plan prêt
+MISSION : Retour d'usage n°6 (notifications, vue des tâches, menu du bas) — En implémentation
 CAPTURE : aucune
-PHASE : 4 Plan
-  Étape : 0 Réunir la version publiée et le travail en cours — Planifiée — critère : la version 1.1.0 (5000) et les statuts à jour sont dans la même base, analyse et tests au vert
+PHASE : 6 Implémentation
+  Étape : 0 Réunir la version publiée et le travail en cours — Close — critère : la version 1.1.0 (5000) et les statuts à jour sont dans la même base, analyse et tests au vert
   Étape : 1 Menu du bas — Planifiée — critère : le menu affiche Maison, Équipe, Mon profil ; Paramètres n'a plus de bouton Mon profil
   Étape : 2 Les trois blocs en haut de l'accueil — Planifiée — critère : À faire, Fait, À venir sur une ligne avec leur nombre, chacun ouvre sa liste
   Étape : 3 Les tâches par pièce — Planifiée — critère : chaque pièce se déplie sur toutes ses tâches avec leur état et « Fait », sauf celles déjà faites aujourd'hui
