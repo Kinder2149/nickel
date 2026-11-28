@@ -1,5 +1,9 @@
 # CHANGELOG — Nickel
 
+## 2026-11-28 — Retour d'usage n°6, clôture : vérifié, en attente de la capture de Kinder
+- [CHECK] N3 : analyse propre, 136 tests de l'application, 6 du serveur, 5 des règles, paquet construit. Vérification finale par une session neuve (émulateur, 1.2.0) : 11 critères sur 11 et contrôle rapide réussis ; limite : second membre simulé et un seul appareil, pas deux vrais téléphones. Graphify : aucune carte dans le projet, rien à mettre à jour.
+- [DOC] Bilan : menu Maison / Équipe / Mon profil, bibliothèque d'astuces retirée, trois blocs et tâches par pièce à l'accueil, notification quand un membre fait une tâche, bloc « Mes notifications ». Play Console : publication constatée le 28/11, plus de modification en attente. Défauts notés hors critères (déjà en 1.1.0) : écran « MODIFIER » du profil, « Bonjour » après changement de prénom. Reste : accord de fusion, test final de Kinder.
+
 ## 2026-11-28 — Retour d'usage n°6, étape 6 : 1.2.0 (5001) envoyée pour examen
 - [DOC] Sur accord de Kinder : politique de confidentialité en ligne (datée du 28/11) ; Play Console : 4 modifications envoyées pour examen (version 1.2.0 (5001) en test fermé, description, captures, « Sécurité des données » avec l'identifiant d'appareil), fiche déclarée sans élément généré par IA. Fichier .aab déposé par Kinder. Examen Google en cours.
 

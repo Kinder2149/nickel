@@ -9,9 +9,10 @@
 
 ```
 STATUT DU PROJET : Actif
-MISSION : Retour d'usage n°6 (notifications, vue des tâches, menu du bas) — En implémentation
+MISSION : Retour d'usage n°6 (notifications, vue des tâches, menu du bas) — En attente de ma capture
+  Détail : vérification finale réussie le 2026-11-28 (11 critères sur 11, émulateur) ; 1.2.0 (5001) publiée en test fermé ; fusion dans main en attente de l'accord de Kinder ; test final de Kinder sur deux vrais téléphones à faire
 CAPTURE : aucune
-PHASE : 6 Implémentation
+PHASE : Clôture
   Étape : 0 Réunir la version publiée et le travail en cours — Close — critère : la version 1.1.0 (5000) et les statuts à jour sont dans la même base, analyse et tests au vert
   Étape : 1 Menu du bas — Close — critère : le menu affiche Maison, Équipe, Mon profil ; Paramètres n'a plus de bouton Mon profil
   Étape : 2 Les trois blocs en haut de l'accueil — Close — critère : À faire, Fait, À venir sur une ligne avec leur nombre, chacun ouvre sa liste
@@ -19,7 +20,7 @@ PHASE : 6 Implémentation
   Étape : 4 Notification « quelqu'un a fait une tâche » — Close — critère : un téléphone, application fermée, reçoit la notification quand un autre membre coche
   Étape : 5 Bloc « Mes notifications » — Close — critère : Paramètres montre ce qui est autorisé, mène au bon réglage et envoie une notification de test
   Étape : 6 Nouvelle version en test fermé — Close — critère : la nouvelle version et sa fiche corrigée sont envoyées dans la Play Console, après accord de Kinder
-  Étape : 7 Clôture — Planifiée — critère : vérification finale réussie sur les critères de fin du § 33
+  Étape : 7 Clôture — Close — critère : vérification finale réussie sur les critères de fin du § 33
 MISSION : Publication Play Store, test fermé (étapes 1 et 2 closes, test fermé depuis le 27/10) — En attente (1)
 MISSION : Vérifications terrain (Mission A) — En attente (2)
   Détail : statut d'origine « Plan validé » (hors liste)
@@ -29,6 +30,8 @@ MISSION : Retour d'usage n°5 (formulaires guidés, messages d'erreur, historiqu
   Détail : validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance)
 MISSION : Jeu, mission 4 (objets permanents remplacés) — Close
 IDÉES PARQUÉES :
+  - Profil : réparer l'écran « MODIFIER » (avatars blancs et décalés, couvertures vides) et le « Bonjour » qui garde l'ancien prénom jusqu'au redémarrage (défauts déjà présents en 1.1.0)
+  - Avant la production : aligner la phrase de confidentialité « visibles uniquement par ses membres » sur les règles d'accès réelles
   - Enrichir produits et astuces du modèle (Mission C)
   - Refonte du modèle de tâches (Mission D)
   - Objets de la Saison 1 inspirés de Game of Thrones, à traiter avant la production
@@ -209,6 +212,12 @@ Trois collections à plat. Pas de sous-collections, pas d'imbrication : un seul 
 Firestore synchronise en temps réel et gère le mode hors connexion nativement (cache local, envoi différé à la reconnexion). **Aucun code de synchronisation à écrire.**
 
 Sur le seul conflit réellement possible — deux habitants cochent la même tâche en même temps — le comportement est acceptable sans traitement particulier : deux Réalisations sont enregistrées (les deux sont vraies, les deux personnes l'ont bien fait), et `prochaineEcheance` prend la dernière valeur écrite. Les deux valeurs étant identiques ou à quelques secondes d'écart, l'effet est nul.
+
+---
+
+### Ajout du 2026-11-28 — notifications entre membres (D14)
+
+La description ci-dessus est celle de la V1 (l'application est depuis reconstruite en Flutter, § 18). Le retour d'usage n°6 ajoute un seul élément côté serveur : le programme `functions/` (fonction `prevenirMembres`, Europe), déclenché à chaque tâche cochée, qui envoie la notification aux autres membres. Chaque téléphone qui a allumé l'interrupteur dépose son identifiant d'envoi dans `appareils/{uid}` (écrit par lui seul, lu par personne, retiré à l'extinction). Forfait Blaze.
 
 ---
 
@@ -462,6 +471,15 @@ Ces observations décident du contenu de la 1.2. Elles ne se supposent pas à l'
 Rien. **L'architecture PWA (section 5) a été validée par Kinder le 2026-09-07** et rejoint les décisions figées.
 
 L'ensemble du cadrage est figé. L'exécution peut démarrer à l'étape 1.
+
+### Après le retour d'usage n°6 (2026-11-28)
+
+- Accord de fusion de `nickel-retour-6` dans `main`, puis test final sur deux vrais téléphones.
+- Alerte de budget sur le projet Firebase (forfait Blaze) : à poser par Kinder, absente au dernier constat.
+- Play Console : déclarer le statut de professionnel ou non avant février 2027 (bannière de Google).
+- Avant la production : la phrase de confidentialité « visibles uniquement par ses membres » promet plus que les règles d'accès.
+- Les deux défauts du profil (voir « Idées parquées ») : à décider s'ils font une prochaine mission.
+- Code de l'application : plus de 20 fichiers (limite de la méthode dépassée avant cette mission).
 
 
 ---
