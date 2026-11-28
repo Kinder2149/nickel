@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-11-28 — Retour d'usage n°6, étape 3 : les tâches par pièce
+- [CODE] Sous les trois blocs, les pièces repliées avec leur nombre à faire et en retard ; dépliée : toutes ses tâches (en retard d'abord, faites aujourd'hui en dernier) avec leur état et « Fait », sauf celles faites aujourd'hui (D16) ; tâche sans pièce connue dans « Autres ». `flutter analyze` sans problème, tests ciblés 46 sur 46.
+
 ## 2026-11-28 — Retour d'usage n°6, étape 2 : trois blocs en haut de l'accueil
 - [CODE] « À faire », « Fait », « À venir » en trois cases sur une ligne avec leur nombre (retard en rouge) ; une seule liste ouverte à la fois, aucune à l'ouverture ; « Fait » et annulation inchangés, pas de second « Fait » le jour même (D16, y compris depuis la fiche) ; nouveau `widgets_accueil.dart`. `flutter analyze` sans problème, tests ciblés 57 sur 57.
 

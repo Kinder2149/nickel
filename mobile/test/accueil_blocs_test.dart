@@ -49,6 +49,9 @@ class _BancState extends State<_Banc> {
   @override
   Widget build(BuildContext context) => VueAccueil(
         classement: classerTaches(widget.taches, realisations: widget.realisations, enAttente: enAttente.ids, nomPiece: _piece),
+        pieces: const [
+          {'id': 'p', 'nom': 'Salle de bain'},
+        ],
         enAttente: enAttente,
         nomPiece: _piece,
         prenomMembre: (_) => 'Alexandrine',

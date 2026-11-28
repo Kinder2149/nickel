@@ -14,10 +14,10 @@ import 'widgets_accueil.dart';
 
 /// Accueil = la seule page des tâches (retour de Kinder du 2026-09-10,
 /// § 19) : trois blocs À faire / Fait / À venir sur une ligne (§ 33), "Fait"
-/// en un geste depuis leurs listes, fiche détail au toucher. L'ancien écran "À faire"
-/// séparé faisait doublon et a été supprimé. Une tâche jamais faite est
-/// simplement "à faire" : il n'y a plus de statut "jamais renseignée"
-/// affiché.
+/// en un geste depuis leurs listes, fiche détail au toucher. Dessous, les
+/// tâches pièce par pièce. L'ancien écran "À faire" séparé faisait doublon et
+/// a été supprimé. Une tâche jamais faite compte comme "à faire" ; seule la
+/// vue par pièce écrit "Jamais faite".
 class EcranAccueil extends StatefulWidget {
   const EcranAccueil({super.key, required this.profil, required this.maisonId});
 
@@ -34,6 +34,8 @@ class _EcranAccueilState extends State<EcranAccueil> {
 
   List<Map<String, dynamic>>? _taches;
   List<Map<String, dynamic>> _pieces = [];
+  // Sans elles, toutes les tâches passeraient un instant dans « Autres ».
+  bool _piecesRecues = false;
   List<Map<String, dynamic>> _membres = [];
   List<Map<String, dynamic>> _realisations = [];
   final List<StreamSubscription> _abonnements = [];
@@ -82,7 +84,12 @@ class _EcranAccueilState extends State<EcranAccueil> {
         if (mounted) setState(() => _taches = t);
       }, onError: surErreur),
       ecouterPieces(widget.maisonId).listen((p) {
-        if (mounted) setState(() => _pieces = p);
+        if (mounted) {
+          setState(() {
+            _pieces = p;
+            _piecesRecues = true;
+          });
+        }
       }, onError: surErreur),
       ecouterMembres(widget.maisonId).listen((m) {
         if (mounted) setState(() => _membres = m);
@@ -256,7 +263,7 @@ class _EcranAccueilState extends State<EcranAccueil> {
       );
     }
     final taches = _taches;
-    if (taches == null) {
+    if (taches == null || !_piecesRecues) {
       return const Center(child: CircularProgressIndicator(color: Palette.encre));
     }
     if (taches.isEmpty) {
@@ -271,6 +278,7 @@ class _EcranAccueilState extends State<EcranAccueil> {
 
     return VueAccueil(
       classement: classerTaches(taches, realisations: _realisations, enAttente: _enAttente.ids, nomPiece: _nomPiece),
+      pieces: _pieces,
       enAttente: _enAttente,
       nomPiece: _nomPiece,
       prenomMembre: _prenomMembre,

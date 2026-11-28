@@ -1,4 +1,5 @@
-// Accueil : les trois blocs À faire / Fait / À venir (§ 33) et leurs listes.
+// Accueil : les trois blocs À faire / Fait / À venir (§ 33), leurs listes et,
+// dessous, les tâches pièce par pièce.
 // Sans Firebase : tout arrive en paramètres.
 
 import 'dart:async';
@@ -91,6 +92,37 @@ ClassementTaches classerTaches(
   );
 }
 
+typedef TachesPiece = ({
+  String id,
+  String nom,
+  List<Map<String, dynamic>> taches,
+  int aFaire,
+  int enRetard,
+});
+
+/// Les mêmes tâches rangées par pièce, dans l'ordre de `pieces`. Dans une
+/// pièce : en retard, aujourd'hui ou jamais faites, à venir, puis faites
+/// aujourd'hui. Une pièce sans tâche n'apparaît pas ; une tâche sans pièce
+/// connue va dans « Autres », en dernier.
+List<TachesPiece> rangerParPiece(ClassementTaches c, List<Map<String, dynamic>> pieces) {
+  final connues = {for (final p in pieces) p['id'] as String};
+  final resultat = <TachesPiece>[];
+
+  void ajouter(String id, String nom, bool Function(Object?) ici) {
+    List<Map<String, dynamic>> filtrer(List<Map<String, dynamic>> l) => l.where((t) => ici(t['pieceId'])).toList();
+    final aFaire = filtrer(c.aFaire);
+    final taches = [...aFaire, ...filtrer(c.aVenir), ...filtrer(c.fait)];
+    if (taches.isEmpty) return;
+    resultat.add((id: id, nom: nom, taches: taches, aFaire: aFaire.length, enRetard: aFaire.where((t) => statutTache(t) == 'retard').length));
+  }
+
+  for (final p in pieces) {
+    ajouter(p['id'] as String, p['nom'] as String, (id) => id == p['id']);
+  }
+  ajouter('', 'Autres', (id) => !connues.contains(id));
+  return resultat;
+}
+
 // ------------------------------------------------- « Fait » avec annulation
 
 /// Le "Fait" est différé de quelques secondes pour permettre l'annulation
@@ -155,12 +187,14 @@ class FaitsEnAttente {
 
 enum BlocAccueil { aFaire, fait, aVenir }
 
-/// Les trois cases côte à côte et, dessous, la liste de la case ouverte (une
-/// seule à la fois, aucune à l'ouverture de l'écran).
+/// Les trois cases côte à côte, la liste de la case ouverte (une seule à la
+/// fois) puis les pièces, dépliables séparément. Rien n'est ouvert à
+/// l'ouverture de l'écran.
 class VueAccueil extends StatefulWidget {
   const VueAccueil({
     super.key,
     required this.classement,
+    required this.pieces,
     required this.enAttente,
     required this.nomPiece,
     required this.prenomMembre,
@@ -169,6 +203,7 @@ class VueAccueil extends StatefulWidget {
   });
 
   final ClassementTaches classement;
+  final List<Map<String, dynamic>> pieces;
   final FaitsEnAttente enAttente;
   final String Function(Map<String, dynamic>) nomPiece;
   final String? Function(String?) prenomMembre;
@@ -181,6 +216,7 @@ class VueAccueil extends StatefulWidget {
 
 class _VueAccueilState extends State<VueAccueil> {
   BlocAccueil? _ouvert;
+  final Set<String> _depliees = {};
 
   @override
   Widget build(BuildContext context) {
@@ -203,6 +239,8 @@ class _VueAccueilState extends State<VueAccueil> {
           BlocAccueil.fait => _liste(c.fait, 'Rien de coché aujourd\'hui.', _ligneFait),
           BlocAccueil.aVenir => _liste(c.aVenir, 'Rien de prévu.', _ligneAVenir),
         },
+        const Divider(color: Palette.encre, thickness: 2, height: 24),
+        for (final piece in rangerParPiece(c, widget.pieces)) ..._piece(piece),
       ],
     );
   }
@@ -219,36 +257,97 @@ class _VueAccueilState extends State<VueAccueil> {
     return taches.map(ligne).toList();
   }
 
-  Widget _ligneAFaire(Map<String, dynamic> t) {
-    final piece = widget.nomPiece(t);
+  /// En-tête de la pièce (nom et nombres) et, dépliée, toutes ses tâches.
+  List<Widget> _piece(TachesPiece piece) {
+    final depliee = _depliees.contains(piece.id);
+    return [
+      Semantics(
+        button: true,
+        expanded: depliee,
+        child: InkWell(
+          key: ValueKey('piece-${piece.id}'),
+          onTap: () => setState(() => depliee ? _depliees.remove(piece.id) : _depliees.add(piece.id)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(piece.nom, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Palette.encre)),
+                      const SizedBox(height: 2),
+                      Text.rich(
+                        TextSpan(
+                          text: piece.aFaire == 0 ? 'Rien à faire' : '${piece.aFaire} à faire',
+                          children: [
+                            if (piece.enRetard > 0) ...[
+                              const TextSpan(text: ' · '),
+                              TextSpan(text: '${piece.enRetard} en retard', style: const TextStyle(color: Palette.rouge)),
+                            ],
+                          ],
+                        ),
+                        style: const TextStyle(fontSize: 12, color: Palette.encreDouce),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(depliee ? Icons.expand_less : Icons.expand_more, color: Palette.encreDouce),
+              ],
+            ),
+          ),
+        ),
+      ),
+      if (depliee)
+        for (final t in piece.taches) _ligneDePiece(t),
+      const Divider(color: Palette.trait, height: 1),
+    ];
+  }
+
+  Widget _ligneDePiece(Map<String, dynamic> t) {
+    final id = t['id'] as String;
+    if (widget.enAttente.contient(id) || widget.classement.faitesDuJour.containsKey(id)) {
+      return _ligneFait(t, dansPiece: true);
+    }
+    return statutTache(t) == 'avenir' ? _ligneAVenir(t, dansPiece: true) : _ligneAFaire(t, dansPiece: true);
+  }
+
+  /// Sous-titre d'une ligne : l'état, suivi de la pièce hors de la vue par
+  /// pièce (où elle est déjà écrite au-dessus).
+  String _sousTitre(String etat, Map<String, dynamic> t, bool dansPiece) =>
+      [etat, if (!dansPiece) widget.nomPiece(t)].where((x) => x.isNotEmpty).join(' · ');
+
+  Widget _ligneAFaire(Map<String, dynamic> t, {bool dansPiece = false}) {
     final statut = statutTache(t);
-    var sousTitre = piece;
+    var etat = '';
     var couleur = Palette.encreDouce;
     if (statut == 'retard') {
       final jours = _joursEntre(t['prochaineEcheance'] as String, dateAujourdhui());
-      sousTitre = 'En retard de $jours j · $piece';
+      etat = 'En retard de $jours j';
       couleur = Palette.rouge;
     } else if (statut == 'aujourdhui') {
-      sousTitre = 'Aujourd\'hui · $piece';
+      etat = 'Aujourd\'hui';
+    } else if (dansPiece) {
+      etat = 'Jamais faite';
     }
-    return _ligne(t, sousTitre: sousTitre, couleurSousTitre: couleur, caseAppuyee: true, bouton: _bouton('FAIT', () => widget.surFait(t)));
+    return _ligne(t, sousTitre: _sousTitre(etat, t, dansPiece), couleurSousTitre: couleur, caseAppuyee: true, bouton: _bouton('FAIT', () => widget.surFait(t)));
   }
 
-  Widget _ligneFait(Map<String, dynamic> t) {
+  Widget _ligneFait(Map<String, dynamic> t, {bool dansPiece = false}) {
     final id = t['id'] as String;
     if (widget.enAttente.contient(id)) {
       return _ligne(t, sousTitre: 'Fait · +${xpPourTache(t)} XP · annulable quelques secondes', bouton: _bouton('ANNULER', () => widget.enAttente.annuler(id)));
     }
     final par = widget.prenomMembre(widget.classement.faitesDuJour[id]?['realiseParId'] as String?);
-    final piece = widget.nomPiece(t);
-    return _ligne(t, sousTitre: par != null ? 'Fait par $par · $piece' : piece, couleurSousTitre: Palette.vert);
+    final etat = par != null ? 'Fait par $par' : (dansPiece ? 'Fait' : '');
+    return _ligne(t, sousTitre: _sousTitre(etat, t, dansPiece), couleurSousTitre: Palette.vert);
   }
 
-  Widget _ligneAVenir(Map<String, dynamic> t) {
+  Widget _ligneAVenir(Map<String, dynamic> t, {bool dansPiece = false}) {
     final jours = _joursEntre(dateAujourdhui(), t['prochaineEcheance'] as String);
     final quand = jours == 1 ? 'Demain' : 'Dans $jours j';
     // Toujours cochable, même en avance (D7, règle héritée de la V1).
-    return _ligne(t, sousTitre: '$quand · ${widget.nomPiece(t)}', bouton: _bouton('FAIT', () => widget.surFait(t)));
+    return _ligne(t, sousTitre: _sousTitre(quand, t, dansPiece), bouton: _bouton('FAIT', () => widget.surFait(t)));
   }
 
   Widget _ligne(Map<String, dynamic> t, {required String sousTitre, Color couleurSousTitre = Palette.encreDouce, bool caseAppuyee = false, Widget? bouton}) {
