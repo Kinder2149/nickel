@@ -91,7 +91,7 @@ class EcranGuide extends StatelessWidget {
           _titre('Les badges'),
           _texte('Tu choisis 3 de tes succès débloqués pour les afficher sur ta fiche. Les autres membres les voient dans l\'onglet Équipe.'),
           _titre('Les Bulles'),
-          _texte('Les Bulles sont la monnaie du jeu. On en gagne de quatre façons, et on les dépense au Marché (icône magasin sur ta fiche) contre des avatars et des couvertures.'),
+          _texte('Les Bulles sont la monnaie du jeu. On en gagne de quatre façons, et on les dépense au Marché (bloc « Marché » en haut de Mon profil) contre des avatars et des couvertures.'),
           _encart([
             Text('Montée de niveau : ${bullesNiveau(2)} Bulles au niveau 2, ${bullesNiveau(10)} au niveau 10', style: const TextStyle(color: Palette.encre)),
             for (final r in Rarete.values)
@@ -124,7 +124,7 @@ class EcranGuide extends StatelessWidget {
             Text('Juillet à septembre : Électro (musique)', style: const TextStyle(color: Palette.encre)),
           ]),
           _texte(''),
-          _texte('Ce que tu as acheté est à toi pour toujours, même une fois la saison terminée. Le Marché permanent propose les classiques toute l\'année. On ne peut pas tout acheter : choisis bien. Certains objets sont exclusifs : ils ne s\'achètent pas et se gagnent avec un succès précis.'),
+          _texte('Ce que tu as acheté est à toi pour toujours, même une fois la saison terminée. Les classiques sont en vente toute l\'année, dans les rayons Avatars et Couvertures. On ne peut pas tout acheter : choisis bien. Certains objets sont exclusifs : ils ne s\'achètent pas et se gagnent avec un succès précis.'),
           _titre('La maison'),
           _texte('Tout l\'XP de tous les habitants fait monter le niveau de la maison. Personne n\'est classé : on progresse ensemble. Le succès « Tous ensemble » se débloque quand chacun a fait au moins une tâche dans la semaine.'),
         ],

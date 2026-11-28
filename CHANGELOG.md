@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-11-28 — Retour d'usage n°7, étape 3 : vitrine et rayons du marché
+- [CODE] En haut du marché, la saison en cours avec une grande image (sa couverture la plus rare), les jours restants, la collection et le cadeau (ou « Aucune saison en cours ») ; solde, connexions et objectif resserrés ; quatre rayons toujours visibles : Saison (détail de la collection replié), Avatars, Couvertures, Bientôt, à la place du filtre Tout / Avatars / Couvertures. Les objets retirés de la vente et gratuits ne s'affichent dans aucun rayon ; deux phrases du guide corrigées. Prix, objets et base inchangés. Nouveau test `marche_test.dart` (320 et 360 de large, police x1 à x2) ; `flutter analyze` sans problème, tests ciblés 42 sur 42.
+
 ## 2026-11-28 — Retour d'usage n°7, étape 2 : deux blocs sur Mon profil
 - [CODE] En haut de Mon profil, deux blocs côte à côte : « Marché » (avec le solde de Bulles) et « Personnaliser » (ouvre la fenêtre « Modifier ») ; l'un sous l'autre quand la police est agrandie. L'icône boutique, « MODIFIER » et le menu groupé quittent la barre (l'aide « ? » reste seule), la ligne de solde sous la barre d'XP est retirée, la fiche d'un autre membre n'a pas ces blocs. Nouveau test d'écran `fiche_blocs_test.dart` (320 et 360 de large, police x1 à x2) ; `flutter analyze` sans problème, tests ciblés tous réussis.
 

@@ -9,15 +9,14 @@ import 'donnees.dart';
 import 'jeu.dart';
 import 'palette.dart';
 import 'quetes.dart';
-import 'widgets_collections.dart';
+import 'rayons_marche.dart';
+import 'widgets_marche.dart';
 import 'widgets_objet.dart';
 
 
-/// Le marché. Trois parties :
-///  - la SAISON EN COURS (objets en vente seulement pendant ses mois, chaque
-///    année) ;
-///  - le MARCHÉ PERMANENT (toujours en vente) ;
-///  - PROCHAINEMENT (les saisons hors vente, avec leur date de retour).
+/// Le marché : la vitrine de la saison en cours, le bandeau des Bulles et
+/// quatre rayons (Saison, Avatars, Couvertures, Bientôt) — voir
+/// widgets_marche.dart et rayons_marche.dart.
 /// Les objets déjà possédés restent à vous pour toujours, saison finie ou non.
 class EcranBoutique extends StatefulWidget {
   const EcranBoutique({super.key, required this.maisonId, required this.profil});
@@ -35,7 +34,6 @@ class _EcranBoutiqueState extends State<EcranBoutique> {
   List<Map<String, dynamic>> _realisations = [];
   final _abonnements = <StreamSubscription>[];
   bool _occupe = false;
-  FiltreObjets _filtre = FiltreObjets.tout;
   bool _rattrapageFait = false;
 
   @override
@@ -187,31 +185,20 @@ class _EcranBoutiqueState extends State<EcranBoutique> {
     }
     final equipes = {(moi?['avatar'] as String?) ?? 'initiale', (moi?['couverture'] as String?) ?? 'encre'};
 
-    final saisons = saisonsDistantes.value;
-    final enCours = saisons.where((s) => !s.permanente && s.enCours(maintenant)).toList();
-    final horsVente = saisons.where((s) => !s.permanente && !s.enCours(maintenant)).toList()
-      ..sort((a, b) => a.prochainRetour(maintenant).compareTo(b.prochainRetour(maintenant)));
-    // Marché permanent : objets sans saison ou d'une saison de 12 mois, sauf ceux retirés de la vente
-    // (retirés = invisibles ici ; leurs propriétaires les gardent et les équipent depuis leur profil).
-    final permanents = tousLesObjets.where((o) {
-      if (o.estGratuit || idsRetires.value.contains(o.id)) return false;
-      final s = saisonPour(o.saison);
-      return s == null || s.permanente;
-    }).toList();
-
-    bool filtre(Objet o) => switch (_filtre) {
-          FiltreObjets.tout => true,
-          FiltreObjets.avatars => o.type == TypeObjet.avatar,
-          FiltreObjets.couvertures => o.type == TypeObjet.couverture,
-        };
-
-    List<Objet> trier(Iterable<Objet> os) => os.where(filtre).toList()
-      ..sort((a, b) {
-        final pa = possedes.contains(a.id) ? 1 : 0, pb = possedes.contains(b.id) ? 1 : 0;
-        if (pa != pb) return pa - pb; // à acheter d'abord
-        if (a.rarete.index != b.rarete.index) return a.rarete.index - b.rarete.index;
-        return a.prix - b.prix;
-      });
+    final repartition = repartirMarche(
+      objets: tousLesObjets,
+      saisons: saisonsDistantes.value,
+      retires: idsRetires.value,
+      possedes: possedes,
+      maintenant: maintenant,
+    );
+    final saison = repartition.saisonsEnCours.isEmpty ? null : repartition.saisonsEnCours.first;
+    final achatsIds = (achats ?? const []).whereType<String>().toSet();
+    final lundi = lundiDe(dateAujourdhui());
+    final joursSemaine = ((moi?['joursConnexion'] as List?) ?? const []).whereType<String>().where((j) => j.compareTo(lundi) >= 0).toSet().length;
+    final favoriId = moi?['favori'] as String?;
+    final favori = favoriId == null ? null : tousLesObjets.where((o) => o.id == favoriId).firstOrNull;
+    final favoriPossede = favori != null && achatsIds.contains(favori.id);
 
     Widget carte(Objet o) {
       final etat = etatObjet(o,
@@ -236,31 +223,21 @@ class _EcranBoutiqueState extends State<EcranBoutique> {
         elevation: 0,
         title: const Text('Marché', style: TextStyle(fontWeight: FontWeight.w900)),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-        children: [
-          _entete(moi, solde, maintenant),
-          if (enCours.isNotEmpty) _cadeau(enCours.first, moi, maintenant),
-          const SizedBox(height: 12),
-          SelecteurFiltre(filtre: _filtre, onChanged: (f) => setState(() => _filtre = f)),
-          for (final s in enCours) ...[
-            _titreSection('SAISON EN COURS', '${s.nom} · ${s.theme}',
-                'En vente jusqu\'au ${dateLongue(s.fin(maintenant))} (${s.joursRestants(maintenant) + 1} j restants)'),
-            LigneCollection(
-              etat: etatCollection(s, {...((achats ?? const []).whereType<String>())}),
-              credites: ((collectionsMembre ?? const []).whereType<String>()).toSet(),
-              couleur: widget.profil.couleur,
-            ),
-            _grille(trier(tousLesObjets.where((o) => o.saison == s.id && !o.estGratuit)).map(carte).toList(), 'Rien dans cette catégorie.'),
-          ],
-          if (enCours.isEmpty) _titreSection('SAISON EN COURS', 'Aucune saison en vente', 'La prochaine est annoncée plus bas.'),
-          _titreSection('MARCHÉ PERMANENT', 'Toujours en vente', 'Les classiques, disponibles toute l\'année.'),
-          _grille(trier(permanents).map(carte).toList(), 'Rien dans cette catégorie.'),
-          if (horsVente.isNotEmpty) ...[
-            _titreSection('PROCHAINEMENT', 'Les prochaines saisons', 'Chaque saison revient chaque année, à la même période.'),
-            for (final s in horsVente) _carteSaison(s, maintenant),
-          ],
-        ],
+      body: CorpsMarche(
+        repartition: repartition,
+        collections: [for (final s in repartition.saisonsEnCours) etatCollection(s, achatsIds)],
+        credites: (collectionsMembre ?? const []).whereType<String>().toSet(),
+        couleur: widget.profil.couleur,
+        solde: solde,
+        joursSemaine: joursSemaine,
+        maintenant: maintenant,
+        carte: carte,
+        cadeauPris: saison == null || moi == null ? null : ((moi['dotations'] as List?) ?? const []).contains(saison.cleDotation(maintenant)),
+        onRecuperer: () {
+          if (saison != null) _recupererCadeau(saison);
+        },
+        objectif: favoriPossede ? null : favori,
+        objetsParSaison: {for (final s in repartition.prochaines) s.id: tousLesObjets.where((o) => o.saison == s.id).toList()},
       ),
     );
   }
@@ -317,117 +294,6 @@ class _EcranBoutiqueState extends State<EcranBoutique> {
                 label: Text(_moi?['favori'] == o.id ? 'Retirer de mes objectifs' : 'En faire mon objectif',
                     style: const TextStyle(color: Palette.encre, fontWeight: FontWeight.w700)),
               ),
-      ),
-    );
-  }
-
-  Widget _entete(Map<String, dynamic>? moi, int solde, DateTime maintenant) {
-    final lundi = lundiDe(dateAujourdhui());
-    final joursSemaine = ((moi?['joursConnexion'] as List?) ?? const []).whereType<String>().where((j) => j.compareTo(lundi) >= 0).toSet().length;
-    final favoriId = moi?['favori'] as String?;
-    final favori = favoriId == null ? null : tousLesObjets.where((o) => o.id == favoriId).firstOrNull;
-    final favoriPossede = favori != null && ((moi?['achats'] as List?) ?? const []).contains(favori.id);
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 4),
-      color: Palette.encre,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.bubble_chart, color: Palette.papier),
-              const SizedBox(width: 10),
-              Text('$solde Bulles', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Palette.papier)),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            joursSemaine >= joursPourBonusSemaine
-                ? 'Connexions de la semaine : $joursSemaine jours · bonus de la semaine obtenu'
-                : 'Connexions de la semaine : $joursSemaine / $joursPourBonusSemaine jours · +$bonusConnexionSemaine Bulles au ${joursPourBonusSemaine}e jour',
-            style: const TextStyle(fontSize: 12, color: Color(0xFFD8CFB8)),
-          ),
-          if (favori != null && !favoriPossede) ...[
-            const SizedBox(height: 12),
-            BarreObjectif(objet: favori, solde: solde, couleur: widget.profil.couleur, maintenant: maintenant, surMarche: true),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _cadeau(Saison s, Map<String, dynamic>? moi, DateTime maintenant) {
-    final recupere = ((moi?['dotations'] as List?) ?? const []).contains(s.cleDotation(maintenant));
-    if (recupere || moi == null) return const SizedBox.shrink();
-    return CadeauSaison(nomSaison: s.nom, dotation: dotationSaison, onRecuperer: () => _recupererCadeau(s));
-  }
-
-  Widget _titreSection(String etiquette, String titre, String sousTitre) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 24, bottom: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(etiquette, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1.5, color: Palette.encreFaible)),
-          const SizedBox(height: 2),
-          Text(titre, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Palette.encre)),
-          Text(sousTitre, style: const TextStyle(fontSize: 12, color: Palette.encreDouce)),
-        ],
-      ),
-    );
-  }
-
-  Widget _grille(List<Widget> cartes, String vide) {
-    if (cartes.isEmpty) {
-      return Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(vide, style: const TextStyle(color: Palette.encreFaible)));
-    }
-    return GrilleObjets(enfants: cartes);
-  }
-
-  /// Une saison hors vente : son nom, sa date de retour et, si elle a déjà
-  /// existé, un aperçu de ses objets.
-  Widget _carteSaison(Saison s, DateTime maintenant) {
-    final objets = tousLesObjets.where((o) => o.saison == s.id).toList();
-    final dejaSortie = !s.pasEncoreSortie(maintenant);
-    final retour = s.prochainRetour(maintenant);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: Palette.papierClair, border: Border.all(color: Palette.trait, width: 1.5)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text(s.nom, style: const TextStyle(fontWeight: FontWeight.w900, color: Palette.encre))),
-              Icon(dejaSortie ? Icons.event_repeat : Icons.hourglass_empty, size: 18, color: Palette.encreDouce),
-            ],
-          ),
-          Text(s.theme, style: const TextStyle(fontSize: 12, color: Palette.encreDouce)),
-          const SizedBox(height: 6),
-          Text(
-            '${dejaSortie ? 'Revient' : 'Sort'} le ${dateLongue(retour)} · en vente de ${plageMois(s.mois)} · ${objets.length} objet${objets.length > 1 ? 's' : ''}',
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Palette.encre),
-          ),
-          if (dejaSortie && objets.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 44,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  for (final o in objets.where((o) => o.type == TypeObjet.avatar).take(8))
-                    Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: Opacity(opacity: 0.55, child: ApercuObjet(objet: o, couleur: widget.profil.couleur, taille: 44)),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ],
       ),
     );
   }

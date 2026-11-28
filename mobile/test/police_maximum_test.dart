@@ -6,7 +6,9 @@ import 'package:nickel_mobile/catalogue.dart';
 import 'package:nickel_mobile/catalogue_distant.dart';
 import 'package:nickel_mobile/collections.dart';
 import 'package:nickel_mobile/jeu.dart';
+import 'package:nickel_mobile/rayons_marche.dart';
 import 'package:nickel_mobile/widgets_collections.dart';
+import 'package:nickel_mobile/widgets_marche.dart';
 import 'package:nickel_mobile/widgets_objet.dart';
 
 import 'detecteur_coupure.dart';
@@ -43,7 +45,7 @@ void main() {
           carte(saisonnier, EtatObjet.horsSaison),
           carte(saisonnier, EtatObjet.bientot),
         ]),
-    'filtre Tout / Avatars / Couvertures': () => SelecteurFiltre(filtre: FiltreObjets.tout, onChanged: (_) {}),
+    'les quatre rayons': () => BarreRayons(rayon: Rayon.saison, onChanged: (_) {}),
     'objectif': () => Container(
           color: Colors.black,
           child: BarreObjectif(objet: long, solde: 120, couleur: Colors.teal, maintenant: maintenant, surMarche: true),
