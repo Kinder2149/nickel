@@ -10,7 +10,7 @@
 ```
 STATUT DU PROJET : Actif
 MISSION : Retour d'usage n°6 (notifications, vue des tâches, menu du bas) — En attente de ma capture
-  Détail : vérification finale réussie le 2026-11-28 (11 critères sur 11, émulateur) ; 1.2.0 (5001) publiée en test fermé ; fusion dans main en attente de l'accord de Kinder ; test final de Kinder sur deux vrais téléphones à faire
+  Détail : vérification finale réussie le 2026-11-28 (11 critères sur 11, émulateur) ; 1.2.0 (5001) publiée en test fermé ; fusionnée dans main le 2026-11-28 (1cf9134) sur accord de Kinder ; test final de Kinder sur deux vrais téléphones à faire
 CAPTURE : aucune
 PHASE : Clôture
   Étape : 0 Réunir la version publiée et le travail en cours — Close — critère : la version 1.1.0 (5000) et les statuts à jour sont dans la même base, analyse et tests au vert
@@ -474,7 +474,7 @@ L'ensemble du cadrage est figé. L'exécution peut démarrer à l'étape 1.
 
 ### Après le retour d'usage n°6 (2026-11-28)
 
-- Accord de fusion de `nickel-retour-6` dans `main`, puis test final sur deux vrais téléphones.
+- Retour n°6 fusionné dans `main` : reste le test final sur deux vrais téléphones, puis ta validation.
 - Alerte de budget sur le projet Firebase (forfait Blaze) : à poser par Kinder, absente au dernier constat.
 - Play Console : déclarer le statut de professionnel ou non avant février 2027 (bannière de Google).
 - Avant la production : la phrase de confidentialité « visibles uniquement par ses membres » promet plus que les règles d'accès.
