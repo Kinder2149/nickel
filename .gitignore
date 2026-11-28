@@ -22,3 +22,6 @@ arrivage/
 
 # Fichiers de publication Play Store, reconstruits à chaque publication
 *.aab
+
+# Paquet de publication (46 Mo) : reconstruit par flutter build appbundle
+publication/*.aab
