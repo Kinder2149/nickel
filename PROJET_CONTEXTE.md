@@ -5,18 +5,21 @@
 > Créé le 2026-09-07 — Habitat pilote : appartement Val / Sam / Yo
 > La **section 4** contient les décisions figées inviolables.
 
-## STATUT — fait foi pour les statuts (lu par DevBoard)
+## STATUT — fait foi pour les statuts (lu par Pilotage et par le tableau de mission)
 
 ```
-STATUT DU PROJET : En développement
-MISSION : Jeu, missions 1 à 3 (accessibilité, boucle de la semaine, collections) — Close — police au maximum réparée, validée par Kinder le 2026-11-11, fusionnée dans main (c6ec4e4)
-MISSION : Publication Play Store, test fermé — En attente (1) — mise en attente le 2026-11-10 le temps de la réparation Jeu 1-3 (R29) ; reprise : test fermé, rien n'est envoyé sans l'accord de Kinder
+STATUT DU PROJET : En pause
+MISSION : Jeu, missions 1 à 3 (accessibilité, boucle de la semaine, collections) — Close
+  Détail : police au maximum réparée, validée par Kinder le 2026-11-11, fusionnée dans main (c6ec4e4)
+MISSION : Publication Play Store, test fermé (mise en attente le 2026-11-10 le temps de la réparation Jeu 1-3, R29 ; reprise : rien n'est envoyé sans l'accord de Kinder) — En attente (1)
 PHASE : 6 Implémentation
   Étape : 1 Préparation (valeurs, images, confidentialité) — Close — critère : tout est prêt dans publication/PUBLICATION_PLAYSTORE.md
-  Étape : 2 Saisie dans la Play Console avec Chrome — Planifiée — critère : l'application « Nickel » est créée dans la Play Console, la fiche et les questionnaires sont remplis, une version 1.1.0 (5000) est prête à envoyer en test fermé (piste Alpha, liste de testeurs existante) ; rien n'est envoyé sans l'accord de Kinder (d'après publication/PUBLICATION_PLAYSTORE.md §6, à valider au cadrage)
-MISSION : Retour d'usage n°5 (formulaires guidés, messages d'erreur, historique) — Close — validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance); vérifié à l'écran sur émulateur, 4 critères sur 4 réussis : champs vides en rouge avec leur phrase, « Historique de cette tâche » avec « N j après » (rouge au-delà de la fréquence), « Dernières réalisations » dans Équipe, plus de bouton Historique dans Paramètres
+  Étape : 2 Saisie dans la Play Console avec Chrome — Close — critère : constat Play Console du 2026-11-28 : application en test fermé ; l'application « Nickel » est créée dans la Play Console, la fiche et les questionnaires sont remplis, une version 1.1.0 (5000) est prête à envoyer en test fermé (piste Alpha, liste de testeurs existante) ; rien n'est envoyé sans l'accord de Kinder (d'après publication/PUBLICATION_PLAYSTORE.md §6, à valider au cadrage)
+MISSION : Retour d'usage n°5 (formulaires guidés, messages d'erreur, historique) — Close
+  Détail : validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance); vérifié à l'écran sur émulateur, 4 critères sur 4 réussis : champs vides en rouge avec leur phrase, « Historique de cette tâche » avec « N j après » (rouge au-delà de la fréquence), « Dernières réalisations » dans Équipe, plus de bouton Historique dans Paramètres
 MISSION : Jeu, mission 4 (objets permanents remplacés) — Close
-MISSION : Vérifications terrain (Mission A) — En attente (2) — statut d'origine « Plan validé » (hors liste)
+MISSION : Vérifications terrain (Mission A) — En attente (2)
+  Détail : statut d'origine « Plan validé » (hors liste)
 IDÉES PARQUÉES :
   - Lier une tâche à sa fiche d'astuce (Mission B)
   - Enrichir produits et astuces du modèle (Mission C)
@@ -32,6 +35,8 @@ Jeu, missions 1 à 3 : essai sur émulateur avec la police Android au maximum. A
 ---
 
 ## 1. OBJECTIF DU PILOTE
+
+**Publié : test fermé depuis le 27/10** (Play Console, constat du 2026-11-28)
 
 Répondre à **une seule question** : *est-ce que cette application est réellement utilisée au quotidien par les 3 habitants ?*
 
