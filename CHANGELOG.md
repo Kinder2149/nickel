@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-11-28 — Statuts à jour (chantier final, étape 1)
+- Publication Play Store : étape 2 close (constat Play Console : test fermé depuis le 27/10) ; mission toujours « En attente (1) ». Ligne « Publié » ajoutée en section 1.
+
 ## 2026-11-24 — Mise à plat (v7.7, lot 4) : statut unique En pause
 
 ## 2026-11-11 — Clôture de la mission « Jeu, missions 1 à 3 »
