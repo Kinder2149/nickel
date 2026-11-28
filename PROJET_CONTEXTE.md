@@ -10,7 +10,7 @@
 ```
 STATUT DU PROJET : Actif
 MISSION : Retour d'usage n°7 (profil, fenêtre « Modifier », marché) — En attente de ma capture
-  Détail : vérification finale réussie le 2026-11-28 (9 critères sur 9, émulateur) ; 1.3.0 (5002) envoyée en test fermé le 2026-11-28, en cours d'examen au dernier constat ; branche nickel-retour-7 envoyée, pas fusionnée (accord de Kinder attendu) ; test final de Kinder à faire
+  Détail : vérification finale réussie le 2026-11-28 (9 critères sur 9, émulateur) ; 1.3.0 (5002) envoyée en test fermé le 2026-11-28, en cours d'examen au dernier constat ; fusionnée dans main le 2026-11-28 (e8ff51b) sur accord de Kinder ; test final de Kinder à faire
 CAPTURE : ouvrir Nickel 1.3.0 sur le téléphone, onglet « Mon profil », toucher le bloc « Marché » — regarder à l'ouverture la vitrine de saison et les quatre rayons
 MISSION : Retour d'usage n°6 (notifications, vue des tâches, menu du bas) — En attente de ma capture
   Détail : vérification finale réussie le 2026-11-28 (11 critères sur 11, émulateur) ; 1.2.0 (5001) publiée en test fermé ; fusionnée dans main le 2026-11-28 (1cf9134) sur accord de Kinder ; test final de Kinder sur deux vrais téléphones à faire
@@ -484,7 +484,7 @@ L'ensemble du cadrage est figé. L'exécution peut démarrer à l'étape 1.
 
 ### Après le retour d'usage n°7 (2026-11-28)
 
-- Fusion de `nickel-retour-7` dans `main` : sur ton accord ; puis test final sur ton téléphone et ta validation.
+- Retour n°7 fusionné dans `main` : reste le test final sur ton téléphone, puis ta validation.
 - Non vus à l'écran (prouvés par tests seulement) : acheter, équiper, « Récupérer » le cadeau, fiche d'un autre membre sans les deux blocs.
 - Hors plan, fait pour rester juste : deux phrases du guide « Comment ça marche ? » sur l'accès au marché.
 - Remarques visuelles de la vérification (voir « Idées parquées ») : à décider si elles font une prochaine mission.
