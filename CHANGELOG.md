@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-11-28 — Retour d'usage n°6, étape 6 : 1.2.0 (5001) envoyée pour examen
+- [DOC] Sur accord de Kinder : politique de confidentialité en ligne (datée du 28/11) ; Play Console : 4 modifications envoyées pour examen (version 1.2.0 (5001) en test fermé, description, captures, « Sécurité des données » avec l'identifiant d'appareil), fiche déclarée sans élément généré par IA. Fichier .aab déposé par Kinder. Examen Google en cours.
+
 ## 2026-11-28 — Retour d'usage n°6, étape 6 (préparation) : version 1.2.0 (5001) prête, rien d'envoyé
 - [CODE] [DOC] Version 1.2.0+5001, paquet signé construit (`publication/app-release.aab`, même certificat que la 5000 ; seule autorisation ajoutée : réception des notifications). Fiche sans la bibliothèque d'astuces, notes de version, « Sécurité des données » avec l'identifiant d'appareil, 7 captures refaites (maison de démonstration supprimée), politique de confidentialité réécrite pour les notifications (**non mise en ligne**). `flutter analyze` sans problème. Restent, sur accord de Kinder : mise en ligne de la politique et envoi dans la Play Console.
 

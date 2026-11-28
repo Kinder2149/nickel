@@ -2,7 +2,7 @@
 
 > Préparé le 2026-10-10 (étape 1, Claude Code). L'étape 2 se fait dans Chrome avec Claude : copier le **prompt de la section 6** dans une conversation Claude in Chrome, sur la page « Créer une application » de la Play Console.
 > Publication **telle quelle** (modèles actuels). Le modèle générique sera revu avant la production.
-> Mis à jour le 2026-11-28 pour la **1.2.0 (5001)** (retour d'usage n°6, étape 6) : **préparé, rien d'envoyé ni mis en ligne**. Ce qu'il faut changer cette fois : section 8. Les sections 2 et 6 ont servi à la première publication.
+> Mis à jour le 2026-11-28 pour la **1.2.0 (5001)** (retour d'usage n°6, étape 6) : **mise en ligne et envoyée pour examen le 2026-11-28** (section 8). Les sections 2 et 6 ont servi à la première publication.
 
 ---
 
@@ -14,7 +14,7 @@
 | Icône 512 × 512 | `icone-512.png` | |
 | Image de présentation 1024 × 500 | `image-presentation-1024x500.png` | |
 | 7 captures téléphone | `captures/1_accueil.png` … `7_profil.png` | 1140 × 2240 (rapport accepté par Play) |
-| Politique de confidentialité | `public/confidentialite.html` | en ligne depuis le 2026-10-11 ; **version du 2026-11-28 à remettre en ligne** (section 8) |
+| Politique de confidentialité | `public/confidentialite.html` | en ligne depuis le 2026-10-11  ; version du 2026-11-28 en ligne |
 | Sauvegarde de la clé de signature | `V:\DEV\keys\nickel-release.keystore` + `nickel-key.properties` | **ne jamais perdre** : sans elle, plus aucune mise à jour possible |
 
 Ordre des captures : 1 accueil (trois blocs, pièces repliées) · 2 tâches par pièce · 3 fiche d'une tâche + son historique · 4 fait aujourd'hui · 5 équipe et quêtes · 6 succès débloqués · 7 profil. Refaites le 2026-11-28 sur une maison de démonstration créée puis supprimée (prénom fictif « Camille »).
@@ -170,7 +170,7 @@ Règles :
 
 ## 8. Mise à jour 1.2.0 (5001) : ce qu'il faut changer cette fois
 
-**Rien n'est fait : chaque point attend l'accord écrit de Kinder.** Dans cet ordre.
+**Fait le 2026-11-28 sur accord de Kinder : envoyé pour examen** (fiche déclarée sans élément généré par IA). Marche suivie :
 
 0. **Avant la Play Console** : mettre en ligne la politique de confidentialité (`firebase deploy --only hosting`) et vérifier l'adresse (date affichée : 28 novembre 2026).
 1. **Contenu de l'application → Sécurité des données** : ajouter le type « Appareil ou autres ID » (dernière ligne du tableau de la section 4). Les autres réponses ne changent pas.
