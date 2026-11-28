@@ -4,22 +4,17 @@ import 'jeu.dart';
 import 'palette.dart';
 
 /// Vrai quand l'utilisateur a agrandi la police du téléphone : les blocs de la
-/// fiche se réorganisent alors (2 × 2, une colonne, actions regroupées).
+/// fiche se réorganisent alors (2 × 2, une colonne).
 bool grandePolice(BuildContext context) => MediaQuery.textScalerOf(context).scale(14) / 14 > 1.3;
 
-/// Barre du haut de la fiche. À police normale : titre et boutons côte à côte.
-/// À grande police : les trois actions sont regroupées dans un seul menu pour
-/// laisser la place au titre, qui se réduit plutôt que d'être coupé.
+/// Barre du haut de la fiche : le titre (il se réduit plutôt que d'être coupé)
+/// et l'aide.
 AppBar barreFiche(
   BuildContext context, {
   required String titre,
-  required bool estMoi,
   required VoidCallback onAide,
-  VoidCallback? onMarche,
-  VoidCallback? onModifier,
   bool enOnglet = false,
 }) {
-  final grande = grandePolice(context);
   return AppBar(
     // En onglet du menu du bas : jamais de flèche retour.
     automaticallyImplyLeading: !enOnglet,
@@ -31,32 +26,106 @@ AppBar barreFiche(
       alignment: Alignment.centerLeft,
       child: Text(titre, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w900)),
     ),
-    actions: grande
-        ? [
-            PopupMenuButton<int>(
-              tooltip: 'Menu du profil',
-              onSelected: (i) {
-                if (i == 0) onAide();
-                if (i == 1) onMarche?.call();
-                if (i == 2) onModifier?.call();
-              },
-              itemBuilder: (_) => [
-                const PopupMenuItem(value: 0, child: Text('Comment ça marche ?')),
-                if (estMoi) const PopupMenuItem(value: 1, child: Text('Marché')),
-                if (estMoi) const PopupMenuItem(value: 2, child: Text('MODIFIER')),
+    actions: [IconButton(tooltip: 'Comment ça marche ?', icon: const Icon(Icons.help_outline), onPressed: onAide)],
+  );
+}
+
+/// Les deux blocs en haut de « Mon profil » : le marché (avec le solde) et la
+/// personnalisation. Côte à côte, ou l'un sous l'autre quand un mot ne tient
+/// plus dans une moitié d'écran (police agrandie).
+class BlocsProfil extends StatelessWidget {
+  const BlocsProfil({super.key, required this.solde, required this.onMarche, required this.onPersonnaliser});
+
+  final int solde;
+  final VoidCallback onMarche;
+  final VoidCallback onPersonnaliser;
+
+  static const _ecart = 10.0;
+  static const _marge = 10.0;
+  static const _trait = 2.0;
+  static const _titre = TextStyle(fontSize: 15, fontWeight: FontWeight.w800);
+  static const _detail = TextStyle(fontSize: 12, fontWeight: FontWeight.w600);
+
+  @override
+  Widget build(BuildContext context) {
+    final marche = _bloc(
+      icone: Icons.storefront_outlined,
+      titre: 'Marché',
+      detail: '$solde Bulles',
+      fond: Palette.encre,
+      texte: Palette.papier,
+      onTap: onMarche,
+    );
+    final personnaliser = _bloc(
+      icone: Icons.brush_outlined,
+      titre: 'Personnaliser',
+      detail: 'Avatar, couverture, badges',
+      fond: Palette.papierClair,
+      texte: Palette.encre,
+      onTap: onPersonnaliser,
+    );
+    return LayoutBuilder(
+      builder: (context, contraintes) {
+        final place = (contraintes.maxWidth - _ecart) / 2 - 2 * (_marge + _trait);
+        if (_largeurMot(context, 'Personnaliser', _titre) > place) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [marche, const SizedBox(height: _ecart), personnaliser],
+          );
+        }
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [Expanded(child: marche), const SizedBox(width: _ecart), Expanded(child: personnaliser)],
+          ),
+        );
+      },
+    );
+  }
+
+  double _largeurMot(BuildContext context, String mot, TextStyle style) {
+    final mesure = TextPainter(
+      text: TextSpan(text: mot, style: DefaultTextStyle.of(context).style.merge(style)),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final largeur = mesure.width;
+    mesure.dispose();
+    return largeur;
+  }
+
+  Widget _bloc({
+    required IconData icone,
+    required String titre,
+    required String detail,
+    required Color fond,
+    required Color texte,
+    required VoidCallback onTap,
+  }) {
+    return Semantics(
+      button: true,
+      child: Material(
+        color: fond,
+        shape: const Border.fromBorderSide(BorderSide(color: Palette.encre, width: _trait)),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(_marge + _trait),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icone, size: 28, color: texte),
+                const SizedBox(height: 6),
+                Text(titre, textAlign: TextAlign.center, style: _titre.copyWith(color: texte)),
+                const SizedBox(height: 2),
+                Text(detail, textAlign: TextAlign.center, style: _detail.copyWith(color: texte)),
               ],
             ),
-          ]
-        : [
-            IconButton(tooltip: 'Comment ça marche ?', icon: const Icon(Icons.help_outline), onPressed: onAide),
-            if (estMoi) IconButton(tooltip: 'Marché', icon: const Icon(Icons.storefront_outlined), onPressed: onMarche),
-            if (estMoi)
-              TextButton(
-                onPressed: onModifier,
-                child: const Text('MODIFIER', style: TextStyle(fontWeight: FontWeight.bold, color: Palette.encre)),
-              ),
-          ],
-  );
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Les 4 statistiques : une rangée à police normale, 2 × 2 à grande police.

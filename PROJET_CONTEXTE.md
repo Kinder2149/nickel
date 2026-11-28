@@ -16,7 +16,7 @@ MISSION : Retour d'usage n°6 (notifications, vue des tâches, menu du bas) — 
 CAPTURE : ouvrir Nickel 1.2.0 sur deux vrais téléphones, le fermer sur le premier et cocher une tâche sur le second (interrupteur « Me prévenir » allumé sur le premier) — regarder que le premier reçoit la notification « [prénom] a fait 1 tâche(s) aujourd'hui, dernière : [tâche] »
 PHASE : 6 Implémentation
   Étape : 1 Réparer la fenêtre « Modifier » — Close — critère : chaque case montre son contenu, centré et entier
-  Étape : 2 Deux blocs sur Mon profil — Planifiée — critère : « Marché » et « Personnaliser » côte à côte en haut ; plus d'icône boutique ni de « MODIFIER » dans la barre
+  Étape : 2 Deux blocs sur Mon profil — Close — critère : « Marché » et « Personnaliser » côte à côte en haut ; plus d'icône boutique ni de « MODIFIER » dans la barre
   Étape : 3 Vitrine et rayons du marché — Planifiée — critère : vitrine de la saison en haut et quatre rayons toujours visibles : Saison, Avatars, Couvertures, Bientôt
   Étape : 4 Grandes cartes — Planifiée — critère : l'image remplit la carte ; avatars sur deux colonnes, couvertures en pleine largeur
   Étape : 5 Nouvelle version en test fermé — Planifiée — critère : 1.3.0 (5002) envoyée dans la Play Console, après accord de Kinder

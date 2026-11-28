@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-11-28 — Retour d'usage n°7, étape 2 : deux blocs sur Mon profil
+- [CODE] En haut de Mon profil, deux blocs côte à côte : « Marché » (avec le solde de Bulles) et « Personnaliser » (ouvre la fenêtre « Modifier ») ; l'un sous l'autre quand la police est agrandie. L'icône boutique, « MODIFIER » et le menu groupé quittent la barre (l'aide « ? » reste seule), la ligne de solde sous la barre d'XP est retirée, la fiche d'un autre membre n'a pas ces blocs. Nouveau test d'écran `fiche_blocs_test.dart` (320 et 360 de large, police x1 à x2) ; `flutter analyze` sans problème, tests ciblés tous réussis.
+
 ## 2026-11-28 — Retour d'usage n°7, étape 1 : fenêtre « Modifier » réparée
 - [CODE] Dans la fenêtre « Modifier » du profil, chaque case montre de nouveau son contenu, centré et entier : avatar dans son rond de couleur, couverture remplissant la case, badge (le contenu était réduit à une taille nulle). Nouveau test d'écran `fiche_cases_modifier_test.dart` (police x1 et x2), en échec avant la correction ; `flutter analyze` sans problème, tests ciblés 31 sur 31.
 
