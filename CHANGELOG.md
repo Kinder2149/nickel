@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-11-28 — Retour d'usage n°7, étape 4 : grandes cartes
+- [CODE] Au marché, l'image remplit la carte : avatars sur deux colonnes (une seule à police agrandie), couvertures en pleine largeur, nom plus grand, boutons alignés en bas ; un avatar à pictogramme a son fond à la couleur du joueur sur toute l'image. Acheter, équiper, fiche d'un objet, objectif et lecteur d'écran inchangés. Nouveau test `marche_cartes_test.dart` (320 et 360 de large, police x1 à x2) ; `flutter analyze` sans problème, tests ciblés 55 sur 55.
+
 ## 2026-11-28 — Retour d'usage n°7, étape 3 : vitrine et rayons du marché
 - [CODE] En haut du marché, la saison en cours avec une grande image (sa couverture la plus rare), les jours restants, la collection et le cadeau (ou « Aucune saison en cours ») ; solde, connexions et objectif resserrés ; quatre rayons toujours visibles : Saison (détail de la collection replié), Avatars, Couvertures, Bientôt, à la place du filtre Tout / Avatars / Couvertures. Les objets retirés de la vente et gratuits ne s'affichent dans aucun rayon ; deux phrases du guide corrigées. Prix, objets et base inchangés. Nouveau test `marche_test.dart` (320 et 360 de large, police x1 à x2) ; `flutter analyze` sans problème, tests ciblés 42 sur 42.
 
