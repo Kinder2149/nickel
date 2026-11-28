@@ -98,11 +98,14 @@ class BarreXp extends StatelessWidget {
 /// Fiche personnage d'un membre, visible par toute la maison. Le sien est
 /// modifiable (nom, avatar, couverture, trois badges).
 class EcranFiche extends StatefulWidget {
-  const EcranFiche({super.key, required this.maisonId, required this.profil, required this.membreId});
+  const EcranFiche({super.key, required this.maisonId, required this.profil, required this.membreId, this.enOnglet = false});
 
   final String maisonId;
   final Profil profil;
   final String membreId;
+
+  /// Vrai pour l'onglet « Mon profil » du menu du bas.
+  final bool enOnglet;
 
   @override
   State<EcranFiche> createState() => _EcranFicheState();
@@ -114,9 +117,16 @@ class _EcranFicheState extends State<EcranFiche> {
   List<Map<String, dynamic>> _realisations = [];
   final _abonnements = <StreamSubscription>[];
 
+  // L'onglet « Mon profil » s'ouvre avant l'arrivée du catalogue de la
+  // boutique : on se redessine quand il arrive.
+  final _catalogue = Listenable.merge([objetsDistants, saisonsDistantes, idsRetires]);
+
+  void _redessiner() => setState(() {});
+
   @override
   void initState() {
     super.initState();
+    _catalogue.addListener(_redessiner);
     _abonnements.add(ecouterMembres(widget.maisonId).listen((m) {
       if (mounted) setState(() => _membres = m);
     }));
@@ -130,6 +140,7 @@ class _EcranFicheState extends State<EcranFiche> {
 
   @override
   void dispose() {
+    _catalogue.removeListener(_redessiner);
     for (final a in _abonnements) {
       a.cancel();
     }
@@ -143,7 +154,7 @@ class _EcranFicheState extends State<EcranFiche> {
     final membre = _membres.where((m) => m['id'] == widget.membreId).firstOrNull;
     if (membre == null) {
       return Scaffold(
-        appBar: AppBar(backgroundColor: Palette.papier, foregroundColor: Palette.encre, elevation: 0),
+        appBar: AppBar(automaticallyImplyLeading: !widget.enOnglet, backgroundColor: Palette.papier, foregroundColor: Palette.encre, elevation: 0),
         body: const Center(child: CircularProgressIndicator(color: Palette.encre)),
       );
     }
@@ -162,6 +173,7 @@ class _EcranFicheState extends State<EcranFiche> {
         context,
         titre: _estMoi ? 'Mon profil' : membre['prenom'] as String,
         estMoi: _estMoi,
+        enOnglet: widget.enOnglet,
         onAide: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const EcranGuide())),
         onMarche: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => EcranBoutique(maisonId: widget.maisonId, profil: widget.profil)),

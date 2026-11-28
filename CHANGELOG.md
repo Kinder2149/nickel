@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-11-28 — Retour d'usage n°6, étape 1 : menu du bas et retrait de la bibliothèque
+- [CODE] Menu « Maison, Équipe, Mon profil » (troisième onglet : sa propre fiche, sans flèche retour) ; bouton « Mon profil » retiré de Paramètres ; bibliothèque d'astuces et page Sécurité supprimées (D15), le champ astuce d'une tâche reste. `flutter analyze` sans problème, tests ciblés 73 sur 73.
+
 ## 2026-11-28 — Retour d'usage n°6, étape 0 : version publiée et travail en cours réunis
 - [GIT] `systeme-v8` puis `publication-test-ferme` fusionnées dans `main` (accord écrit de Kinder), puis `main` dans `nickel-retour-6`. Version 1.1.0+5000. `flutter analyze` sans problème, `flutter test` 84 sur 84. Aucun code modifié hors fusion.
 

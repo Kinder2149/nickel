@@ -299,16 +299,6 @@ class _EcranParametresState extends State<EcranParametres> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          OutlinedButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => EcranFiche(maisonId: widget.maisonId, profil: widget.profil, membreId: widget.profil.id),
-              ),
-            ),
-            style: boutonSecondaire(),
-            child: const Text('MON PROFIL', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1)),
-          ),
           const SizedBox(height: 24),
           const Text('Mes maisons', style: TextStyle(fontWeight: FontWeight.w600, color: Palette.encreDouce)),
           const SizedBox(height: 4),

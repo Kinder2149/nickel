@@ -17,9 +17,12 @@ AppBar barreFiche(
   required VoidCallback onAide,
   VoidCallback? onMarche,
   VoidCallback? onModifier,
+  bool enOnglet = false,
 }) {
   final grande = grandePolice(context);
   return AppBar(
+    // En onglet du menu du bas : jamais de flèche retour.
+    automaticallyImplyLeading: !enOnglet,
     backgroundColor: Palette.papier,
     foregroundColor: Palette.encre,
     elevation: 0,
