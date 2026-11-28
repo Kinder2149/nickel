@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-11-28 — Retour d'usage n°6 : cadrage et plan validés (« Plan prêt »)
+- [DOC] Décisions D14 à D16 (notification entre membres et forfait Blaze, suppression des astuces, pas de second « Fait » le même jour) ; plan en 8 étapes au § 33. Aucun code touché.
+
 ## 2026-11-28 — Statuts à jour (chantier final, étape 1)
 - Publication Play Store : étape 2 close (constat Play Console : test fermé depuis le 27/10) ; mission toujours « En attente (1) ». Ligne « Publié » ajoutée en section 1.
 
