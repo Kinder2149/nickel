@@ -10,10 +10,11 @@ import 'ecran_parametres.dart';
 import 'navigation.dart';
 import 'palette.dart';
 import 'stockage_local.dart';
+import 'widgets_accueil.dart';
 
 /// Accueil = la seule page des tâches (retour de Kinder du 2026-09-10,
-/// § 19) : trois blocs repliables À faire / Fait / À venir, "Fait" en un
-/// geste depuis ici, fiche détail au toucher. L'ancien écran "À faire"
+/// § 19) : trois blocs À faire / Fait / À venir sur une ligne (§ 33), "Fait"
+/// en un geste depuis leurs listes, fiche détail au toucher. L'ancien écran "À faire"
 /// séparé faisait doublon et a été supprimé. Une tâche jamais faite est
 /// simplement "à faire" : il n'y a plus de statut "jamais renseignée"
 /// affiché.
@@ -27,16 +28,7 @@ class EcranAccueil extends StatefulWidget {
   State<EcranAccueil> createState() => _EcranAccueilState();
 }
 
-class _EnAttente {
-  _EnAttente({required this.tache, required this.forcerEnregistrement, required this.annuler});
-  final Map<String, dynamic> tache;
-  final VoidCallback forcerEnregistrement;
-  final VoidCallback annuler;
-}
-
 class _EcranAccueilState extends State<EcranAccueil> {
-  static const _delaiAnnulation = Duration(seconds: 5);
-
   Map<String, dynamic>? _maison;
   Object? _erreur;
 
@@ -46,14 +38,11 @@ class _EcranAccueilState extends State<EcranAccueil> {
   List<Map<String, dynamic>> _realisations = [];
   final List<StreamSubscription> _abonnements = [];
 
-  // Le "Fait" est différé de quelques secondes pour permettre l'annulation
-  // sans jamais écrire puis effacer (décision du 2026-09-08, § 15 point 4).
-  final Map<String, _EnAttente> _enAttente = {};
+  // Coches encore annulables (voir `FaitsEnAttente`).
+  late final FaitsEnAttente _enAttente = FaitsEnAttente(surChangement: () {
+    if (mounted && !_enFermeture) setState(() {});
+  });
   bool _enFermeture = false;
-
-  bool _ouvertAFaire = true;
-  bool _ouvertFait = true;
-  bool _ouvertAVenir = false;
 
   @override
   void initState() {
@@ -108,11 +97,8 @@ class _EcranAccueilState extends State<EcranAccueil> {
   void dispose() {
     // Un "Fait" en attente doit tout de même s'enregistrer si on quitte
     // l'écran avant la fin du délai — sinon un geste réel se perdrait.
-    // Copie de la liste : enregistrer() retire l'entrée pendant le parcours.
     _enFermeture = true;
-    for (final entree in _enAttente.values.toList()) {
-      entree.forcerEnregistrement();
-    }
+    _enAttente.toutEnregistrer();
     for (final a in _abonnements) {
       a.cancel();
     }
@@ -127,51 +113,25 @@ class _EcranAccueilState extends State<EcranAccueil> {
 
   void _cocher(Map<String, dynamic> tache) {
     final tacheId = tache['id'] as String;
-    if (_enAttente.containsKey(tacheId)) return;
-
     final aujourdhui = dateAujourdhui();
     final prochaineEcheance = ajouterJours(aujourdhui, tache['frequenceJours'] as int);
 
-    var enregistre = false;
-    late final Timer minuteur;
-
-    void enregistrer() {
-      if (enregistre) return;
-      enregistre = true;
-      _enAttente.remove(tacheId);
-      if (mounted && !_enFermeture) setState(() {});
+    final posee = _enAttente.cocher(tacheId, realisations: _realisations, enregistrer: () {
       enregistrerRealisation(widget.maisonId, tacheId, widget.profil.id, aujourdhui, prochaineEcheance, xp: xpPourTache(tache)).catchError((Object e) {
         if (mounted && !_enFermeture) _signaler('« ${tache['nom']} » n\'a pas pu être enregistrée comme faite. ${texteErreur(e)}');
       });
-    }
-
-    minuteur = Timer(_delaiAnnulation, enregistrer);
-
-    setState(() {
-      _enAttente[tacheId] = _EnAttente(
-        tache: tache,
-        forcerEnregistrement: () {
-          minuteur.cancel();
-          enregistrer();
-        },
-        annuler: () {
-          if (enregistre) return;
-          minuteur.cancel();
-          enregistre = true;
-          setState(() => _enAttente.remove(tacheId));
-        },
-      );
     });
+    if (!posee) return;
 
-    // Le bloc "Fait" peut être loin en bas quand la liste "À faire" est
-    // longue : l'annulation doit rester à portée de pouce, où qu'on soit.
+    // La case "Fait" n'est pas forcément ouverte : l'annulation doit rester
+    // à portée de pouce, où qu'on soit.
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text('« ${tache['nom']} » faite'),
-        duration: _delaiAnnulation,
+        duration: FaitsEnAttente.delai,
         persist: false,
-        action: SnackBarAction(label: 'ANNULER', onPressed: () => _enAttente[tacheId]?.annuler()),
+        action: SnackBarAction(label: 'ANNULER', onPressed: () => _enAttente.annuler(tacheId)),
       ));
   }
 
@@ -212,16 +172,6 @@ class _EcranAccueilState extends State<EcranAccueil> {
       if (r['tacheId'] == tacheId) return r;
     }
     return null;
-  }
-
-  int _joursEntre(String de, String a) {
-    DateTime lire(String s) {
-      final x = s.split('-').map(int.parse).toList();
-      // UTC : un passage à l'heure d'été ne doit pas fausser le décompte.
-      return DateTime.utc(x[0], x[1], x[2]);
-    }
-
-    return lire(a).difference(lire(de)).inDays;
   }
 
   String _dateCourte(String iso) {
@@ -319,237 +269,14 @@ class _EcranAccueilState extends State<EcranAccueil> {
       );
     }
 
-    final aujourdhui = dateAujourdhui();
-    final faitesAujourdhui = <String, Map<String, dynamic>>{};
-    for (final r in _realisations) {
-      if (r['dateRealisation'] == aujourdhui) {
-        faitesAujourdhui.putIfAbsent(r['tacheId'] as String, () => r);
-      }
-    }
-
-    final aFaire = <Map<String, dynamic>>[];
-    final fait = <Map<String, dynamic>>[];
-    final aVenir = <Map<String, dynamic>>[];
-
-    for (final t in taches) {
-      final id = t['id'] as String;
-      if (_enAttente.containsKey(id) || faitesAujourdhui.containsKey(id)) {
-        fait.add(t);
-      } else if (statutTache(t) == 'avenir') {
-        aVenir.add(t);
-      } else {
-        aFaire.add(t);
-      }
-    }
-
-    int rangAFaire(Map<String, dynamic> t) => switch (statutTache(t)) {
-          'retard' => 0,
-          'aujourdhui' => 1,
-          _ => 2,
-        };
-
-    // Départage final par pièce puis par nom : le tri de Dart n'est pas
-    // stable, sans ça les lignes changent d'ordre à chaque mise à jour et
-    // "sautent" sous le doigt au moment de cocher.
-    int parPieceEtNom(Map<String, dynamic> a, Map<String, dynamic> b) {
-      final p = _nomPiece(a).compareTo(_nomPiece(b));
-      if (p != 0) return p;
-      return (a['nom'] as String).compareTo(b['nom'] as String);
-    }
-
-    aFaire.sort((a, b) {
-      final r = rangAFaire(a).compareTo(rangAFaire(b));
-      if (r != 0) return r;
-      final ea = a['prochaineEcheance'] as String? ?? '';
-      final eb = b['prochaineEcheance'] as String? ?? '';
-      final e = ea.compareTo(eb);
-      if (e != 0) return e;
-      return parPieceEtNom(a, b);
-    });
-    aVenir.sort((a, b) {
-      final e = (a['prochaineEcheance'] as String).compareTo(b['prochaineEcheance'] as String);
-      return e != 0 ? e : parPieceEtNom(a, b);
-    });
-    fait.sort(parPieceEtNom);
-
-    final enRetard = aFaire.where((t) => statutTache(t) == 'retard').length;
-
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(22, 0, 22, 32),
-      children: [
-        _bloc(
-          titre: enRetard > 0 ? 'À faire · $enRetard en retard' : 'À faire',
-          nombre: aFaire.length,
-          couleur: enRetard > 0 ? Palette.rouge : Palette.encre,
-          ouvert: _ouvertAFaire,
-          basculer: () => setState(() => _ouvertAFaire = !_ouvertAFaire),
-          vide: 'Rien à faire pour l\'instant. 🎉',
-          lignes: aFaire.map(_ligneAFaire).toList(),
-        ),
-        _bloc(
-          titre: 'Fait aujourd\'hui',
-          nombre: fait.length,
-          couleur: Palette.vert,
-          ouvert: _ouvertFait,
-          basculer: () => setState(() => _ouvertFait = !_ouvertFait),
-          vide: 'Rien de coché aujourd\'hui.',
-          lignes: fait.map((t) => _ligneFait(t, faitesAujourdhui[t['id']])).toList(),
-        ),
-        _bloc(
-          titre: 'À venir',
-          nombre: aVenir.length,
-          couleur: Palette.encreDouce,
-          ouvert: _ouvertAVenir,
-          basculer: () => setState(() => _ouvertAVenir = !_ouvertAVenir),
-          vide: 'Rien de prévu.',
-          lignes: aVenir.map(_ligneAVenir).toList(),
-        ),
-      ],
+    return VueAccueil(
+      classement: classerTaches(taches, realisations: _realisations, enAttente: _enAttente.ids, nomPiece: _nomPiece),
+      enAttente: _enAttente,
+      nomPiece: _nomPiece,
+      prenomMembre: _prenomMembre,
+      surFait: _cocher,
+      surFiche: _ouvrirFiche,
     );
-  }
-
-  Widget _bloc({
-    required String titre,
-    required int nombre,
-    required Color couleur,
-    required bool ouvert,
-    required VoidCallback basculer,
-    required String vide,
-    required List<Widget> lignes,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          InkWell(
-            onTap: basculer,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              color: couleur,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${titre.toUpperCase()}  ($nombre)',
-                      style: const TextStyle(color: Palette.papier, fontWeight: FontWeight.bold, fontSize: 12, letterSpacing: 1),
-                    ),
-                  ),
-                  Icon(ouvert ? Icons.expand_less : Icons.expand_more, color: Palette.papier, size: 20),
-                ],
-              ),
-            ),
-          ),
-          if (ouvert)
-            if (lignes.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Text(vide, style: const TextStyle(color: Palette.encreDouce)),
-              )
-            else
-              ...lignes,
-        ],
-      ),
-    );
-  }
-
-  Widget _ligne(
-    Map<String, dynamic> t, {
-    required String sousTitre,
-    Color couleurSousTitre = Palette.encreDouce,
-    required Widget action,
-    bool caseAppuyee = false,
-  }) {
-    return InkWell(
-      onTap: () => _ouvrirFiche(t),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Palette.papierClair,
-                border: Border.all(color: caseAppuyee ? Palette.encre : Palette.trait, width: caseAppuyee ? 2.5 : 1),
-              ),
-              child: Text((t['emoji'] as String?) ?? emojiParDefaut, style: const TextStyle(fontSize: 20)),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(t['nom'] as String, style: const TextStyle(fontWeight: FontWeight.w600, color: Palette.encre)),
-                  if (sousTitre.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(sousTitre, style: TextStyle(fontSize: 12, color: couleurSousTitre)),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            action,
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _bouton(String texte, VoidCallback surAppui) {
-    return OutlinedButton(
-      onPressed: surAppui,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: Palette.encre,
-        side: const BorderSide(color: Palette.encre, width: 1.5),
-        shape: const RoundedRectangleBorder(),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-      ),
-      child: Text(texte, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-    );
-  }
-
-  Widget _ligneAFaire(Map<String, dynamic> t) {
-    final piece = _nomPiece(t);
-    final statut = statutTache(t);
-    var sousTitre = piece;
-    var couleur = Palette.encreDouce;
-    if (statut == 'retard') {
-      final jours = _joursEntre(t['prochaineEcheance'] as String, dateAujourdhui());
-      sousTitre = 'En retard de $jours j · $piece';
-      couleur = Palette.rouge;
-    } else if (statut == 'aujourdhui') {
-      sousTitre = 'Aujourd\'hui · $piece';
-    }
-    return _ligne(t, sousTitre: sousTitre, couleurSousTitre: couleur, caseAppuyee: true, action: _bouton('FAIT', () => _cocher(t)));
-  }
-
-  Widget _ligneFait(Map<String, dynamic> t, Map<String, dynamic>? realisation) {
-    final enAttente = _enAttente[t['id']];
-    if (enAttente != null) {
-      return _ligne(t, sousTitre: 'Fait · +${xpPourTache(t)} XP · annulable quelques secondes', action: _bouton('ANNULER', enAttente.annuler));
-    }
-    final par = _prenomMembre(realisation?['realiseParId'] as String?);
-    final piece = _nomPiece(t);
-    return _ligne(
-      t,
-      sousTitre: par != null ? 'Fait par $par · $piece' : piece,
-      couleurSousTitre: Palette.vert,
-      action: const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 12),
-        child: Icon(Icons.check, color: Palette.vert),
-      ),
-    );
-  }
-
-  Widget _ligneAVenir(Map<String, dynamic> t) {
-    final echeance = t['prochaineEcheance'] as String;
-    final jours = _joursEntre(dateAujourdhui(), echeance);
-    final quand = jours == 1 ? 'Demain' : 'Dans $jours j';
-    // Toujours cochable, même en avance (D7, règle héritée de la V1).
-    return _ligne(t, sousTitre: '$quand · ${_nomPiece(t)}', action: _bouton('FAIT', () => _cocher(t)));
   }
 
   // -------------------------------------------------------- fiche tâche
@@ -567,7 +294,8 @@ class _EcranAccueilState extends State<EcranAccueil> {
     final derniere = _derniereRealisation(id);
     final dateDerniere = (derniere?['dateRealisation'] as String?) ?? (echeance != null ? ajouterJours(echeance, -frequence) : null);
     final parDerniere = _prenomMembre(derniere?['realiseParId'] as String?);
-    final dejaFaite = _enAttente.containsKey(id) || derniere?['dateRealisation'] == dateAujourdhui();
+    final dejaFaite = _enAttente.dejaFaite(id, _realisations);
+    final duJour = faitesAujourdhui(_realisations)[id];
 
     showModalBottomSheet<void>(
       context: context,
@@ -641,12 +369,12 @@ class _EcranAccueilState extends State<EcranAccueil> {
                 const Text('✓ Déjà faite aujourd\'hui', textAlign: TextAlign.center, style: TextStyle(color: Palette.vert, fontWeight: FontWeight.w600)),
                 // Revenir sur une tâche cochée par erreur, sans passer par
                 // l'Historique (retour de Kinder du 2026-09-10, § 19).
-                if (derniere != null && !_enAttente.containsKey(id))
+                if (duJour != null && !_enAttente.contient(id))
                   TextButton(
                     onPressed: () async {
                       Navigator.pop(contexte);
                       try {
-                        await supprimerRealisation(widget.maisonId, derniere['id'] as String, id);
+                        await supprimerRealisation(widget.maisonId, duJour['id'] as String, id);
                       } catch (e) {
                         if (mounted) _signaler('La tâche n\'a pas pu être remise à faire. ${texteErreur(e)}');
                       }

@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-11-28 — Retour d'usage n°6, étape 2 : trois blocs en haut de l'accueil
+- [CODE] « À faire », « Fait », « À venir » en trois cases sur une ligne avec leur nombre (retard en rouge) ; une seule liste ouverte à la fois, aucune à l'ouverture ; « Fait » et annulation inchangés, pas de second « Fait » le jour même (D16, y compris depuis la fiche) ; nouveau `widgets_accueil.dart`. `flutter analyze` sans problème, tests ciblés 57 sur 57.
+
 ## 2026-11-28 — Retour d'usage n°6, étape 1 : menu du bas et retrait de la bibliothèque
 - [CODE] Menu « Maison, Équipe, Mon profil » (troisième onglet : sa propre fiche, sans flèche retour) ; bouton « Mon profil » retiré de Paramètres ; bibliothèque d'astuces et page Sécurité supprimées (D15), le champ astuce d'une tâche reste. `flutter analyze` sans problème, tests ciblés 73 sur 73.
 
