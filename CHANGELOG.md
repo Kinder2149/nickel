@@ -1,5 +1,9 @@
 # CHANGELOG — Nickel
 
+## 2026-11-28 — Retour d'usage n°7, clôture : vérifié, en attente de la capture de Kinder
+- [CHECK] N3 : analyse propre, 191 tests de l'application, 6 du serveur, 5 des règles (avec le Java 21 d'Android Studio), paquet construit. Vérification finale par une session neuve (émulateur, 1.3.0 construite depuis la branche) : 9 critères sur 9 et contrôle rapide réussis ; non vus : acheter, équiper, récupérer le cadeau, fiche d'un autre membre ; maison jetable supprimée. Graphify : aucune carte dans le projet, rien à mettre à jour.
+- [DOC] Bilan : fenêtre « Modifier » réparée, blocs « Marché » et « Personnaliser » sur Mon profil, marché avec vitrine de saison, quatre rayons et grandes cartes ; 1.3.0 (5002) en cours d'examen chez Google. Remarques visuelles notées en idées parquées. Reste : accord de fusion, test final de Kinder.
+
 ## 2026-11-28 — Retour d'usage n°7, étape 5 : 1.3.0 (5002) envoyée pour examen
 - [DOC] Sur accord de Kinder (« Envoyer maintenant », avant la vérification finale) : version 1.3.0 (5002) envoyée en test fermé (Alpha), fichier .aab déposé par Kinder, aucun appareil compatible perdu ; Google l'examine après ses contrôles automatiques. Capture « profil » de la fiche Play Store non refaite.
 

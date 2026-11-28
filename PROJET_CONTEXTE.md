@@ -9,8 +9,9 @@
 
 ```
 STATUT DU PROJET : Actif
-MISSION : Retour d'usage n°7 (profil, fenêtre « Modifier », marché) — En vérification
-  Détail : plan et critères validés par Kinder le 2026-11-28 (§ 34) ; branche nickel-retour-7
+MISSION : Retour d'usage n°7 (profil, fenêtre « Modifier », marché) — En attente de ma capture
+  Détail : vérification finale réussie le 2026-11-28 (9 critères sur 9, émulateur) ; 1.3.0 (5002) envoyée en test fermé le 2026-11-28, en cours d'examen au dernier constat ; branche nickel-retour-7 envoyée, pas fusionnée (accord de Kinder attendu) ; test final de Kinder à faire
+CAPTURE : ouvrir Nickel 1.3.0 sur le téléphone, onglet « Mon profil », toucher le bloc « Marché » — regarder à l'ouverture la vitrine de saison et les quatre rayons
 MISSION : Retour d'usage n°6 (notifications, vue des tâches, menu du bas) — En attente de ma capture
   Détail : vérification finale réussie le 2026-11-28 (11 critères sur 11, émulateur) ; 1.2.0 (5001) publiée en test fermé ; fusionnée dans main le 2026-11-28 (1cf9134) sur accord de Kinder ; test final de Kinder sur deux vrais téléphones à faire
 CAPTURE : ouvrir Nickel 1.2.0 sur deux vrais téléphones, le fermer sur le premier et cocher une tâche sur le second (interrupteur « Me prévenir » allumé sur le premier) — regarder que le premier reçoit la notification « [prénom] a fait 1 tâche(s) aujourd'hui, dernière : [tâche] »
@@ -30,6 +31,12 @@ MISSION : Retour d'usage n°5 (formulaires guidés, messages d'erreur, historiqu
   Détail : validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance)
 MISSION : Jeu, mission 4 (objets permanents remplacés) — Close
 IDÉES PARQUÉES :
+  - Marché : rayons trop bas sous la vitrine, et à garder en haut au défilement
+  - Marché : prix « il manque » gris pâle ; objectif non repéré sur sa carte ; objets à succès et couverture « Sommet » pauvres à côté des images ; pointe du « Blason du lion » coupée
+  - Fenêtre « Modifier » : couverture noire choisie sans repère visible
+  - Équipe : « XP vers le niveau suivant » presque illisible sur fond noir
+  - Fiche Play Store : refaire la capture « profil » (ancien écran)
+  - Avant la production : noms et enseignes de marques visibles dans des images (SpaceX, ville cyberpunk)
   - Profil : le « Bonjour » qui garde l'ancien prénom jusqu'au redémarrage (défaut déjà présent en 1.1.0)
   - Avant la production : aligner la phrase de confidentialité « visibles uniquement par ses membres » sur les règles d'accès réelles
   - Enrichir produits et astuces du modèle (Mission C)
@@ -480,6 +487,14 @@ L'ensemble du cadrage est figé. L'exécution peut démarrer à l'étape 1.
 - Avant la production : la phrase de confidentialité « visibles uniquement par ses membres » promet plus que les règles d'accès.
 - Les deux défauts du profil (voir « Idées parquées ») : à décider s'ils font une prochaine mission.
 - Code de l'application : plus de 20 fichiers (limite de la méthode dépassée avant cette mission).
+
+
+### Après le retour d'usage n°7 (2026-11-28)
+
+- Fusion de `nickel-retour-7` dans `main` : sur ton accord ; puis test final sur ton téléphone et ta validation.
+- Non vus à l'écran (prouvés par tests seulement) : acheter, équiper, « Récupérer » le cadeau, fiche d'un autre membre sans les deux blocs.
+- Hors plan, fait pour rester juste : deux phrases du guide « Comment ça marche ? » sur l'accès au marché.
+- Remarques visuelles de la vérification (voir « Idées parquées ») : à décider si elles font une prochaine mission.
 
 
 ---
