@@ -11,7 +11,7 @@
 STATUT DU PROJET : Actif
 MISSION : Retour d'usage n°6 (notifications, vue des tâches, menu du bas) — En attente de ma capture
   Détail : vérification finale réussie le 2026-11-28 (11 critères sur 11, émulateur) ; 1.2.0 (5001) publiée en test fermé ; fusionnée dans main le 2026-11-28 (1cf9134) sur accord de Kinder ; test final de Kinder sur deux vrais téléphones à faire
-CAPTURE : aucune
+CAPTURE : ouvrir Nickel 1.2.0 sur deux vrais téléphones, le fermer sur le premier et cocher une tâche sur le second (interrupteur « Me prévenir » allumé sur le premier) — regarder que le premier reçoit la notification « [prénom] a fait 1 tâche(s) aujourd'hui, dernière : [tâche] »
 PHASE : Clôture
   Étape : 0 Réunir la version publiée et le travail en cours — Close — critère : la version 1.1.0 (5000) et les statuts à jour sont dans la même base, analyse et tests au vert
   Étape : 1 Menu du bas — Close — critère : le menu affiche Maison, Équipe, Mon profil ; Paramètres n'a plus de bouton Mon profil
