@@ -27,7 +27,7 @@ bool grandePolice(BuildContext context) => MediaQuery.textScalerOf(context).scal
 /// Aperçu d'un objet : un rond pour un avatar (sur la couleur du joueur), une
 /// bande pour une couverture.
 class ApercuObjet extends StatelessWidget {
-  const ApercuObjet({super.key, required this.objet, required this.couleur, this.taille = 72});
+  const ApercuObjet({super.key, required this.objet, required this.couleur, this.taille = 72, this.plein = false});
 
   final Objet objet;
 
@@ -35,13 +35,47 @@ class ApercuObjet extends StatelessWidget {
   final Color couleur;
   final double taille;
 
+  /// Grande image des cartes du marché : toute la largeur disponible, carrée
+  /// pour un avatar, deux fois plus large que haute pour une couverture
+  /// (`taille` est alors ignorée).
+  final bool plein;
+
   @override
   Widget build(BuildContext context) {
     final nature = objet.type == TypeObjet.couverture ? 'Couverture' : 'Avatar';
     return Semantics(
       image: true,
       label: '$nature ${objet.nom}',
-      child: ExcludeSemantics(child: _dessin()),
+      child: ExcludeSemantics(child: plein ? _grandDessin() : _dessin()),
+    );
+  }
+
+  // Pas de LayoutBuilder ici : les rangées de la grille mesurent leurs cartes.
+  Widget _grandDessin() {
+    if (objet.type == TypeObjet.couverture) {
+      return AspectRatio(aspectRatio: 2, child: DecoratedBox(decoration: decorationCouverture(objet)));
+    }
+    Widget auCentre(double part, Widget enfant) =>
+        Center(child: FractionallySizedBox(widthFactor: part, heightFactor: part, child: FittedBox(child: enfant)));
+    return AspectRatio(
+      aspectRatio: 1,
+      child: ColoredBox(
+        color: couleur,
+        child: objet.image != null
+            ? CachedNetworkImage(
+                imageUrl: objet.image!,
+                width: double.infinity,
+                height: double.infinity,
+                fit: BoxFit.cover,
+                errorWidget: (contexte, url, erreur) => auCentre(0.4, const Icon(Icons.image_not_supported_outlined, color: Colors.white)),
+              )
+            : objet.icone != null
+                ? auCentre(0.52, Icon(objet.icone, color: Colors.white))
+                : auCentre(
+                    0.5,
+                    Text(objet.nom.isEmpty ? '?' : objet.nom.substring(0, 1).toUpperCase(),
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
+      ),
     );
   }
 
@@ -172,8 +206,8 @@ class BoutonObjet extends StatelessWidget {
   }
 }
 
-/// La carte d'un objet : aperçu, nom, rareté, bouton. Toucher la carte ouvre
-/// sa fiche détaillée.
+/// La carte d'un objet : grande image, nom, rareté, bouton. Toucher la carte
+/// ouvre sa fiche détaillée.
 class CarteObjet extends StatelessWidget {
   const CarteObjet({super.key, required this.objet, required this.couleur, required this.bouton, this.onTap, this.estompe = false});
 
@@ -194,26 +228,36 @@ class CarteObjet extends StatelessWidget {
           label: '${objet.nom}, ${objet.rarete.libelle}${objet.prix > 0 ? ', ${objet.prix} Bulles' : ''}',
           hint: 'Toucher pour voir la fiche',
           child: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: Palette.papierClair, border: Border.all(color: objet.rarete.couleur, width: 2)),
-          child: Column(
-            children: [
-              Expanded(child: Center(child: ApercuObjet(objet: objet, couleur: couleur))),
-              const SizedBox(height: 6),
-              Text(objet.nom, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, color: Palette.encre)),
-              EtiquetteRarete(objet.rarete),
-              const SizedBox(height: 8),
-              bouton,
-            ],
+            decoration: BoxDecoration(color: Palette.papierClair, border: Border.all(color: objet.rarete.couleur, width: 2)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ApercuObjet(objet: objet, couleur: couleur, plein: true),
+                // prend la place restante : les boutons d'une rangée s'alignent
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      children: [
+                        Text(objet.nom, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Palette.encre)),
+                        const SizedBox(height: 2),
+                        EtiquetteRarete(objet.rarete),
+                      ],
+                    ),
+                  ),
+                ),
+                Padding(padding: const EdgeInsets.fromLTRB(8, 0, 8, 8), child: bouton),
+              ],
+            ),
           ),
-        ),
         ),
       ),
     );
   }
 }
 
-/// Grille d'objets (2 colonnes), à poser dans une liste défilante.
+/// Les cartes d'un rayon, à poser dans une liste défilante : les avatars sur
+/// deux colonnes, les couvertures en pleine largeur.
 class GrilleObjets extends StatelessWidget {
   const GrilleObjets({super.key, required this.enfants});
 
@@ -221,36 +265,47 @@ class GrilleObjets extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 2 colonnes à la police normale, 1 seule à police agrandie. Chaque rangée
-    // prend la hauteur de sa carte la plus haute (jamais de texte coupé), avec
-    // au moins la hauteur d'avant pour que le rendu normal ne change pas.
+    // 1 seule colonne à police agrandie, pour que rien ne soit coupé. Une
+    // couverture a toujours sa rangée ; l'avatar qui la suit complète la
+    // rangée restée à moitié vide.
     final colonnes = grandePolice(context) ? 1 : 2;
-    return LayoutBuilder(builder: (context, c) {
-      final largeurCarte = (c.maxWidth - 12 * (colonnes - 1)) / colonnes;
-      final hauteurMin = colonnes == 2 ? largeurCarte / 0.62 : 0.0;
-      return Column(
-        children: [
-          for (var i = 0; i < enfants.length; i += colonnes)
-            Padding(
-              padding: EdgeInsets.only(bottom: i + colonnes < enfants.length ? 12 : 0),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: hauteurMin),
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var j = 0; j < colonnes; j++) ...[
-                        if (j > 0) const SizedBox(width: 12),
-                        Expanded(child: i + j < enfants.length ? enfants[i + j] : const SizedBox.shrink()),
-                      ],
-                    ],
-                  ),
-                ),
+    final rangees = <List<Widget>>[];
+    final larges = <int>{};
+    List<Widget>? ouverte;
+    for (final e in enfants) {
+      if (e is CarteObjet && e.objet.type == TypeObjet.couverture) {
+        larges.add(rangees.length);
+        rangees.add([e]);
+        continue;
+      }
+      if (ouverte == null) {
+        ouverte = [];
+        rangees.add(ouverte);
+      }
+      ouverte.add(e);
+      if (ouverte.length == colonnes) ouverte = null;
+    }
+    // Chaque rangée prend la hauteur de sa carte la plus haute.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < rangees.length; i++)
+          Padding(
+            padding: EdgeInsets.only(bottom: i + 1 < rangees.length ? 12 : 0),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var j = 0; j < (larges.contains(i) ? 1 : colonnes); j++) ...[
+                    if (j > 0) const SizedBox(width: 12),
+                    Expanded(child: j < rangees[i].length ? rangees[i][j] : const SizedBox.shrink()),
+                  ],
+                ],
               ),
             ),
-        ],
-      );
-    });
+          ),
+      ],
+    );
   }
 }
 

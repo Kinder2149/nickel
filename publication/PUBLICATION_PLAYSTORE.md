@@ -3,6 +3,7 @@
 > Préparé le 2026-10-10 (étape 1, Claude Code). L'étape 2 se fait dans Chrome avec Claude : copier le **prompt de la section 6** dans une conversation Claude in Chrome, sur la page « Créer une application » de la Play Console.
 > Publication **telle quelle** (modèles actuels). Le modèle générique sera revu avant la production.
 > Mis à jour le 2026-11-28 pour la **1.2.0 (5001)** (retour d'usage n°6, étape 6) : **mise en ligne et envoyée pour examen le 2026-11-28** (section 8). Les sections 2 et 6 ont servi à la première publication.
+> Mis à jour le 2026-11-28 pour la **1.3.0 (5002)** (retour d'usage n°7, étape 5) : **envoyée pour examen le 2026-11-28** (section 9).
 
 ---
 
@@ -10,7 +11,7 @@
 
 | Élément | Fichier | Note |
 |---|---|---|
-| Paquet à téléverser | `app-release.aab` (46 Mo) | version **1.2.0 (5001)**, signé avec la clé `nickel-release` ; non versionné dans git |
+| Paquet à téléverser | `app-release.aab` (46 Mo) | version **1.3.0 (5002)** (envoyée pour examen le 2026-11-28), signé avec la clé `nickel-release` ; non versionné dans git |
 | Icône 512 × 512 | `icone-512.png` | |
 | Image de présentation 1024 × 500 | `image-presentation-1024x500.png` | |
 | 7 captures téléphone | `captures/1_accueil.png` … `7_profil.png` | 1140 × 2240 (rapport accepté par Play) |
@@ -164,7 +165,7 @@ Règles :
 - **Accès à la production (comptes personnels récents)** : Google exige un test fermé avec **au moins 12 testeurs** inscrits pendant **14 jours d'affilée** avant de pouvoir demander la production. Si le compte est concerné, il faudra recruter au-delà des habitants.
 - **Saison 1 du Marché « Trônes et dragons »** : objets et noms inspirés de Game of Thrones (« Fantôme », « Corbeau messager »…). Risque de refus ou de retrait pour propriété intellectuelle. Les images ne figurent pas dans les captures, mais les objets sont dans l'app (catalogue distant). **À traiter avant la production** ; le catalogue étant distant, un remplacement ne demanderait pas de nouvelle version de l'app.
 - Le nom du package `com.nickelmenage.nickel_mobile` est définitif une fois l'application créée.
-- Chaque nouvelle version doit avoir un numéro supérieur à la précédente envoyée (`version:` dans `mobile/pubspec.yaml`) : après la 5001, au moins 5002.
+- Chaque nouvelle version doit avoir un numéro supérieur à la précédente envoyée (`version:` dans `mobile/pubspec.yaml`) : après la 5002, au moins 5003.
 
 ---
 
@@ -192,5 +193,30 @@ Nouveautés :
 • « Mes notifications » : vérifier le téléphone et envoyer un test
 • Une tâche faite aujourd'hui ne se coche plus deux fois
 • La bibliothèque d'astuces est retirée (l'astuce de chaque tâche reste)
+</fr-FR>
+```
+
+---
+
+## 9. Mise à jour 1.3.0 (5002) : envoyée pour examen le 2026-11-28
+
+**Fait le 2026-11-28 sur accord de Kinder.** Marche suivie :
+
+1. **Test fermé (Alpha) → Créer une version** : téléverser `publication/app-release.aab`, nom de version « 1.3.0 (5002) », notes de version ci-dessous. Testeurs et pays : inchangés.
+2. Vérifier les avertissements, puis envoyer pour examen.
+
+Vérifié face à la 5001 : même certificat de signature ; manifeste Android identique hors numéro de version (aucune autorisation ajoutée ni retirée). « Sécurité des données », politique de confidentialité et questionnaires : rien à changer.
+
+**Fiche Play Store** : une capture montre l'ancien écran, `captures/7_profil.png` (icône boutique et « MODIFIER » dans la barre, solde de Bulles sous la barre d'XP, sans les blocs « Marché » et « Personnaliser ») ; elle n'a pas été refaite. Les captures 1 à 6 ne montrent pas d'écran modifié par cette version. Description complète (section 3) : relue, aucune phrase devenue fausse.
+
+**Notes de version** :
+```
+<fr-FR>
+Nouveautés :
+• La fenêtre « Modifier » du profil est réparée : avatars, couvertures et badges s'affichent
+• Sur Mon profil, deux blocs : « Marché » et « Personnaliser »
+• Marché : une vitrine pour la saison en cours
+• Quatre rayons : Saison, Avatars, Couvertures, Bientôt
+• De grandes cartes pour mieux voir les avatars et les couvertures
 </fr-FR>
 ```

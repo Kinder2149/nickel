@@ -33,12 +33,12 @@ void main() {
   const long = Objet(id: 'l', type: TypeObjet.avatar, nom: 'Corbeau et chaîne de mestre', rarete: Rarete.legendaire, prix: 600, icone: Icons.pets);
 
   final cas = <String, ({PreferredSizeWidget Function(BuildContext)? barre, Widget Function() corps})>{
-    'titre et actions de la barre': (
-      barre: (c) => barreFiche(c, titre: 'Mon profil', estMoi: true, onAide: () {}, onMarche: () {}, onModifier: () {}),
+    'titre et aide de la barre': (
+      barre: (c) => barreFiche(c, titre: 'Mon profil', onAide: () {}),
       corps: () => const SizedBox(),
     ),
     'titre de la barre, fiche d\'un autre': (
-      barre: (c) => barreFiche(c, titre: 'Alexandrine', estMoi: false, onAide: () {}),
+      barre: (c) => barreFiche(c, titre: 'Alexandrine', onAide: () {}),
       corps: () => const SizedBox(),
     ),
     'les 4 statistiques': (barre: null, corps: () => const StatsFiche(taches: 128, semaine: 12, serie: 7, meilleureSerie: 31)),

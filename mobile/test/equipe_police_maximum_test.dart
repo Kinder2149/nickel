@@ -72,7 +72,7 @@ void main() {
     for (final enOnglet in [false, true]) {
       await tester.pumpWidget(MaterialApp(key: UniqueKey(), home: const Scaffold()));
       tester.state<NavigatorState>(find.byType(Navigator)).push(MaterialPageRoute(
-            builder: (c) => Scaffold(appBar: barreFiche(c, titre: 'Mon profil', estMoi: true, onAide: () {}, enOnglet: enOnglet)),
+            builder: (c) => Scaffold(appBar: barreFiche(c, titre: 'Mon profil', onAide: () {}, enOnglet: enOnglet)),
           ));
       await tester.pumpAndSettle();
       expect(find.byType(BackButton), enOnglet ? findsNothing : findsOneWidget);

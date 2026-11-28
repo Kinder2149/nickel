@@ -1,5 +1,30 @@
 # CHANGELOG — Nickel
 
+## 2026-11-28 — Retour d'usage n°7, clôture : vérifié, en attente de la capture de Kinder
+- [CHECK] N3 : analyse propre, 191 tests de l'application, 6 du serveur, 5 des règles (avec le Java 21 d'Android Studio), paquet construit. Vérification finale par une session neuve (émulateur, 1.3.0 construite depuis la branche) : 9 critères sur 9 et contrôle rapide réussis ; non vus : acheter, équiper, récupérer le cadeau, fiche d'un autre membre ; maison jetable supprimée. Graphify : aucune carte dans le projet, rien à mettre à jour.
+- [DOC] Bilan : fenêtre « Modifier » réparée, blocs « Marché » et « Personnaliser » sur Mon profil, marché avec vitrine de saison, quatre rayons et grandes cartes ; 1.3.0 (5002) en cours d'examen chez Google. Remarques visuelles notées en idées parquées. Reste : accord de fusion, test final de Kinder.
+
+## 2026-11-28 — Retour d'usage n°7, étape 5 : 1.3.0 (5002) envoyée pour examen
+- [DOC] Sur accord de Kinder (« Envoyer maintenant », avant la vérification finale) : version 1.3.0 (5002) envoyée en test fermé (Alpha), fichier .aab déposé par Kinder, aucun appareil compatible perdu ; Google l'examine après ses contrôles automatiques. Capture « profil » de la fiche Play Store non refaite.
+
+## 2026-11-28 — Retour d'usage n°7, étape 5 (préparation) : version 1.3.0 (5002) prête, rien d'envoyé
+- [CODE] [DOC] Version 1.3.0+5002, paquet signé construit (`publication/app-release.aab`, même certificat que la 5001, manifeste Android identique hors numéro de version) ; notes de version dans `publication/PUBLICATION_PLAYSTORE.md` (section 9). Capture 7 (profil) de la fiche Play Store désormais ancienne, non refaite ; description inchangée. `flutter analyze` sans problème. Reste, sur accord de Kinder : l'envoi dans la Play Console.
+
+## 2026-11-28 — Retour d'usage n°7, étape 4 : grandes cartes
+- [CODE] Au marché, l'image remplit la carte : avatars sur deux colonnes (une seule à police agrandie), couvertures en pleine largeur, nom plus grand, boutons alignés en bas ; un avatar à pictogramme a son fond à la couleur du joueur sur toute l'image. Acheter, équiper, fiche d'un objet, objectif et lecteur d'écran inchangés. Nouveau test `marche_cartes_test.dart` (320 et 360 de large, police x1 à x2) ; `flutter analyze` sans problème, tests ciblés 55 sur 55.
+
+## 2026-11-28 — Retour d'usage n°7, étape 3 : vitrine et rayons du marché
+- [CODE] En haut du marché, la saison en cours avec une grande image (sa couverture la plus rare), les jours restants, la collection et le cadeau (ou « Aucune saison en cours ») ; solde, connexions et objectif resserrés ; quatre rayons toujours visibles : Saison (détail de la collection replié), Avatars, Couvertures, Bientôt, à la place du filtre Tout / Avatars / Couvertures. Les objets retirés de la vente et gratuits ne s'affichent dans aucun rayon ; deux phrases du guide corrigées. Prix, objets et base inchangés. Nouveau test `marche_test.dart` (320 et 360 de large, police x1 à x2) ; `flutter analyze` sans problème, tests ciblés 42 sur 42.
+
+## 2026-11-28 — Retour d'usage n°7, étape 2 : deux blocs sur Mon profil
+- [CODE] En haut de Mon profil, deux blocs côte à côte : « Marché » (avec le solde de Bulles) et « Personnaliser » (ouvre la fenêtre « Modifier ») ; l'un sous l'autre quand la police est agrandie. L'icône boutique, « MODIFIER » et le menu groupé quittent la barre (l'aide « ? » reste seule), la ligne de solde sous la barre d'XP est retirée, la fiche d'un autre membre n'a pas ces blocs. Nouveau test d'écran `fiche_blocs_test.dart` (320 et 360 de large, police x1 à x2) ; `flutter analyze` sans problème, tests ciblés tous réussis.
+
+## 2026-11-28 — Retour d'usage n°7, étape 1 : fenêtre « Modifier » réparée
+- [CODE] Dans la fenêtre « Modifier » du profil, chaque case montre de nouveau son contenu, centré et entier : avatar dans son rond de couleur, couverture remplissant la case, badge (le contenu était réduit à une taille nulle). Nouveau test d'écran `fiche_cases_modifier_test.dart` (police x1 et x2), en échec avant la correction ; `flutter analyze` sans problème, tests ciblés 31 sur 31.
+
+## 2026-11-28 — Retour d'usage n°7 : plan validé
+- [DOC] Profil (deux blocs Marché et Personnaliser), fenêtre « Modifier » à réparer (cause trouvée), marché avec vitrine et rayons : 6 étapes et 9 critères de fin validés par Kinder (§ 34), statut « Plan prêt », branche `nickel-retour-7`. Aucun code modifié.
+
 ## 2026-11-28 — Retour d'usage n°6 fusionné dans main
 - [DOC] Sur accord de Kinder : `nickel-retour-6` fusionnée dans `main` (1cf9134), branche supprimée. La mission reste « En attente de ma capture ».
 

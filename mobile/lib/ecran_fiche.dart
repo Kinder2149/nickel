@@ -162,7 +162,6 @@ class _EcranFicheState extends State<EcranFiche> {
     final stats = calculerStats(widget.membreId, _realisations, _taches);
     final contexte = contexteMaison(_membres, _realisations, _taches);
     final debloques = succesDebloques(stats, contexte);
-    final couverture = couverturePourId(membre['couverture'] as String?);
     final badges = badgesAffiches(membre['badges'] as List?, debloques);
     final solde = soldeBulles(bullesGagnees(stats, debloques), membre['achats'] as List?, bonus: (membre['bullesBonus'] as int?) ?? 0);
     final objectifId = membre['favori'] as String?;
@@ -172,73 +171,21 @@ class _EcranFicheState extends State<EcranFiche> {
       appBar: barreFiche(
         context,
         titre: _estMoi ? 'Mon profil' : membre['prenom'] as String,
-        estMoi: _estMoi,
         enOnglet: widget.enOnglet,
         onAide: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const EcranGuide())),
+      ),
+      body: CorpsFiche(
+        membre: membre,
+        stats: stats,
+        estMoi: _estMoi,
+        solde: solde,
+        objectif: objectif,
+        badges: [for (var i = 0; i < 3; i++) i < badges.length ? succes.firstWhere((s) => s.id == badges[i]) : null],
+        sections: [..._sectionCollections(membre), ..._sectionSucces(stats, contexte, debloques)],
         onMarche: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => EcranBoutique(maisonId: widget.maisonId, profil: widget.profil)),
         ),
         onModifier: () => _modifier(membre, stats, debloques),
-      ),
-      body: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                height: 130,
-                decoration: decorationCouverture(couverture),
-              ),
-              Positioned(
-                left: 22,
-                bottom: -36,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(color: Palette.papier, shape: BoxShape.circle),
-                  child: PastilleMembre(membre: membre, taille: 80),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 46),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 22),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(membre['prenom'] as String,
-                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Palette.encre)),
-                Text('Niveau ${stats.niveau} · ${titreNiveau(stats.niveau)} · ${stats.xp} XP',
-                    style: const TextStyle(color: Palette.encreDouce, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 10),
-                BarreXp(xp: stats.xp),
-                if (_estMoi) ...[
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      const Icon(Icons.bubble_chart, size: 18, color: Palette.encreDouce),
-                      const SizedBox(width: 6),
-                      Text('$solde Bulles', style: const TextStyle(fontWeight: FontWeight.w800, color: Palette.encre)),
-                    ],
-                  ),
-                  if (objectif != null && !((membre['achats'] as List?) ?? const []).contains(objectif.id)) ...[
-                    const SizedBox(height: 12),
-                    BarreObjectif(objet: objectif, solde: solde, couleur: hexVersCouleur(membre['couleur'] as String), maintenant: DateTime.now()),
-                  ],
-                ],
-                const SizedBox(height: 20),
-                RangeeBadges(badges: [for (var i = 0; i < 3; i++) i < badges.length ? succes.firstWhere((s) => s.id == badges[i]) : null]),
-                const SizedBox(height: 20),
-                StatsFiche(taches: stats.taches, semaine: stats.semaine, serie: stats.serie, meilleureSerie: stats.meilleureSerie),
-                const SizedBox(height: 24),
-                ..._sectionCollections(membre),
-                ..._sectionSucces(stats, contexte, debloques),
-                const SizedBox(height: 32),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -309,6 +256,96 @@ class _EcranFicheState extends State<EcranFiche> {
         const SnackBar(content: Text('Profil enregistré. Le nouveau nom s\'affichera partout au prochain démarrage.')),
       );
     }
+  }
+}
+
+/// Contenu de la fiche (sans lecture de données). Sur la sienne, les blocs
+/// « Marché » et « Personnaliser » viennent en premier.
+class CorpsFiche extends StatelessWidget {
+  const CorpsFiche({
+    super.key,
+    required this.membre,
+    required this.stats,
+    required this.estMoi,
+    required this.solde,
+    required this.badges,
+    required this.onMarche,
+    required this.onModifier,
+    this.objectif,
+    this.sections = const [],
+  });
+
+  final Map<String, dynamic> membre;
+  final StatsMembre stats;
+  final bool estMoi;
+  final int solde;
+  final Objet? objectif;
+
+  /// Toujours 3 entrées ; null = emplacement vide.
+  final List<Succes?> badges;
+
+  /// Collections et succès, sous les statistiques.
+  final List<Widget> sections;
+  final VoidCallback onMarche;
+  final VoidCallback onModifier;
+
+  @override
+  Widget build(BuildContext context) {
+    final objectif = this.objectif;
+    return ListView(
+      padding: EdgeInsets.zero,
+      children: [
+        if (estMoi)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 4, 22, 14),
+            child: BlocsProfil(solde: solde, onMarche: onMarche, onPersonnaliser: onModifier),
+          ),
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              height: 130,
+              decoration: decorationCouverture(couverturePourId(membre['couverture'] as String?)),
+            ),
+            Positioned(
+              left: 22,
+              bottom: -36,
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: const BoxDecoration(color: Palette.papier, shape: BoxShape.circle),
+                child: PastilleMembre(membre: membre, taille: 80),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 46),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 22),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(membre['prenom'] as String,
+                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Palette.encre)),
+              Text('Niveau ${stats.niveau} · ${titreNiveau(stats.niveau)} · ${stats.xp} XP',
+                  style: const TextStyle(color: Palette.encreDouce, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 10),
+              BarreXp(xp: stats.xp),
+              if (estMoi && objectif != null && !((membre['achats'] as List?) ?? const []).contains(objectif.id)) ...[
+                const SizedBox(height: 12),
+                BarreObjectif(objet: objectif, solde: solde, couleur: hexVersCouleur(membre['couleur'] as String), maintenant: DateTime.now()),
+              ],
+              const SizedBox(height: 20),
+              RangeeBadges(badges: badges),
+              const SizedBox(height: 20),
+              StatsFiche(taches: stats.taches, semaine: stats.semaine, serie: stats.serie, meilleureSerie: stats.meilleureSerie),
+              const SizedBox(height: 24),
+              ...sections,
+              const SizedBox(height: 32),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -426,6 +463,7 @@ class EditeurProfilState extends State<EditeurProfil> {
                   _case(
                     choisi: c.id == _couverture,
                     largeur: 72,
+                    remplie: true,
                     onTap: () => setState(() => _couverture = c.id),
                     enfant: Container(decoration: decorationCouverture(c)),
                   ),
@@ -465,22 +503,22 @@ class EditeurProfilState extends State<EditeurProfil> {
     required VoidCallback onTap,
     required Widget enfant,
     double largeur = 46,
+    // Vrai pour un contenu sans taille propre (couverture) : il remplit la case.
+    bool remplie = false,
   }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: largeur,
+        height: remplie ? 46 : null,
+        // Taille minimale 46 : la case grandit si son contenu grandit.
         constraints: const BoxConstraints(minHeight: 46),
-        alignment: Alignment.center,
+        alignment: remplie ? null : Alignment.center,
         decoration: BoxDecoration(
           color: Palette.papierClair,
           border: Border.all(color: choisi ? Palette.encre : Palette.trait, width: choisi ? 2.5 : 1.5),
         ),
-        // Taille minimale 46 : la case grandit si son contenu grandit.
-        child: Stack(
-          alignment: Alignment.center,
-          children: [const SizedBox.shrink(), Positioned.fill(child: Center(child: enfant))],
-        ),
+        child: enfant,
       ),
     );
   }

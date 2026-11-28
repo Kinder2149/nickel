@@ -88,38 +88,6 @@ class LigneCollection extends StatelessWidget {
   }
 }
 
-/// Filtre du marché.
-enum FiltreObjets { tout, avatars, couvertures }
-
-/// Le choix Tout / Avatars / Couvertures en haut du marché.
-class SelecteurFiltre extends StatelessWidget {
-  const SelecteurFiltre({super.key, required this.filtre, required this.onChanged});
-
-  final FiltreObjets filtre;
-  final ValueChanged<FiltreObjets> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    const noms = {FiltreObjets.tout: 'Tout', FiltreObjets.avatars: 'Avatars', FiltreObjets.couvertures: 'Couvertures'};
-    if (grandePolice(context)) {
-      // police agrandie : trois choix l'un sous l'autre plutôt qu'un bandeau trop étroit
-      return Wrap(
-        spacing: 8,
-        children: [
-          for (final e in noms.entries)
-            ChoiceChip(label: Text(e.value), selected: filtre == e.key, onSelected: (_) => onChanged(e.key)),
-        ],
-      );
-    }
-    return SegmentedButton<FiltreObjets>(
-      showSelectedIcon: false,
-      segments: [for (final e in noms.entries) ButtonSegment(value: e.key, label: Text(e.value))],
-      selected: {filtre},
-      onSelectionChanged: (s) => onChanged(s.first),
-    );
-  }
-}
-
 /// Le cadeau de la saison, avec son bouton « RÉCUPÉRER ».
 class CadeauSaison extends StatelessWidget {
   const CadeauSaison({super.key, required this.nomSaison, required this.dotation, required this.onRecuperer});

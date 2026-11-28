@@ -9,18 +9,12 @@
 
 ```
 STATUT DU PROJET : Actif
+MISSION : Retour d'usage n°7 (profil, fenêtre « Modifier », marché) — En attente de ma capture
+  Détail : vérification finale réussie le 2026-11-28 (9 critères sur 9, émulateur) ; 1.3.0 (5002) envoyée en test fermé le 2026-11-28, en cours d'examen au dernier constat ; branche nickel-retour-7 envoyée, pas fusionnée (accord de Kinder attendu) ; test final de Kinder à faire
+CAPTURE : ouvrir Nickel 1.3.0 sur le téléphone, onglet « Mon profil », toucher le bloc « Marché » — regarder à l'ouverture la vitrine de saison et les quatre rayons
 MISSION : Retour d'usage n°6 (notifications, vue des tâches, menu du bas) — En attente de ma capture
   Détail : vérification finale réussie le 2026-11-28 (11 critères sur 11, émulateur) ; 1.2.0 (5001) publiée en test fermé ; fusionnée dans main le 2026-11-28 (1cf9134) sur accord de Kinder ; test final de Kinder sur deux vrais téléphones à faire
 CAPTURE : ouvrir Nickel 1.2.0 sur deux vrais téléphones, le fermer sur le premier et cocher une tâche sur le second (interrupteur « Me prévenir » allumé sur le premier) — regarder que le premier reçoit la notification « [prénom] a fait 1 tâche(s) aujourd'hui, dernière : [tâche] »
-PHASE : Clôture
-  Étape : 0 Réunir la version publiée et le travail en cours — Close — critère : la version 1.1.0 (5000) et les statuts à jour sont dans la même base, analyse et tests au vert
-  Étape : 1 Menu du bas — Close — critère : le menu affiche Maison, Équipe, Mon profil ; Paramètres n'a plus de bouton Mon profil
-  Étape : 2 Les trois blocs en haut de l'accueil — Close — critère : À faire, Fait, À venir sur une ligne avec leur nombre, chacun ouvre sa liste
-  Étape : 3 Les tâches par pièce — Close — critère : chaque pièce se déplie sur toutes ses tâches avec leur état et « Fait », sauf celles déjà faites aujourd'hui
-  Étape : 4 Notification « quelqu'un a fait une tâche » — Close — critère : un téléphone, application fermée, reçoit la notification quand un autre membre coche
-  Étape : 5 Bloc « Mes notifications » — Close — critère : Paramètres montre ce qui est autorisé, mène au bon réglage et envoie une notification de test
-  Étape : 6 Nouvelle version en test fermé — Close — critère : la nouvelle version et sa fiche corrigée sont envoyées dans la Play Console, après accord de Kinder
-  Étape : 7 Clôture — Close — critère : vérification finale réussie sur les critères de fin du § 33
 MISSION : Publication Play Store, test fermé (étapes 1 et 2 closes, test fermé depuis le 27/10) — En attente (1)
 MISSION : Vérifications terrain (Mission A) — En attente (2)
   Détail : statut d'origine « Plan validé » (hors liste)
@@ -30,7 +24,13 @@ MISSION : Retour d'usage n°5 (formulaires guidés, messages d'erreur, historiqu
   Détail : validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance)
 MISSION : Jeu, mission 4 (objets permanents remplacés) — Close
 IDÉES PARQUÉES :
-  - Profil : réparer l'écran « MODIFIER » (avatars blancs et décalés, couvertures vides) et le « Bonjour » qui garde l'ancien prénom jusqu'au redémarrage (défauts déjà présents en 1.1.0)
+  - Marché : rayons trop bas sous la vitrine, et à garder en haut au défilement
+  - Marché : prix « il manque » gris pâle ; objectif non repéré sur sa carte ; objets à succès et couverture « Sommet » pauvres à côté des images ; pointe du « Blason du lion » coupée
+  - Fenêtre « Modifier » : couverture noire choisie sans repère visible
+  - Équipe : « XP vers le niveau suivant » presque illisible sur fond noir
+  - Fiche Play Store : refaire la capture « profil » (ancien écran)
+  - Avant la production : noms et enseignes de marques visibles dans des images (SpaceX, ville cyberpunk)
+  - Profil : le « Bonjour » qui garde l'ancien prénom jusqu'au redémarrage (défaut déjà présent en 1.1.0)
   - Avant la production : aligner la phrase de confidentialité « visibles uniquement par ses membres » sur les règles d'accès réelles
   - Enrichir produits et astuces du modèle (Mission C)
   - Refonte du modèle de tâches (Mission D)
@@ -480,6 +480,14 @@ L'ensemble du cadrage est figé. L'exécution peut démarrer à l'étape 1.
 - Avant la production : la phrase de confidentialité « visibles uniquement par ses membres » promet plus que les règles d'accès.
 - Les deux défauts du profil (voir « Idées parquées ») : à décider s'ils font une prochaine mission.
 - Code de l'application : plus de 20 fichiers (limite de la méthode dépassée avant cette mission).
+
+
+### Après le retour d'usage n°7 (2026-11-28)
+
+- Fusion de `nickel-retour-7` dans `main` : sur ton accord ; puis test final sur ton téléphone et ta validation.
+- Non vus à l'écran (prouvés par tests seulement) : acheter, équiper, « Récupérer » le cadeau, fiche d'un autre membre sans les deux blocs.
+- Hors plan, fait pour rester juste : deux phrases du guide « Comment ça marche ? » sur l'accès au marché.
+- Remarques visuelles de la vérification (voir « Idées parquées ») : à décider si elles font une prochaine mission.
 
 
 ---
@@ -1979,3 +1987,44 @@ Ouverture automatique de l'application (inutile : la notification du système su
 
 **Test final de Kinder** : sur deux vrais téléphones, application fermée sur l'un, cocher sur l'autre.
 
+## 34. RETOUR D'USAGE #7 — PROFIL ET MARCHÉ — cadrage et plan validés le 2026-11-28
+
+**Retour** : la page profil doit présenter en haut, en blocs, le marché et la personnalisation ; la fenêtre « Modifier » s'affiche mal (capture) ; le marché ne donne pas envie, les éléments sont peu visibles, il faut des menus par catégorie.
+**Validation** : direction (maquette), plan, critères d'étape et critères de fin validés par Kinder le 2026-11-28 (« Je valide »). La fusion et l'envoi dans la Play Console demandent chacun un nouvel accord.
+
+### Cause du défaut d'affichage (constat dans le code)
+`ecran_fiche.dart`, fonction `_case` : le `Stack` n'a qu'un enfant non positionné de taille nulle (`SizedBox.shrink`) sous une contrainte relâchée par `alignment` ; il se réduit à 0 × 0, le contenu positionné n'a plus de taille et déborde en bas à droite, les couvertures disparaissent.
+
+### Décisions
+- **Mon profil** : deux blocs côte à côte tout en haut, « Marché » (avec le solde de Bulles) et « Personnaliser » (ouvre la fenêtre « Modifier »). Ils remplacent l'icône boutique et « MODIFIER » de la barre ; l'aide « ? » reste. La fiche d'un autre membre n'a pas ces blocs.
+- **Vitrine** : saison en cours avec grande image (la couverture la plus rare de la saison, aucune nouvelle image), jours restants, avancement de la collection et cadeau de saison. Solde, connexions de la semaine et objectif restent visibles, en plus compact.
+- **Rayons** : Saison (objets de la saison en cours, détail de la collection replié) ; Avatars et Couvertures (tout ce qui est en vente aujourd'hui, saison comprise, plus les objets à gagner par un succès ; à acheter d'abord) ; Bientôt (prochaines saisons et leur date).
+- **Cartes** : l'image remplit la carte ; avatars sur deux colonnes, couvertures en pleine largeur ; nom, rareté et bouton lisibles. Acheter, équiper, fiche d'un objet et objectif : comportement inchangé.
+- **Inchangé** : prix, Bulles, objets, catalogue, base de données et règles d'accès.
+
+### Hors mission
+Le « Bonjour » après changement de prénom ; nouveaux types d'objets (cadres, badges décoratifs) ; nouvelles images ou saisons.
+
+### Étapes et critères
+
+Toutes les étapes sur Sonnet.
+
+| # | Étape | Critère | Preuve |
+|---|---|---|---|
+| 1 | Réparer la fenêtre « Modifier » | Chaque case montre son contenu, centré et entier : avatar dans son rond de couleur, couverture remplie, badge | N1 |
+| 2 | Deux blocs sur Mon profil | En haut, « Marché » (avec le solde de Bulles) et « Personnaliser » côte à côte ; l'icône boutique et « MODIFIER » disparaissent de la barre ; la fiche d'un autre membre n'a pas ces blocs | N1 |
+| 3 | Vitrine et rayons du marché | En haut, la saison avec une grande image, les jours restants, la collection et le cadeau ; quatre rayons toujours visibles : Saison, Avatars, Couvertures, Bientôt | N1 |
+| 4 | Grandes cartes | L'image remplit la carte, avatars sur deux colonnes, couvertures en pleine largeur ; nom, rareté et bouton lisibles ; acheter, équiper et choisir un objectif marchent comme avant | N1 |
+| 5 | Nouvelle version en test fermé | Version 1.3.0 (5002) envoyée dans la Play Console, après accord de Kinder | N1 |
+| 6 | Clôture | Vérification finale réussie sur les critères ci-dessous | N3 |
+
+### Critères de fin de mission (à l'écran)
+1. Fenêtre « Modifier » : avatars, couvertures et badges visibles et centrés.
+2. Mon profil : les deux blocs côte à côte en haut.
+3. Marché à l'ouverture : la vitrine de saison et les quatre rayons.
+4. Rayon Saison : grandes cartes illustrées et collection.
+5. Rayon Avatars : uniquement des avatars.
+6. Rayon Couvertures : couvertures en pleine largeur.
+7. Rayon Bientôt : les prochaines saisons avec leur date.
+8. Mon profil avec la police du téléphone au maximum : rien n'est coupé.
+9. Marché avec la police au maximum : rien n'est coupé.
