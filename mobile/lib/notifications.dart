@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
@@ -220,6 +221,47 @@ class ServicesNotificationsMembres {
   Future<bool> demanderAutorisation() => demanderAutorisationNotifications();
   Future<void> allumer() => allumerNotificationsMembres();
   Future<void> eteindre() => eteindreNotificationsMembres();
+}
+
+// ---------------------------------------------------------------------------
+// Bloc « Mes notifications » de Paramètres : ce que le téléphone autorise.
+
+const _reglagesAndroid = MethodChannel('nickel/reglages'); // MainActivity.kt
+
+typedef EtatTelephone = ({bool autorisees, bool batterieSansLimite});
+
+/// Les actions du bloc, regroupées pour pouvoir les remplacer dans les tests.
+class ServicesEtatNotifications {
+  const ServicesEtatNotifications();
+
+  /// « Autorisées » : ni l'application ni l'une de ses catégories de
+  /// notification n'est bloquée dans les réglages Android.
+  Future<EtatTelephone> lire() async {
+    final android = _notifications.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    var autorisees = await android?.areNotificationsEnabled() ?? false;
+    if (autorisees) {
+      final canaux = await android?.getNotificationChannels() ?? const <AndroidNotificationChannel>[];
+      autorisees = !canaux.any((c) => (c.id == _canalId || c.id == _canalMembresId) && c.importance == Importance.none);
+    }
+    final sansLimite = await _reglagesAndroid.invokeMethod<bool>('batterieSansLimite') ?? false;
+    return (autorisees: autorisees, batterieSansLimite: sansLimite);
+  }
+
+  Future<void> ouvrirReglagesNotifications() => _reglagesAndroid.invokeMethod('ouvrirNotifications');
+  Future<void> ouvrirReglagesBatterie() => _reglagesAndroid.invokeMethod('ouvrirBatterie');
+
+  /// Notification immédiate fabriquée par ce téléphone, sans serveur.
+  Future<void> envoyerTest() async {
+    await _creerCanalMembres();
+    await _notifications.show(
+      2,
+      'Nickel : notification de test',
+      'Ce téléphone affiche bien les notifications de Nickel.',
+      const NotificationDetails(
+        android: AndroidNotificationDetails(_canalMembresId, _canalMembresNom),
+      ),
+    );
+  }
 }
 
 Future<void> afficherRappel(int aFaire, int enRetard) async {
