@@ -6,7 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'donnees.dart';
 import 'ecran_fiche.dart';
-import 'ecran_gestion.dart';
 import 'ecran_maison.dart';
 import 'navigation.dart';
 import 'notifications.dart';
@@ -577,16 +576,6 @@ class _EcranParametresState extends State<EcranParametres> {
             ),
           ],
           const ReglageNotificationsMembres(),
-          const SizedBox(height: 28),
-          const Text('Cette maison', style: TextStyle(fontWeight: FontWeight.w600, color: Palette.encreDouce)),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => EcranGestion(maisonId: widget.maisonId)),
-            ),
-            style: boutonSecondaire(),
-            child: const Text('PIÈCES ET TÂCHES', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1)),
-          ),
           const SizedBox(height: 28),
           const Text('Membres', style: TextStyle(fontWeight: FontWeight.w600, color: Palette.encreDouce)),
           const SizedBox(height: 8),

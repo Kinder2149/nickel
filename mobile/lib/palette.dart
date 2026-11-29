@@ -29,6 +29,14 @@ const emojiTaches = [
 ];
 const emojiParDefaut = '🧹';
 
+// Emoji proposés pour une pièce (affichés sur l'accueil devant son nom).
+const emojiPieces = [
+  '🏠', '🍳', '🛋️', '🛏️', '🚿', '🚽', '🛁', '🚪',
+  '🧺', '🪴', '💻', '🚗', '🧸', '🍽️', '📚', '🪟',
+  '🧊', '🧹', '🌿', '🐾', '🧼', '🪞', '🛠️', '📦',
+];
+const emojiPieceParDefaut = '🏠';
+
 const couleursProfil = [
   Color(0xFFF2A65A),
   Color(0xFF5AA9E6),

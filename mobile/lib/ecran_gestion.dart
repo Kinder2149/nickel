@@ -26,6 +26,7 @@ class _EcranGestionState extends State<EcranGestion> {
   StreamSubscription? _subPieces;
   StreamSubscription? _subTaches;
   final _controleurNomPiece = TextEditingController();
+  String _emojiNouvellePiece = emojiPieceParDefaut;
   String? _erreurPiece;
   // Pièces et tâches dont les boutons d'actions sont déroulés.
   final Set<String> _deroules = {};
@@ -62,6 +63,30 @@ class _EcranGestionState extends State<EcranGestion> {
     );
   }
 
+  /// Rangée d'emoji à choisir (un seul choisi, entouré en gras).
+  Widget _selecteurEmoji(List<String> liste, String choisi, ValueChanged<String> surChoix) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: liste.map((e) {
+        final actif = e == choisi;
+        return GestureDetector(
+          onTap: () => surChoix(e),
+          child: Container(
+            width: 42,
+            height: 42,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Palette.papierClair,
+              border: Border.all(color: actif ? Palette.encre : Palette.trait, width: actif ? 2.5 : 1.5),
+            ),
+            child: Text(e, style: const TextStyle(fontSize: 18)),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -89,7 +114,7 @@ class _EcranGestionState extends State<EcranGestion> {
     }
     setState(() => _erreurPiece = null);
     try {
-      await ecrire(creerPiece(widget.maisonId, nom));
+      await ecrire(creerPiece(widget.maisonId, nom, emoji: _emojiNouvellePiece));
       _controleurNomPiece.clear();
       if (mounted) signalerSucces(context, 'Pièce « $nom » ajoutée. Ajoutez-y des tâches avec « + AJOUTER UNE TÂCHE ».');
     } on TimeoutException catch (e) {
@@ -100,21 +125,34 @@ class _EcranGestionState extends State<EcranGestion> {
     }
   }
 
-  Future<void> _renommerPiece(Map<String, dynamic> piece) async {
+  Future<void> _modifierPiece(Map<String, dynamic> piece) async {
     final controleur = TextEditingController(text: piece['nom'] as String);
+    String emoji = (piece['emoji'] as String?) ?? '';
     String? erreur;
-    final nouveauNom = await showDialog<String>(
+    final resultat = await showDialog<({String nom, String emoji})>(
       context: context,
       builder: (contexte) => StatefulBuilder(
         builder: (contexte, setStateDialogue) => AlertDialog(
-          title: const Text('Renommer la pièce'),
-          content: TextField(
-            controller: controleur,
-            autofocus: true,
-            onChanged: (_) {
-              if (erreur != null) setStateDialogue(() => erreur = null);
-            },
-            decoration: decorationChamp('ex. : Cuisine', erreur: erreur),
+          title: const Text('Modifier la pièce'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: controleur,
+                  autofocus: true,
+                  onChanged: (_) {
+                    if (erreur != null) setStateDialogue(() => erreur = null);
+                  },
+                  decoration: decorationChamp('ex. : Cuisine', erreur: erreur),
+                ),
+                const SizedBox(height: 14),
+                const Text('Emoji', style: TextStyle(fontWeight: FontWeight.w600, color: Palette.encreDouce)),
+                const SizedBox(height: 8),
+                _selecteurEmoji(emojiPieces, emoji, (e) => setStateDialogue(() => emoji = e)),
+              ],
+            ),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(contexte), child: const Text('Annuler')),
@@ -125,7 +163,7 @@ class _EcranGestionState extends State<EcranGestion> {
                   setStateDialogue(() => erreur = 'Le nom ne peut pas être vide.');
                   return;
                 }
-                Navigator.pop(contexte, nom);
+                Navigator.pop(contexte, (nom: nom, emoji: emoji));
               },
               child: const Text('Enregistrer'),
             ),
@@ -133,10 +171,11 @@ class _EcranGestionState extends State<EcranGestion> {
         ),
       ),
     );
-    if (nouveauNom == null || nouveauNom == piece['nom']) return;
+    if (resultat == null) return;
+    if (resultat.nom == piece['nom'] && resultat.emoji == ((piece['emoji'] as String?) ?? '')) return;
     try {
-      await ecrire(modifierPiece(widget.maisonId, piece['id'] as String, nouveauNom));
-      if (mounted) signalerSucces(context, 'Pièce renommée en « $nouveauNom ».');
+      await ecrire(modifierPiece(widget.maisonId, piece['id'] as String, resultat.nom, emoji: resultat.emoji));
+      if (mounted) signalerSucces(context, 'Pièce « ${resultat.nom} » modifiée.');
     } catch (e) {
       if (mounted) signalerErreur(context, e);
     }
@@ -182,21 +221,8 @@ class _EcranGestionState extends State<EcranGestion> {
     }
   }
 
-  Future<void> _ouvrirFormulaireTache(String pieceId, {Map<String, dynamic>? tacheExistante}) async {
-    // La feuille renvoie le message à afficher une fois fermée (succès ou
-    // « hors connexion »), null si l'utilisateur l'a refermée sans enregistrer.
-    final resultat = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Palette.papier,
-      builder: (contexte) => _FormulaireTache(
-        maisonId: widget.maisonId,
-        pieceId: pieceId,
-        tacheExistante: tacheExistante,
-      ),
-    );
-    if (resultat != null && mounted) signalerSucces(context, resultat);
-  }
+  Future<void> _ouvrirFormulaireTache(String pieceId, {Map<String, dynamic>? tacheExistante}) =>
+      ouvrirFormulaireTache(context, widget.maisonId, pieceId, tacheExistante: tacheExistante);
 
   @override
   Widget build(BuildContext context) {
@@ -235,6 +261,8 @@ class _EcranGestionState extends State<EcranGestion> {
               ),
             ],
           ),
+          const SizedBox(height: 10),
+          _selecteurEmoji(emojiPieces, _emojiNouvellePiece, (e) => setState(() => _emojiNouvellePiece = e)),
           const SizedBox(height: 20),
           if (_pieces.isEmpty)
             const Text(
@@ -262,7 +290,7 @@ class _EcranGestionState extends State<EcranGestion> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(piece['nom'] as String, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Palette.encre)),
+                    child: Text(((piece['emoji'] as String?) ?? '').isEmpty ? piece['nom'] as String : '${piece['emoji']}  ${piece['nom']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Palette.encre)),
                   ),
                   Icon(_deroules.contains(piece['id']) ? Icons.expand_less : Icons.expand_more, color: Palette.encreDouce),
                 ],
@@ -271,8 +299,8 @@ class _EcranGestionState extends State<EcranGestion> {
           ),
           if (_deroules.contains(piece['id']))
             _actions(
-              libelleModifier: 'RENOMMER',
-              onModifier: () => _renommerPiece(piece),
+              libelleModifier: 'MODIFIER',
+              onModifier: () => _modifierPiece(piece),
               onSupprimer: () => _supprimerPiece(piece),
             ),
           if (tachesPiece.isEmpty)
@@ -348,20 +376,34 @@ class _EcranGestionState extends State<EcranGestion> {
   }
 }
 
+/// Ouvre la feuille de création / modification d'une tâche (depuis cet écran
+/// ou par appui long sur l'accueil). Affiche le message de succès à la fermeture.
+Future<void> ouvrirFormulaireTache(BuildContext context, String maisonId, String pieceId, {Map<String, dynamic>? tacheExistante}) async {
+  // La feuille renvoie le message à afficher une fois fermée (succès ou
+  // « hors connexion »), null si l'utilisateur l'a refermée sans enregistrer.
+  final resultat = await showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Palette.papier,
+    builder: (contexte) => FormulaireTache(maisonId: maisonId, pieceId: pieceId, tacheExistante: tacheExistante),
+  );
+  if (resultat != null && context.mounted) signalerSucces(context, resultat);
+}
+
 /// Formulaire (dans une feuille modale) pour créer ou modifier une tâche :
 /// nom, fréquence, produit, astuce, sélecteur d'emoji.
-class _FormulaireTache extends StatefulWidget {
-  const _FormulaireTache({required this.maisonId, required this.pieceId, this.tacheExistante});
+class FormulaireTache extends StatefulWidget {
+  const FormulaireTache({required this.maisonId, required this.pieceId, this.tacheExistante});
 
   final String maisonId;
   final String pieceId;
   final Map<String, dynamic>? tacheExistante;
 
   @override
-  State<_FormulaireTache> createState() => _FormulaireTacheState();
+  State<FormulaireTache> createState() => FormulaireTacheState();
 }
 
-class _FormulaireTacheState extends State<_FormulaireTache> {
+class FormulaireTacheState extends State<FormulaireTache> {
   late final _nom = TextEditingController(text: widget.tacheExistante?['nom'] as String? ?? '');
   late final _frequence = TextEditingController(
     text: widget.tacheExistante != null ? '${widget.tacheExistante!['frequenceJours']}' : '',

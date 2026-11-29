@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'donnees.dart';
 import 'ecran_fiche.dart';
+import 'ecran_gestion.dart';
 import 'ecran_guide.dart';
 import 'ecran_historique.dart';
 import 'jeu.dart';
@@ -76,6 +77,15 @@ class _EcranEquipeState extends State<EcranEquipe> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(22, 8, 22, 32),
         children: [
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => EcranGestion(maisonId: widget.maisonId)),
+            ),
+            style: boutonSecondaire(),
+            icon: const Icon(Icons.home_work_outlined),
+            label: const Text('GÉRER LA MAISON : PIÈCES ET TÂCHES', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1)),
+          ),
+          const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(16),
             color: Palette.encre,
