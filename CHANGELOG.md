@@ -1,5 +1,9 @@
 # CHANGELOG — Nickel
 
+## 2026-11-29 — Retour d'usage n°8 : modification par appui long, gestion dans Équipe, emoji de pièce
+- [CODE] Appui long sur une tâche (accueil) : ouvre sa modification au lieu de son explication. Bloc bouton « Gérer la maison : pièces et tâches » en haut de l'onglet Équipe (retiré de Paramètres). Chaque pièce a un emoji (choisi à la création et dans « Modifier la pièce », avec le nom), affiché devant son nom dans les menus déroulants de l'accueil ; les pièces existantes n'en ont pas tant qu'on n'en choisit pas. Non vérifié : Flutter absent de cet environnement (ni analyse ni tests lancés).
+- [DOC] Sur accord écrit de Kinder : fusion dans `main` sans capture de test (dispense notée). À faire demain (2026-11-30, rappel à 18 h) : mettre à jour le dépôt local de la machine, lancer analyse et tests, construire l'APK à jour.
+
 ## 2026-11-28 — Retour d'usage n°7 fusionné dans main
 - [DOC] Sur accord de Kinder : `nickel-retour-7` fusionnée dans `main` (e8ff51b), branche supprimée. La mission reste « En attente de ma capture ».
 

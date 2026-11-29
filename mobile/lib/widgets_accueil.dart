@@ -95,6 +95,7 @@ ClassementTaches classerTaches(
 typedef TachesPiece = ({
   String id,
   String nom,
+  String emoji,
   List<Map<String, dynamic>> taches,
   int aFaire,
   int enRetard,
@@ -108,18 +109,18 @@ List<TachesPiece> rangerParPiece(ClassementTaches c, List<Map<String, dynamic>> 
   final connues = {for (final p in pieces) p['id'] as String};
   final resultat = <TachesPiece>[];
 
-  void ajouter(String id, String nom, bool Function(Object?) ici) {
+  void ajouter(String id, String nom, String emoji, bool Function(Object?) ici) {
     List<Map<String, dynamic>> filtrer(List<Map<String, dynamic>> l) => l.where((t) => ici(t['pieceId'])).toList();
     final aFaire = filtrer(c.aFaire);
     final taches = [...aFaire, ...filtrer(c.aVenir), ...filtrer(c.fait)];
     if (taches.isEmpty) return;
-    resultat.add((id: id, nom: nom, taches: taches, aFaire: aFaire.length, enRetard: aFaire.where((t) => statutTache(t) == 'retard').length));
+    resultat.add((id: id, nom: nom, emoji: emoji, taches: taches, aFaire: aFaire.length, enRetard: aFaire.where((t) => statutTache(t) == 'retard').length));
   }
 
   for (final p in pieces) {
-    ajouter(p['id'] as String, p['nom'] as String, (id) => id == p['id']);
+    ajouter(p['id'] as String, p['nom'] as String, (p['emoji'] as String?) ?? '', (id) => id == p['id']);
   }
-  ajouter('', 'Autres', (id) => !connues.contains(id));
+  ajouter('', 'Autres', '', (id) => !connues.contains(id));
   return resultat;
 }
 
@@ -200,6 +201,7 @@ class VueAccueil extends StatefulWidget {
     required this.prenomMembre,
     required this.surFait,
     required this.surFiche,
+    this.surModifier,
   });
 
   final ClassementTaches classement;
@@ -209,6 +211,9 @@ class VueAccueil extends StatefulWidget {
   final String? Function(String?) prenomMembre;
   final ValueChanged<Map<String, dynamic>> surFait;
   final ValueChanged<Map<String, dynamic>> surFiche;
+
+  /// Appui long sur une tâche : ouvre sa modification.
+  final ValueChanged<Map<String, dynamic>>? surModifier;
 
   @override
   State<VueAccueil> createState() => _VueAccueilState();
@@ -275,7 +280,7 @@ class _VueAccueilState extends State<VueAccueil> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(piece.nom, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Palette.encre)),
+                      Text(piece.emoji.isEmpty ? piece.nom : '${piece.emoji}  ${piece.nom}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Palette.encre)),
                       const SizedBox(height: 2),
                       Text.rich(
                         TextSpan(
@@ -358,6 +363,7 @@ class _VueAccueilState extends State<VueAccueil> {
       caseAppuyee: caseAppuyee,
       bouton: bouton,
       onTap: () => widget.surFiche(t),
+      onLongPress: widget.surModifier == null ? null : () => widget.surModifier!(t),
     );
   }
 
@@ -465,6 +471,7 @@ class LigneTache extends StatelessWidget {
     required this.tache,
     required this.sousTitre,
     required this.onTap,
+    this.onLongPress,
     this.couleurSousTitre = Palette.encreDouce,
     this.caseAppuyee = false,
     this.bouton,
@@ -476,6 +483,7 @@ class LigneTache extends StatelessWidget {
   final bool caseAppuyee;
   final Widget? bouton;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -486,6 +494,7 @@ class LigneTache extends StatelessWidget {
     );
     return InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(

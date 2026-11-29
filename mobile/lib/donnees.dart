@@ -212,9 +212,10 @@ Future<void> retirerMembre(String maisonId, String membreId) async {
   await _db.collection('maisons').doc(maisonId).collection('membres').doc(membreId).delete();
 }
 
-Future<String> creerPiece(String maisonId, String nom) async {
+Future<String> creerPiece(String maisonId, String nom, {String emoji = ''}) async {
   final ref = await _db.collection('maisons').doc(maisonId).collection('pieces').add({
     'nom': nom,
+    'emoji': emoji,
     'creeLe': DateTime.now().toIso8601String(),
   });
   return ref.id;
@@ -264,9 +265,12 @@ Stream<List<Map<String, dynamic>>> ecouterPieces(String maisonId) {
   });
 }
 
-/// Renomme une Pièce.
-Future<void> modifierPiece(String maisonId, String pieceId, String nom) async {
-  await _db.collection('maisons').doc(maisonId).collection('pieces').doc(pieceId).update({'nom': nom});
+/// Renomme une Pièce et/ou change son emoji.
+Future<void> modifierPiece(String maisonId, String pieceId, String nom, {String? emoji}) async {
+  await _db.collection('maisons').doc(maisonId).collection('pieces').doc(pieceId).update({
+    'nom': nom,
+    if (emoji != null) 'emoji': emoji,
+  });
 }
 
 /// Supprime une Pièce. Refuse si elle contient encore des Tâches (V2-D12 :
@@ -596,7 +600,7 @@ Future<({String id, String codeInvitation})> importerStructure(
   final maison = await creerMaison(nomMaison, profil);
 
   for (final piece in (structure['pieces'] as List? ?? [])) {
-    final pieceId = await creerPiece(maison.id, piece['nom'] as String);
+    final pieceId = await creerPiece(maison.id, piece['nom'] as String, emoji: piece['emoji'] as String? ?? '');
     for (final tache in (piece['taches'] as List? ?? [])) {
       await creerTache(
         maison.id,

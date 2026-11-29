@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'donnees.dart';
+import 'ecran_gestion.dart';
 import 'ecran_historique.dart';
 import 'jeu.dart';
 import 'ecran_parametres.dart';
@@ -270,7 +271,7 @@ class _EcranAccueilState extends State<EcranAccueil> {
       return const Padding(
         padding: EdgeInsets.all(22),
         child: Text(
-          'Aucune tâche pour l\'instant. Ajoutez-en depuis Paramètres → Pièces et tâches.',
+          'Aucune tâche pour l\'instant. Ajoutez-en depuis Équipe → Gérer la maison.',
           style: TextStyle(color: Palette.encreDouce),
         ),
       );
@@ -284,6 +285,7 @@ class _EcranAccueilState extends State<EcranAccueil> {
       prenomMembre: _prenomMembre,
       surFait: _cocher,
       surFiche: _ouvrirFiche,
+      surModifier: (t) => ouvrirFormulaireTache(context, widget.maisonId, t['pieceId'] as String? ?? '', tacheExistante: t),
     );
   }
 
@@ -359,7 +361,7 @@ class _EcranAccueilState extends State<EcranAccueil> {
                 const Padding(
                   padding: EdgeInsets.only(top: 12),
                   child: Text(
-                    'Pas de produit ni d\'astuce renseignés. Modifiables dans Paramètres → Pièces et tâches.',
+                    'Pas de produit ni d\'astuce renseignés. Modifiables par un appui long sur la tâche.',
                     style: TextStyle(color: Palette.encreFaible, fontSize: 12),
                   ),
                 ),
