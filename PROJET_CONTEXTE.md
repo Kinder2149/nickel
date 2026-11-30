@@ -10,7 +10,7 @@
 ```
 STATUT DU PROJET : Actif
 MISSION : Retour d'usage n°8 (appui long, gestion dans Équipe, emoji de pièce) — En attente de ma capture
-  Détail : code fusionné dans main le 2026-11-29 (27eea3c, dispense de capture pour la fusion) ; version 1.4.0 (5003) sur la branche nickel-retour-8, APK construit et essayé sur émulateur le 2026-11-30 par la session qui l'a construit ; non envoyée au Play Store ; vérification finale par une session neuve non faite
+  Détail : code fusionné dans main le 2026-11-29 (27eea3c, dispense de capture pour la fusion) ; version 1.4.0 (5003) fusionnée dans main le 2026-11-30 (bca21a1) sur accord de Kinder, APK construit et essayé sur émulateur le 2026-11-30 par la session qui l'a construit ; non envoyée au Play Store ; vérification finale par une session neuve non faite
 CAPTURE : ouvrir Nickel 1.4.0 sur le téléphone, onglet « Équipe » puis « Gérer la maison » ; revenir sur « Maison », déplier une pièce et appuyer longuement sur une tâche — regarder que « Modifier la tâche » s'ouvre
 MISSION : Retour d'usage n°7 (profil, fenêtre « Modifier », marché) — En attente de ma capture
   Détail : vérification finale réussie le 2026-11-28 (9 critères sur 9, émulateur) ; 1.3.0 (5002) envoyée en test fermé le 2026-11-28, en cours d'examen au dernier constat ; fusionnée dans main le 2026-11-28 (e8ff51b) sur accord de Kinder ; test final de Kinder à faire
