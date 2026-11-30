@@ -147,6 +147,7 @@ Ces décisions ne se rouvrent pas sans décision explicite de Kinder.
 | D14 | (2026-11-28) **Notification « un membre a fait une tâche »**, réglable sur chaque téléphone, éteinte par défaut ; une seule notification par personne, mise à jour au fil des coches. Forfait Firebase Blaze accepté. Remplace le refus du § 20 et le « sans Cloud Function » (§ 15 point 5). | Voir quand le ménage est fait sans ouvrir l'app |
 | D15 | (2026-11-28) **Bibliothèque d'astuces supprimée** (onglet, page Sécurité, contenu) ; « Mon profil » prend sa place dans le menu. Le champ astuce d'une tâche reste. Remplace « deux portes » (§ 21) ; abandonne la Mission B. | L'onglet ne sert pas |
 | D16 | (2026-11-28) **Une tâche déjà faite aujourd'hui ne se coche pas une seconde fois** ; toutes les autres restent cochables (D7). | Éviter les points gagnés deux fois |
+| D17 | (2026-11-30) **Une tâche « faire la pièce » peut avoir un responsable désigné** ; les tâches ordinaires n'en ont toujours pas. Ajuste D11 et « aucun responsable de tâche, définitivement » (2026-09-30, § 23). | Dans un foyer à trois, une pièce revient chaque semaine à quelqu'un |
 
 ### Hors périmètre V1 — reporté
 

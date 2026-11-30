@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-11-30 — Décision D17 : responsable possible sur une tâche « faire la pièce »
+- [DOC] Contradiction signalée avec D11 et la décision du 2026-09-30 (§ 23) ; Kinder choisit l'ajustement. Réflexion en cours (phase 2), rien de codé.
+
 ## 2026-11-30 — Retour d'usage n°8 : version 1.4.0 (5003), APK construit
 - [CODE] Version 1.4.0+5003 ; deux remarques d'analyse corrigées ; nouveau test `accueil_appui_long_test.dart` (appui long, appui court, emoji de pièce).
 - [CHECK] `flutter analyze` sans problème, 192 tests sur 192. APK `mobile/build/app/outputs/flutter-apk/Nickel-1.4.0.apk`, même certificat que la 1.3.0. Essai sur émulateur (variante x86_64 de la même version, installée par-dessus une version plus ancienne) : bouton « Gérer la maison » dans Équipe, appui long puis modification enregistrée, emoji de pièce choisi et affiché sur l'accueil, bouton retiré de Paramètres. Non vus : police au maximum sur ces écrans, APK universel sur un vrai téléphone. Rien d'envoyé au Play Store. Fusionnée dans `main` (bca21a1) sur accord de Kinder.
