@@ -221,6 +221,50 @@ Future<String> creerPiece(String maisonId, String nom, {String emoji = ''}) asyn
   return ref.id;
 }
 
+/// À qui est le tour d'une tâche « faire la pièce » parmi les membres
+/// présents : [tourDe], ou, s'il est parti, le suivant présent dans l'ordre
+/// (§ 35). Null s'il n'y a plus aucun participant.
+String? tourPresent(List<String> tour, String? tourDe, Set<String> membres) {
+  final debut = tourDe == null ? 0 : max(0, tour.indexOf(tourDe));
+  for (var i = 0; i < tour.length; i++) {
+    final candidat = tour[(debut + i) % tour.length];
+    if (membres.contains(candidat)) return candidat;
+  }
+  return null;
+}
+
+/// Réglage du tour à écrire sur une tâche « faire la pièce ».
+typedef ChoixTour = ({List<String> tour, String? tourDe, bool oublierRemplacant});
+
+/// Nouveau réglage après modification des participants : le tour reste à la
+/// même personne si elle participe toujours, sinon il va au premier de la
+/// nouvelle liste ; le remplacement en cours n'est alors plus valable.
+ChoixTour choixTourModifie({
+  required List<String> ancienTour,
+  required String? ancienTourDe,
+  required List<String> nouveauTour,
+  required Set<String> membres,
+}) {
+  final actuel = tourPresent(ancienTour, ancienTourDe, membres);
+  final garde = actuel != null && nouveauTour.contains(actuel);
+  return (
+    tour: nouveauTour,
+    tourDe: garde ? actuel : (nouveauTour.isEmpty ? null : nouveauTour.first),
+    oublierRemplacant: !garde,
+  );
+}
+
+/// Champs en plus d'une tâche « faire la pièce » à sa création. [tour] vide =
+/// pas de responsable ; sinon le premier commence.
+Map<String, dynamic> champsFairePiece(List<String> tour) => {
+      'type': 'piece',
+      'tour': tour,
+      'tourDe': tour.isEmpty ? null : tour.first,
+      'remplacantId': null,
+    };
+
+/// [tourPiece] non null : la tâche est le « faire la pièce » de sa pièce
+/// (§ 35), avec ces participants (liste vide = pas de responsable).
 Future<void> creerTache(
   String maisonId, {
   required String nom,
@@ -233,6 +277,7 @@ Future<void> creerTache(
   String aEviter = '',
   String fiabilite = '',
   int? dureeMinutes,
+  List<String>? tourPiece,
 }) async {
   await _db.collection('maisons').doc(maisonId).collection('taches').add({
     'nom': nom,
@@ -246,6 +291,7 @@ Future<void> creerTache(
     'fiabilite': fiabilite,
     'dureeMinutes': dureeMinutes,
     'prochaineEcheance': null,
+    if (tourPiece != null) ...champsFairePiece(tourPiece),
   });
 }
 
@@ -292,7 +338,8 @@ Future<void> supprimerPiece(String maisonId, String pieceId) async {
 /// Modifie une Tâche (nom, fréquence, produit, ustensile, astuce, à éviter,
 /// emoji). Ne touche ni à la fiabilité ni à la durée (elles viennent du
 /// modèle) ni à `pieceId` : déplacer une tâche d'une pièce à l'autre est hors
-/// périmètre (comme en V2).
+/// périmètre (comme en V2). [choixTour] ne sert qu'aux tâches « faire la
+/// pièce » ; null = le tour n'est pas touché.
 Future<void> modifierTache(
   String maisonId,
   String tacheId, {
@@ -303,6 +350,7 @@ Future<void> modifierTache(
   String emoji = '🧹',
   String ustensile = '',
   String aEviter = '',
+  ChoixTour? choixTour,
 }) async {
   await _db.collection('maisons').doc(maisonId).collection('taches').doc(tacheId).update({
     'nom': nom,
@@ -312,6 +360,9 @@ Future<void> modifierTache(
     'emoji': emoji,
     'ustensile': ustensile,
     'aEviter': aEviter,
+    if (choixTour != null) 'tour': choixTour.tour,
+    if (choixTour != null) 'tourDe': choixTour.tourDe,
+    if (choixTour != null && choixTour.oublierRemplacant) 'remplacantId': null,
   });
 }
 

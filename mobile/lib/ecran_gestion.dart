@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -8,13 +9,18 @@ import 'palette.dart';
 
 /// Écran "Pièces et tâches" — équivalent Flutter de `afficherEcranGestion`
 /// (public/v2/js/app.js) : créer/renommer/supprimer une pièce, créer/
-/// modifier/supprimer une tâche (avec sélecteur d'emoji). L'export de
+/// modifier/supprimer une tâche (avec sélecteur d'emoji), et la tâche « faire
+/// la pièce » (une seule par pièce, § 35). L'export de
 /// structure en .json (fonctionnalité secondaire de la V2) n'est pas repris
 /// ici, laissé pour les finitions (étape 7) si besoin.
 class EcranGestion extends StatefulWidget {
-  const EcranGestion({super.key, required this.maisonId});
+  const EcranGestion({super.key, required this.maisonId, this.fluxPieces, this.fluxTaches});
 
   final String maisonId;
+
+  /// Remplacent la lecture en ligne dans les tests d'écran.
+  final Stream<List<Map<String, dynamic>>>? fluxPieces;
+  final Stream<List<Map<String, dynamic>>>? fluxTaches;
 
   @override
   State<EcranGestion> createState() => _EcranGestionState();
@@ -23,6 +29,9 @@ class EcranGestion extends StatefulWidget {
 class _EcranGestionState extends State<EcranGestion> {
   List<Map<String, dynamic>> _pieces = [];
   List<Map<String, dynamic>> _taches = [];
+  // Tant que les tâches ne sont pas arrivées, on ignore si une pièce a déjà
+  // son « faire la pièce » : on ne le propose pas.
+  bool _tachesRecues = false;
   StreamSubscription? _subPieces;
   StreamSubscription? _subTaches;
   final _controleurNomPiece = TextEditingController();
@@ -90,11 +99,16 @@ class _EcranGestionState extends State<EcranGestion> {
   @override
   void initState() {
     super.initState();
-    _subPieces = ecouterPieces(widget.maisonId).listen((p) {
+    _subPieces = (widget.fluxPieces ?? ecouterPieces(widget.maisonId)).listen((p) {
       if (mounted) setState(() => _pieces = p);
     });
-    _subTaches = ecouterTaches(widget.maisonId).listen((t) {
-      if (mounted) setState(() => _taches = t);
+    _subTaches = (widget.fluxTaches ?? ecouterTaches(widget.maisonId)).listen((t) {
+      if (mounted) {
+        setState(() {
+          _taches = t;
+          _tachesRecues = true;
+        });
+      }
     });
   }
 
@@ -221,8 +235,8 @@ class _EcranGestionState extends State<EcranGestion> {
     }
   }
 
-  Future<void> _ouvrirFormulaireTache(String pieceId, {Map<String, dynamic>? tacheExistante}) =>
-      ouvrirFormulaireTache(context, widget.maisonId, pieceId, tacheExistante: tacheExistante);
+  Future<void> _ouvrirFormulaireTache(String pieceId, {Map<String, dynamic>? tacheExistante, bool fairePiece = false}) =>
+      ouvrirFormulaireTache(context, widget.maisonId, pieceId, tacheExistante: tacheExistante, fairePiece: fairePiece);
 
   @override
   Widget build(BuildContext context) {
@@ -311,6 +325,15 @@ class _EcranGestionState extends State<EcranGestion> {
           else
             for (final tache in tachesPiece) _ligneTache(tache),
           const SizedBox(height: 4),
+          if (_tachesRecues && !tachesPiece.any((t) => t['type'] == 'piece')) ...[
+            OutlinedButton(
+              key: ValueKey('faire-piece-${piece['id']}'),
+              onPressed: () => _ouvrirFormulaireTache(piece['id'] as String, fairePiece: true),
+              style: boutonSecondaire().copyWith(minimumSize: const WidgetStatePropertyAll(Size.fromHeight(44))),
+              child: const Text('+ FAIRE LA PIÈCE', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, letterSpacing: 1)),
+            ),
+            const SizedBox(height: 8),
+          ],
           OutlinedButton(
             onPressed: () => _ouvrirFormulaireTache(piece['id'] as String),
             style: boutonSecondaire().copyWith(minimumSize: const WidgetStatePropertyAll(Size.fromHeight(44))),
@@ -378,33 +401,49 @@ class _EcranGestionState extends State<EcranGestion> {
 
 /// Ouvre la feuille de création / modification d'une tâche (depuis cet écran
 /// ou par appui long sur l'accueil). Affiche le message de succès à la fermeture.
-Future<void> ouvrirFormulaireTache(BuildContext context, String maisonId, String pieceId, {Map<String, dynamic>? tacheExistante}) async {
+/// [fairePiece] : créer le « faire la pièce » ; à la modification, c'est la
+/// tâche elle-même qui le dit.
+Future<void> ouvrirFormulaireTache(BuildContext context, String maisonId, String pieceId, {Map<String, dynamic>? tacheExistante, bool fairePiece = false}) async {
   // La feuille renvoie le message à afficher une fois fermée (succès ou
   // « hors connexion »), null si l'utilisateur l'a refermée sans enregistrer.
   final resultat = await showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Palette.papier,
-    builder: (contexte) => FormulaireTache(maisonId: maisonId, pieceId: pieceId, tacheExistante: tacheExistante),
+    builder: (contexte) => FormulaireTache(maisonId: maisonId, pieceId: pieceId, tacheExistante: tacheExistante, fairePiece: fairePiece),
   );
   if (resultat != null && context.mounted) signalerSucces(context, resultat);
 }
 
 /// Formulaire (dans une feuille modale) pour créer ou modifier une tâche :
-/// nom, fréquence, produit, astuce, sélecteur d'emoji.
+/// nom, fréquence, produit, astuce, sélecteur d'emoji. Pour « faire la
+/// pièce » : nom, fréquence et responsable en option (§ 35, D17).
 class FormulaireTache extends StatefulWidget {
-  const FormulaireTache({super.key, required this.maisonId, required this.pieceId, this.tacheExistante});
+  const FormulaireTache({super.key, required this.maisonId, required this.pieceId, this.tacheExistante, this.fairePiece = false, this.fluxMembres, this.ecriture});
 
   final String maisonId;
   final String pieceId;
   final Map<String, dynamic>? tacheExistante;
+  final bool fairePiece;
+
+  /// Remplacent la lecture et l'écriture en ligne dans les tests d'écran.
+  final Stream<List<Map<String, dynamic>>>? fluxMembres;
+  final Future<void> Function(String nom, int frequence, ChoixTour? choixTour)? ecriture;
 
   @override
   State<FormulaireTache> createState() => FormulaireTacheState();
 }
 
 class FormulaireTacheState extends State<FormulaireTache> {
-  late final _nom = TextEditingController(text: widget.tacheExistante?['nom'] as String? ?? '');
+  late final bool _estPiece = widget.tacheExistante != null ? widget.tacheExistante!['type'] == 'piece' : widget.fairePiece;
+  late final List<String> _ancienTour = ((widget.tacheExistante?['tour'] as List?) ?? const []).whereType<String>().toList();
+  late final List<String> _participants = [..._ancienTour];
+  late bool _designer = _ancienTour.isNotEmpty;
+  // Null tant que la liste des membres n'est pas arrivée.
+  List<Map<String, dynamic>>? _membres;
+  StreamSubscription? _subMembres;
+  String? _erreurParticipants;
+  late final _nom = TextEditingController(text: widget.tacheExistante?['nom'] as String? ?? (_estPiece ? 'Faire la pièce' : ''));
   late final _frequence = TextEditingController(
     text: widget.tacheExistante != null ? '${widget.tacheExistante!['frequenceJours']}' : '',
   );
@@ -420,7 +459,38 @@ class FormulaireTacheState extends State<FormulaireTache> {
   bool _enCours = false;
 
   @override
+  void initState() {
+    super.initState();
+    if (_estPiece) {
+      _subMembres = (widget.fluxMembres ?? ecouterMembres(widget.maisonId)).listen((m) {
+        if (mounted) setState(() => _membres = m);
+      });
+    }
+  }
+
+  Set<String> get _idsMembres => {for (final m in _membres ?? const <Map<String, dynamic>>[]) m['id'] as String};
+
+  /// Participants encore membres de la maison, dans l'ordre choisi.
+  List<String> get _participantsPresents => _participants.where(_idsMembres.contains).toList();
+
+  /// Réglage du tour à écrire, null si rien ne change (ou tâche ordinaire) :
+  /// on ne réécrit pas un tour auquel on n'a pas touché.
+  ChoixTour? _choixTour() {
+    if (!_estPiece) return null;
+    final tour = _designer ? _participantsPresents : <String>[];
+    if (widget.tacheExistante == null) return (tour: tour, tourDe: tour.isEmpty ? null : tour.first, oublierRemplacant: true);
+    if (listEquals(tour, _ancienTour)) return null;
+    return choixTourModifie(
+      ancienTour: _ancienTour,
+      ancienTourDe: widget.tacheExistante!['tourDe'] as String?,
+      nouveauTour: tour,
+      membres: _idsMembres,
+    );
+  }
+
+  @override
   void dispose() {
+    _subMembres?.cancel();
     _nom.dispose();
     _frequence.dispose();
     _produit.dispose();
@@ -447,11 +517,20 @@ class FormulaireTacheState extends State<FormulaireTache> {
     } else {
       erreurFrequence = null;
     }
-    if (erreurNom != null || erreurFrequence != null) {
-      final aVerifier = [if (erreurNom != null) 'le nom', if (erreurFrequence != null) 'la fréquence'];
+    String? erreurParticipants;
+    if (_estPiece && _designer) {
+      if (_membres == null) {
+        erreurParticipants = "La liste des membres n'est pas encore arrivée. Patientez un instant puis réessayez.";
+      } else if (_participantsPresents.isEmpty) {
+        erreurParticipants = 'Choisissez au moins un participant, ou éteignez « Désigner un responsable ».';
+      }
+    }
+    if (erreurNom != null || erreurFrequence != null || erreurParticipants != null) {
+      final aVerifier = [if (erreurNom != null) 'le nom', if (erreurFrequence != null) 'la fréquence', if (erreurParticipants != null) 'les participants'];
       setState(() {
         _erreurNom = erreurNom;
         _erreurFrequence = erreurFrequence;
+        _erreurParticipants = erreurParticipants;
         _erreurGlobale = "Impossible d'enregistrer : vérifiez ${aVerifier.join(' et ')} (en rouge plus haut).";
       });
       return;
@@ -480,7 +559,10 @@ class FormulaireTacheState extends State<FormulaireTache> {
   }
 
   Future<void> _ecrireTache(String nom, int frequence) async {
-    if (widget.tacheExistante == null) {
+    final choixTour = _choixTour();
+    if (widget.ecriture != null) {
+      await widget.ecriture!(nom, frequence, choixTour);
+    } else if (widget.tacheExistante == null) {
       await creerTache(
         widget.maisonId,
         nom: nom,
@@ -491,6 +573,7 @@ class FormulaireTacheState extends State<FormulaireTache> {
         emoji: _emoji,
         ustensile: _ustensile.text.trim(),
         aEviter: _aEviter.text.trim(),
+        tourPiece: choixTour?.tour,
       );
     } else {
       await modifierTache(
@@ -503,8 +586,101 @@ class FormulaireTacheState extends State<FormulaireTache> {
         emoji: _emoji,
         ustensile: _ustensile.text.trim(),
         aEviter: _aEviter.text.trim(),
+        choixTour: choixTour,
       );
     }
+  }
+
+  /// Formulaire « faire la pièce » : indice, aide et erreur passent à la
+  /// ligne autant qu'il faut (police au maximum).
+  InputDecoration _sansCoupure(InputDecoration decoration) =>
+      _estPiece ? decoration.copyWith(hintMaxLines: 4, helperMaxLines: 10, errorMaxLines: 10) : decoration;
+
+  /// Option « désigner un responsable » : participants et ordre du tour.
+  List<Widget> _responsable() {
+    final presents = _participantsPresents;
+    final prenoms = {for (final m in _membres ?? const <Map<String, dynamic>>[]) m['id'] as String: (m['prenom'] as String?) ?? ''};
+    // Les participants d'abord, dans leur ordre, puis les autres membres.
+    final ids = [...presents, ...prenoms.keys.where((id) => !presents.contains(id))];
+
+    void effacerErreurs() {
+      _erreurParticipants = null;
+      _erreurGlobale = null;
+    }
+
+    // Les participants partis sont oubliés au premier changement.
+    void ordonner(List<String> nouvelOrdre) => setState(() {
+          _participants
+            ..clear()
+            ..addAll(nouvelOrdre);
+          effacerErreurs();
+        });
+    void deplacer(int rang, int pas) {
+      final copie = [...presents];
+      copie.insert(rang + pas, copie.removeAt(rang));
+      ordonner(copie);
+    }
+
+    return [
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        value: _designer,
+        onChanged: (v) => setState(() {
+          _designer = v;
+          effacerErreurs();
+        }),
+        activeThumbColor: Palette.encre,
+        title: const Text('Désigner un responsable', style: TextStyle(fontWeight: FontWeight.w600, color: Palette.encreDouce)),
+        subtitle: const Text('Chacun son tour.', style: TextStyle(fontSize: 12, color: Palette.encreFaible)),
+      ),
+      if (_designer) ...[
+        const Text('Cochez les participants. Le premier de la liste commence.', style: TextStyle(fontSize: 12, color: Palette.encreFaible)),
+        if (_membres == null)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Text('Chargement des membres…', style: TextStyle(color: Palette.encreFaible)),
+          ),
+        for (var i = 0; i < ids.length; i++) ...[
+          CheckboxListTile(
+            key: ValueKey('participant-${ids[i]}'),
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            activeColor: Palette.encre,
+            value: i < presents.length,
+            onChanged: (v) => ordonner(v == true ? [...presents, ids[i]] : presents.where((p) => p != ids[i]).toList()),
+            title: Text(prenoms[ids[i]]!, style: const TextStyle(color: Palette.encre)),
+          ),
+          // Rang et flèches sous le prénom : rien n'est serré sur un petit écran.
+          if (i < presents.length)
+            Row(
+              children: [
+                Expanded(
+                  child: Text(i == 0 ? '1er · commence' : '${i + 1}e', style: const TextStyle(fontSize: 12, color: Palette.encreDouce)),
+                ),
+                if (presents.length > 1) ...[
+                  IconButton(
+                    key: ValueKey('monter-${ids[i]}'),
+                    tooltip: 'Monter ${prenoms[ids[i]]}',
+                    onPressed: i == 0 ? null : () => deplacer(i, -1),
+                    icon: const Icon(Icons.arrow_upward),
+                  ),
+                  IconButton(
+                    key: ValueKey('descendre-${ids[i]}'),
+                    tooltip: 'Descendre ${prenoms[ids[i]]}',
+                    onPressed: i == presents.length - 1 ? null : () => deplacer(i, 1),
+                    icon: const Icon(Icons.arrow_downward),
+                  ),
+                ],
+              ],
+            ),
+        ],
+        if (_erreurParticipants != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(_erreurParticipants!, style: const TextStyle(color: Palette.rouge, fontSize: 12, fontWeight: FontWeight.w600)),
+          ),
+      ],
+    ];
   }
 
   @override
@@ -516,13 +692,15 @@ class FormulaireTacheState extends State<FormulaireTache> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              widget.tacheExistante == null ? 'Ajouter une tâche' : 'Modifier la tâche',
+              widget.tacheExistante != null ? 'Modifier la tâche' : (_estPiece ? 'Faire la pièce' : 'Ajouter une tâche'),
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: Palette.encre),
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Seuls le nom et la fréquence sont obligatoires. Le reste aide les autres membres à bien faire la tâche.',
-              style: TextStyle(fontSize: 12, color: Palette.encreFaible),
+            Text(
+              _estPiece
+                  ? 'Une seule tâche pour toute la pièce. Le nom et la fréquence sont obligatoires.'
+                  : 'Seuls le nom et la fréquence sont obligatoires. Le reste aide les autres membres à bien faire la tâche.',
+              style: const TextStyle(fontSize: 12, color: Palette.encreFaible),
             ),
             const SizedBox(height: 16),
             libelleChamp('Nom', obligatoire: true),
@@ -533,7 +711,7 @@ class FormulaireTacheState extends State<FormulaireTache> {
               onChanged: (_) {
                 if (_erreurNom != null) setState(() => _erreurNom = null);
               },
-              decoration: decorationChamp("ex. : Nettoyer l'évier", erreur: _erreurNom),
+              decoration: _sansCoupure(decorationChamp(_estPiece ? 'ex. : Faire la cuisine' : "ex. : Nettoyer l'évier", erreur: _erreurNom)),
             ),
             const SizedBox(height: 12),
             libelleChamp('Fréquence (en jours)', obligatoire: true),
@@ -545,51 +723,53 @@ class FormulaireTacheState extends State<FormulaireTache> {
               onChanged: (_) {
                 if (_erreurFrequence != null) setState(() => _erreurFrequence = null);
               },
-              decoration: decorationChamp(
+              decoration: _sansCoupure(decorationChamp(
                 'ex. : 7',
                 aide: 'Tous les combien de jours ? 1 = chaque jour, 7 = chaque semaine, 30 = chaque mois.',
                 erreur: _erreurFrequence,
-              ),
+              )),
             ),
             const SizedBox(height: 12),
-            libelleChamp('Produit'),
-            const SizedBox(height: 4),
-            TextField(controller: _produit, decoration: decorationChamp('ex. : Liquide vaisselle')),
-            const SizedBox(height: 12),
-            libelleChamp('Ustensile'),
-            const SizedBox(height: 4),
-            TextField(controller: _ustensile, decoration: decorationChamp('ex. : Microfibre')),
-            const SizedBox(height: 12),
-            libelleChamp('Astuce'),
-            const SizedBox(height: 4),
-            TextField(controller: _astuce, minLines: 1, maxLines: 6, decoration: decorationChamp('ex. : Rincer et sécher')),
-            const SizedBox(height: 12),
-            libelleChamp('À éviter'),
-            const SizedBox(height: 4),
-            TextField(controller: _aEviter, minLines: 1, maxLines: 3, decoration: decorationChamp('ex. : Javel')),
-            const SizedBox(height: 12),
-            const Text('Pictogramme', style: TextStyle(fontWeight: FontWeight.w600, color: Palette.encreDouce)),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: emojiTaches.map((e) {
-                final choisi = e == _emoji;
-                return GestureDetector(
-                  onTap: () => setState(() => _emoji = e),
-                  child: Container(
-                    width: 42,
-                    height: 42,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: Palette.papierClair,
-                      border: Border.all(color: choisi ? Palette.encre : Palette.trait, width: choisi ? 2.5 : 1.5),
+            if (_estPiece) ..._responsable() else ...[
+              libelleChamp('Produit'),
+              const SizedBox(height: 4),
+              TextField(controller: _produit, decoration: decorationChamp('ex. : Liquide vaisselle')),
+              const SizedBox(height: 12),
+              libelleChamp('Ustensile'),
+              const SizedBox(height: 4),
+              TextField(controller: _ustensile, decoration: decorationChamp('ex. : Microfibre')),
+              const SizedBox(height: 12),
+              libelleChamp('Astuce'),
+              const SizedBox(height: 4),
+              TextField(controller: _astuce, minLines: 1, maxLines: 6, decoration: decorationChamp('ex. : Rincer et sécher')),
+              const SizedBox(height: 12),
+              libelleChamp('À éviter'),
+              const SizedBox(height: 4),
+              TextField(controller: _aEviter, minLines: 1, maxLines: 3, decoration: decorationChamp('ex. : Javel')),
+              const SizedBox(height: 12),
+              const Text('Pictogramme', style: TextStyle(fontWeight: FontWeight.w600, color: Palette.encreDouce)),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: emojiTaches.map((e) {
+                  final choisi = e == _emoji;
+                  return GestureDetector(
+                    onTap: () => setState(() => _emoji = e),
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Palette.papierClair,
+                        border: Border.all(color: choisi ? Palette.encre : Palette.trait, width: choisi ? 2.5 : 1.5),
+                      ),
+                      child: Text(e, style: const TextStyle(fontSize: 18)),
                     ),
-                    child: Text(e, style: const TextStyle(fontSize: 18)),
-                  ),
-                );
-              }).toList(),
-            ),
+                  );
+                }).toList(),
+              ),
+            ],
             const SizedBox(height: 20),
             if (_erreurGlobale != null) ...[
               Container(

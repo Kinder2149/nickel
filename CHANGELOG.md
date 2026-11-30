@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-11-30 — Retour d'usage n°9, étape 1 : créer et modifier « Faire la pièce »
+- [CODE] « Gérer la maison » : chaque pièce propose « + FAIRE LA PIÈCE » tant qu'elle n'en a pas (nom, fréquence, option responsable avec participants et ordre) ; même formulaire à la modification, appui long compris ; formulaire des tâches ordinaires inchangé. Nouveau test `faire_piece_test.dart` (320 et 360 de large, police x1 à x2) ; `flutter analyze` sans problème, tests ciblés 28 sur 28.
+
 ## 2026-11-30 — Décision D17 : responsable possible sur une tâche « faire la pièce »
 - [DOC] Contradiction signalée avec D11 et la décision du 2026-09-30 (§ 23) ; Kinder choisit l'ajustement. Réflexion en cours (phase 2), rien de codé.
 - [DOC] Décisions du retour d'usage n°9 figées (« Je valide » de Kinder) et plan écrit (§ 35) puis validé (« Je valide le plan ») ; mission « Plan prêt ».
