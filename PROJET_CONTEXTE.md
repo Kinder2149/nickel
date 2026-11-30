@@ -9,8 +9,8 @@
 
 ```
 STATUT DU PROJET : Actif
-MISSION : Retour d'usage n°9 (« Faire la pièce ») — Figée
-  Détail : décisions figées le 2026-11-30 (§ 35) ; plan et critères écrits, à valider par Kinder ; branche nickel-retour-9
+MISSION : Retour d'usage n°9 (« Faire la pièce ») — Plan prêt
+  Détail : décisions figées le 2026-11-30 (§ 35) ; plan et critères validés par Kinder le 2026-11-30 ; branche nickel-retour-9
 MISSION : Retour d'usage n°8 (appui long, gestion dans Équipe, emoji de pièce) — En attente de ma capture
   Détail : code fusionné dans main le 2026-11-29 (27eea3c, dispense de capture pour la fusion) ; version 1.4.0 (5003) fusionnée dans main le 2026-11-30 (bca21a1) sur accord de Kinder, APK construit et essayé sur émulateur le 2026-11-30 par la session qui l'a construit ; non envoyée au Play Store ; vérification finale par une session neuve non faite
 CAPTURE : ouvrir Nickel 1.4.0 sur le téléphone, onglet « Équipe » puis « Gérer la maison » ; revenir sur « Maison », déplier une pièce et appuyer longuement sur une tâche — regarder que « Modifier la tâche » s'ouvre
@@ -2037,10 +2037,10 @@ Toutes les étapes sur Sonnet.
 
 ---
 
-## 35. RETOUR D'USAGE #9 — « FAIRE LA PIÈCE » — décisions figées le 2026-11-30, plan à valider
+## 35. RETOUR D'USAGE #9 — « FAIRE LA PIÈCE » — cadrage et plan validés le 2026-11-30
 
 **Retour** : pouvoir créer une tâche « faire la pièce » (ex. la cuisine) avec la récurrence de son choix et une option pour désigner chaque semaine un membre de la maison ; à sa validation, un petit écran montre les tâches de la pièce, on coche ce qu'on a fait.
-**Validation** : décisions validées par Kinder le 2026-11-30 (« Je valide »). Plan et critères : à valider. La mise en ligne du programme serveur, la fusion et l'envoi dans la Play Console demandent chacun un nouvel accord.
+**Validation** : décisions (« Je valide »), puis plan, critères d'étape et critères de fin (« Je valide le plan ») validés par Kinder le 2026-11-30. La mise en ligne du programme serveur, la fusion et l'envoi dans la Play Console demandent chacun un nouvel accord.
 
 ### Décisions
 - **Tâche** : une seule « Faire la pièce » par pièce, fréquence au choix, responsable en option (D17). Les pièces qui n'en ont pas ne changent pas.

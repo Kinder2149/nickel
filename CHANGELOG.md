@@ -2,7 +2,7 @@
 
 ## 2026-11-30 — Décision D17 : responsable possible sur une tâche « faire la pièce »
 - [DOC] Contradiction signalée avec D11 et la décision du 2026-09-30 (§ 23) ; Kinder choisit l'ajustement. Réflexion en cours (phase 2), rien de codé.
-- [DOC] Décisions du retour d'usage n°9 figées (« Je valide » de Kinder) et plan écrit (§ 35), à valider ; mission « Figée ».
+- [DOC] Décisions du retour d'usage n°9 figées (« Je valide » de Kinder) et plan écrit (§ 35) puis validé (« Je valide le plan ») ; mission « Plan prêt ».
 
 ## 2026-11-30 — Retour d'usage n°8 : version 1.4.0 (5003), APK construit
 - [CODE] Version 1.4.0+5003 ; deux remarques d'analyse corrigées ; nouveau test `accueil_appui_long_test.dart` (appui long, appui court, emoji de pièce).
