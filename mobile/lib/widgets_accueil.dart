@@ -149,26 +149,38 @@ class FaitsEnAttente {
 
   /// Pose une coche qui sera enregistrée à la fin du délai. Renvoie false,
   /// sans rien faire, si la tâche est déjà faite aujourd'hui.
-  bool cocher(String tacheId, {required List<Map<String, dynamic>> realisations, required VoidCallback enregistrer}) {
-    if (dejaFaite(tacheId, realisations)) return false;
+  bool cocher(String tacheId, {required List<Map<String, dynamic>> realisations, required VoidCallback enregistrer}) =>
+      cocherEnsemble([tacheId], realisations: realisations, enregistrer: enregistrer);
+
+  /// Même chose pour plusieurs tâches validées d'un coup (« faire la pièce ») :
+  /// un seul délai, un seul enregistrement, et annuler l'une annule tout.
+  bool cocherEnsemble(List<String> tacheIds, {required List<Map<String, dynamic>> realisations, required VoidCallback enregistrer}) {
+    if (tacheIds.any((id) => dejaFaite(id, realisations))) return false;
     late final Timer minuteur;
+    var fini = false;
+
+    bool terminer() {
+      if (fini) return false;
+      fini = true;
+      minuteur.cancel();
+      tacheIds.forEach(_attentes.remove);
+      return true;
+    }
 
     void valider() {
-      if (_attentes.remove(tacheId) == null) return;
-      minuteur.cancel();
+      if (!terminer()) return;
       surChangement();
       enregistrer();
     }
 
+    void annuler() {
+      if (terminer()) surChangement();
+    }
+
     minuteur = Timer(delai, valider);
-    _attentes[tacheId] = (
-      forcer: valider,
-      annuler: () {
-        minuteur.cancel();
-        _attentes.remove(tacheId);
-        surChangement();
-      },
-    );
+    for (final id in tacheIds) {
+      _attentes[id] = (forcer: valider, annuler: annuler);
+    }
     surChangement();
     return true;
   }
@@ -327,7 +339,7 @@ class _VueAccueilState extends State<VueAccueil> {
     var etat = '';
     var couleur = Palette.encreDouce;
     if (statut == 'retard') {
-      final jours = _joursEntre(t['prochaineEcheance'] as String, dateAujourdhui());
+      final jours = joursEntre(t['prochaineEcheance'] as String, dateAujourdhui());
       etat = 'En retard de $jours j';
       couleur = Palette.rouge;
     } else if (statut == 'aujourdhui') {
@@ -341,7 +353,9 @@ class _VueAccueilState extends State<VueAccueil> {
   Widget _ligneFait(Map<String, dynamic> t, {bool dansPiece = false}) {
     final id = t['id'] as String;
     if (widget.enAttente.contient(id)) {
-      return _ligne(t, sousTitre: 'Fait · +${xpPourTache(t)} XP · annulable quelques secondes', bouton: _bouton('ANNULER', () => widget.enAttente.annuler(id)));
+      // La ligne « faire la pièce » ne rapporte pas d'XP à elle seule.
+      final gain = t['type'] == 'piece' ? '' : ' · +${xpPourTache(t)} XP';
+      return _ligne(t, sousTitre: 'Fait$gain · annulable quelques secondes', bouton: _bouton('ANNULER', () => widget.enAttente.annuler(id)));
     }
     final par = widget.prenomMembre(widget.classement.faitesDuJour[id]?['realiseParId'] as String?);
     final etat = par != null ? 'Fait par $par' : (dansPiece ? 'Fait' : '');
@@ -349,7 +363,7 @@ class _VueAccueilState extends State<VueAccueil> {
   }
 
   Widget _ligneAVenir(Map<String, dynamic> t, {bool dansPiece = false}) {
-    final jours = _joursEntre(dateAujourdhui(), t['prochaineEcheance'] as String);
+    final jours = joursEntre(dateAujourdhui(), t['prochaineEcheance'] as String);
     final quand = jours == 1 ? 'Demain' : 'Dans $jours j';
     // Toujours cochable, même en avance (D7, règle héritée de la V1).
     return _ligne(t, sousTitre: _sousTitre(quand, t, dansPiece), bouton: _bouton('FAIT', () => widget.surFait(t)));
@@ -379,16 +393,17 @@ class _VueAccueilState extends State<VueAccueil> {
       child: Text(texte, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
     );
   }
+}
 
-  int _joursEntre(String de, String a) {
-    DateTime lire(String s) {
-      final x = s.split('-').map(int.parse).toList();
-      // UTC : un passage à l'heure d'été ne doit pas fausser le décompte.
-      return DateTime.utc(x[0], x[1], x[2]);
-    }
-
-    return lire(a).difference(lire(de)).inDays;
+/// Nombre de jours de [de] à [a] (dates « AAAA-MM-JJ »).
+int joursEntre(String de, String a) {
+  DateTime lire(String s) {
+    final x = s.split('-').map(int.parse).toList();
+    // UTC : un passage à l'heure d'été ne doit pas fausser le décompte.
+    return DateTime.utc(x[0], x[1], x[2]);
   }
+
+  return lire(a).difference(lire(de)).inDays;
 }
 
 /// Les trois cases de même largeur : nombre bien visible et libellé. La case

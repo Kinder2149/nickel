@@ -399,6 +399,84 @@ Future<void> enregistrerRealisation(
   await lot.commit();
 }
 
+/// Nouveau tour après la validation d'une pièce par [validePar] (§ 35). Le tour
+/// ne passe au suivant que si c'est le responsable (le remplaçant s'il y en a un
+/// de présent) ; après un remplaçant, c'est celui qui suit la personne
+/// remplacée. Null = le tour ne change pas.
+({String tourDe})? tourApresValidation({
+  required List<String> tour,
+  required String? tourDe,
+  required String? remplacantId,
+  required Set<String> membres,
+  required String validePar,
+}) {
+  final prevu = tourPresent(tour, tourDe, membres);
+  if (prevu == null) return null;
+  final responsable = membres.contains(remplacantId) ? remplacantId : prevu;
+  if (validePar != responsable) return null;
+  final apres = tour[(tour.indexOf(prevu) + 1) % tour.length];
+  return (tourDe: tourPresent(tour, apres, membres)!);
+}
+
+/// Tout ce que la validation d'une pièce écrit : les Réalisations à ajouter et
+/// les champs à changer sur chaque tâche.
+typedef EcrituresPiece = ({List<Map<String, dynamic>> realisations, Map<String, Map<String, dynamic>> taches});
+
+/// [piece] est la tâche « faire la pièce », [cochees] les tâches ordinaires
+/// cochées. Les tâches non cochées ne sont pas touchées.
+EcrituresPiece ecrituresPiece({
+  required Map<String, dynamic> piece,
+  required List<Map<String, dynamic>> cochees,
+  required Set<String> membres,
+  required String profilId,
+  required String dateISO,
+  required String enregistreLe,
+}) {
+  Map<String, dynamic> realisation(Map<String, dynamic> tache, int xp) => {
+        'tacheId': tache['id'],
+        'realiseParId': profilId,
+        'dateRealisation': dateISO,
+        'xp': xp,
+        'enregistreLe': enregistreLe,
+      };
+  String echeance(Map<String, dynamic> tache) => ajouterJours(dateISO, tache['frequenceJours'] as int);
+
+  final suivant = tourApresValidation(
+    tour: ((piece['tour'] as List?) ?? const []).whereType<String>().toList(),
+    tourDe: piece['tourDe'] as String?,
+    remplacantId: piece['remplacantId'] as String?,
+    membres: membres,
+    validePar: profilId,
+  );
+
+  return (
+    realisations: [
+      for (final t in cochees) realisation(t, xpPourTache(t)),
+      // La ligne de la pièce : sans XP, et marquée pour ne pas compter comme
+      // une tâche de plus.
+      {...realisation(piece, 0), 'type': 'piece'},
+    ],
+    taches: {
+      for (final t in cochees) t['id'] as String: {'prochaineEcheance': echeance(t)},
+      piece['id'] as String: {
+        'prochaineEcheance': echeance(piece),
+        if (suivant != null) ...{'tourDe': suivant.tourDe, 'remplacantId': null},
+      },
+    },
+  );
+}
+
+/// Enregistre la validation d'une pièce en un seul lot : tout ou rien.
+Future<void> enregistrerPiece(String maisonId, EcrituresPiece ecritures) async {
+  final maison = _db.collection('maisons').doc(maisonId);
+  final lot = _db.batch();
+  for (final r in ecritures.realisations) {
+    lot.set(maison.collection('realisations').doc(), r);
+  }
+  ecritures.taches.forEach((id, champs) => lot.update(maison.collection('taches').doc(id), champs));
+  await lot.commit();
+}
+
 /// Inscrit ce téléphone pour la notification « un membre a fait une tâche »
 /// (D14) : son jeton de notification et ses maisons. Un document par
 /// téléphone (id = uid) ; les règles interdisent à quiconque de le lire, seul

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'donnees.dart';
 import 'ecran_gestion.dart';
 import 'ecran_historique.dart';
+import 'ecran_piece.dart';
 import 'jeu.dart';
 import 'ecran_parametres.dart';
 import 'navigation.dart';
@@ -120,6 +121,11 @@ class _EcranAccueilState extends State<EcranAccueil> {
   }
 
   void _cocher(Map<String, dynamic> tache) {
+    // « Faire la pièce » : on choisit d'abord ce qui a été fait (§ 35).
+    if (tache['type'] == 'piece') {
+      _fairePiece(tache);
+      return;
+    }
     final tacheId = tache['id'] as String;
     final aujourdhui = dateAujourdhui();
     final prochaineEcheance = ajouterJours(aujourdhui, tache['frequenceJours'] as int);
@@ -141,6 +147,46 @@ class _EcranAccueilState extends State<EcranAccueil> {
         persist: false,
         action: SnackBarAction(label: 'ANNULER', onPressed: () => _enAttente.annuler(tacheId)),
       ));
+  }
+
+  void _fairePiece(Map<String, dynamic> piece) {
+    final pieceId = piece['id'] as String;
+    faireLaPiece(
+      context,
+      piece: piece,
+      nomPiece: _nomPiece(piece),
+      monPrenom: _prenomMembre(widget.profil.id) ?? widget.profil.prenom,
+      taches: () => _taches ?? const [],
+      realisations: () => _realisations,
+      prenomMembre: _prenomMembre,
+      enAttente: _enAttente,
+      enregistrer: (cochees) {
+        void echec(String raison) {
+          if (mounted && !_enFermeture) _signaler('« ${piece['nom']} » n\'a pas pu être enregistrée comme faite. $raison');
+        }
+
+        // Relu à la fin du délai : le tour a pu changer, et une tâche
+        // supprimée entre-temps ferait refuser tout le lot.
+        final actuelles = {for (final t in _taches ?? const <Map<String, dynamic>>[]) t['id'] as String: t};
+        final pieceActuelle = actuelles[pieceId];
+        final restantes = [for (final id in cochees) ?actuelles[id]];
+        if (pieceActuelle == null || restantes.isEmpty) {
+          echec('Elle a été modifiée entre-temps.');
+          return;
+        }
+        enregistrerPiece(
+          widget.maisonId,
+          ecrituresPiece(
+            piece: pieceActuelle,
+            cochees: restantes,
+            membres: {for (final m in _membres) m['id'] as String},
+            profilId: widget.profil.id,
+            dateISO: dateAujourdhui(),
+            enregistreLe: DateTime.now().toIso8601String(),
+          ),
+        ).catchError((Object e) => echec(texteErreur(e)));
+      },
+    );
   }
 
   void _ouvrirParametres() {

@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-11-30 — Retour d'usage n°9, étape 2 : écran à cocher et tour
+- [CODE] « FAIT » sur « Faire la pièce » (listes, pièce dépliée, « C'EST FAIT » de la fiche) ouvre un écran à cocher en trois groupes ; au moins une case ; un seul lot (tâches cochées, ligne « pièce » à 0 XP, échéances, tour), annulable quelques secondes. Le tour passe au suivant seulement si le responsable ou son remplaçant valide. N1 : `flutter analyze` sans problème, tests ciblés 72 sur 72. N2 (émulateur, second membre simulé, 1 passage) : trois groupes, annulation sans aucune écriture, tour passé au suivant après le responsable puis inchangé après un autre. Maison jetable « TEST N9 » conservée (suppression à accorder).
+
 ## 2026-11-30 — Retour d'usage n°9, étape 1 : créer et modifier « Faire la pièce »
 - [CODE] « Gérer la maison » : chaque pièce propose « + FAIRE LA PIÈCE » tant qu'elle n'en a pas (nom, fréquence, option responsable avec participants et ordre) ; même formulaire à la modification, appui long compris ; formulaire des tâches ordinaires inchangé. Nouveau test `faire_piece_test.dart` (320 et 360 de large, police x1 à x2) ; `flutter analyze` sans problème, tests ciblés 28 sur 28.
 
