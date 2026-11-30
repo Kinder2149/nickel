@@ -393,7 +393,7 @@ Future<void> ouvrirFormulaireTache(BuildContext context, String maisonId, String
 /// Formulaire (dans une feuille modale) pour créer ou modifier une tâche :
 /// nom, fréquence, produit, astuce, sélecteur d'emoji.
 class FormulaireTache extends StatefulWidget {
-  const FormulaireTache({required this.maisonId, required this.pieceId, this.tacheExistante});
+  const FormulaireTache({super.key, required this.maisonId, required this.pieceId, this.tacheExistante});
 
   final String maisonId;
   final String pieceId;
