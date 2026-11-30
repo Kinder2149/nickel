@@ -269,7 +269,7 @@ Stream<List<Map<String, dynamic>>> ecouterPieces(String maisonId) {
 Future<void> modifierPiece(String maisonId, String pieceId, String nom, {String? emoji}) async {
   await _db.collection('maisons').doc(maisonId).collection('pieces').doc(pieceId).update({
     'nom': nom,
-    if (emoji != null) 'emoji': emoji,
+    'emoji': ?emoji,
   });
 }
 
