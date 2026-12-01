@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-01 — Retour d'usage n°9, étape 6 : version 1.5.0 (5004) prête, rien d'envoyé
+- [CODE] [DOC] Version 1.5.0+5004 ; APK universel signé `mobile/build/app/outputs/flutter-apk/Nickel-1.5.0.apk` et paquet signé `publication/app-release.aab` (même certificat que la 1.4.0 et la 5002 ; manifeste Android identique hors numéro de version) ; notes de version dans `publication/PUBLICATION_PLAYSTORE.md` (section 10). N1 : `flutter analyze` sans problème. Non essayés : ni émulateur ni téléphone. Reste, sur accord de Kinder : l'envoi dans la Play Console.
+
 ## 2026-12-01 — Retour d'usage n°9, étape 5 close : programme serveur mis en ligne
 - [SERVEUR] Sur accord de Kinder (« Oui, mettre en ligne ») : fonction `prevenirMembres` seule mise à jour (europe-west1, projet `nickel-menage-57692`, code de fb892e7) ; règles et index inchangés. Effet réel non essayé depuis la mise en ligne.
 
