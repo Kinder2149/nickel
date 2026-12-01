@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-01 — Retour d'usage n°9 : maisons de test supprimées
+- [DOC] Sur accord de Kinder (la maison réellement utilisée ne doit pas être touchée) : « TEST N9 » (J4J4HS) et « TEST N9 VERIF » (EECRGT) supprimées par leur identifiant, nom et code vérifiés avant ; les trois autres maisons de la base (« Chez nous » et deux « Chez nous (test) ») non touchées.
+
 ## 2026-12-01 — Retour d'usage n°9 fusionné dans main
 - [DOC] Sur accord de Kinder : `nickel-retour-9` fusionnée dans `main` (d577ad5), branche supprimée. La mission reste « En attente de ma capture ». Maisons jetables « TEST N9 » et « TEST N9 VERIF » encore en base.
 
