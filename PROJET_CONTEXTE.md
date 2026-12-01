@@ -10,7 +10,7 @@
 ```
 STATUT DU PROJET : Actif
 MISSION : Retour d'usage n°9 (« Faire la pièce ») — En implémentation
-  Détail : décisions figées le 2026-11-30 (§ 35) ; plan et critères validés par Kinder le 2026-11-30 ; branche nickel-retour-9
+  Détail : plan validé le 2026-11-30 (§ 35) ; branche nickel-retour-9 ; étapes 1 à 4 closes ; étape 5 codée (fb892e7), programme serveur non mis en ligne, accord de Kinder attendu ; maison jetable « TEST N9 » à supprimer sur accord
 MISSION : Retour d'usage n°8 (appui long, gestion dans Équipe, emoji de pièce) — En attente de ma capture
   Détail : code fusionné dans main le 2026-11-29 (27eea3c, dispense de capture pour la fusion) ; version 1.4.0 (5003) fusionnée dans main le 2026-11-30 (bca21a1) sur accord de Kinder, APK construit et essayé sur émulateur le 2026-11-30 par la session qui l'a construit ; non envoyée au Play Store ; vérification finale par une session neuve non faite
 CAPTURE : ouvrir Nickel 1.4.0 sur le téléphone, onglet « Équipe » puis « Gérer la maison » ; revenir sur « Maison », déplier une pièce et appuyer longuement sur une tâche — regarder que « Modifier la tâche » s'ouvre
