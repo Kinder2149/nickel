@@ -161,13 +161,14 @@ void main() {
     EcrituresPiece ecritures(String qui, {String? remplacant}) => ecrituresPiece(
           piece: {..._piece, 'remplacantId': remplacant},
           cochees: [_taches[1], _taches[3]],
+          taches: _taches,
           membres: {'a', 'b', 'c'},
           profilId: qui,
           dateISO: _jour,
           enregistreLe: 'x',
         );
 
-    test('tâches cochées, ligne « pièce » sans XP, échéances et tour', () {
+    test('tâches cochées, ligne « pièce » sans bonus, échéances et tour', () {
       final e = ecritures('a');
       expect([for (final r in e.realisations) r['tacheId']], ['retard', 'avenir', 'piece']);
       expect(e.realisations.every((r) => r['realiseParId'] == 'a' && r['dateRealisation'] == _jour), isTrue);
@@ -181,6 +182,40 @@ void main() {
     test('un autre valide : l\'échéance repart, le tour n\'est pas réécrit', () {
       expect(ecritures('b').taches['piece'], {'prochaineEcheance': ajouterJours(_jour, 7)});
       expect(ecritures('a', remplacant: 'c').taches['piece'], {'prochaineEcheance': ajouterJours(_jour, 7)});
+    });
+  });
+
+  group('bonus', () {
+    // La pièce entière : « retard », « jamais », « avenir » et « faite ».
+    int bonus(List<String> cochees, {List<Map<String, dynamic>> enPlus = const []}) {
+      final toutes = [..._taches, ...enPlus];
+      final lot = ecrituresPiece(
+        piece: _piece,
+        cochees: [for (final t in toutes) if (cochees.contains(t['id'])) t],
+        taches: toutes,
+        membres: {'a'},
+        profilId: 'a',
+        dateISO: _jour,
+        enregistreLe: 'x',
+      );
+      return lot.realisations.singleWhere((r) => r['type'] == 'piece')['xp'] as int;
+    }
+
+    test('plus rien à faire : 10 XP (ni les tâches à venir ni les autres pièces ne gênent)', () {
+      // « ailleurs » est due aujourd'hui, dans une autre pièce.
+      expect(bonus(['retard', 'jamais']), 10);
+    });
+
+    test('une tâche en retard ou jamais faite non cochée : pas de bonus', () {
+      expect(bonus(['jamais']), 0);
+      expect(bonus(['retard']), 0);
+      expect(bonus(['avenir']), 0);
+    });
+
+    test('une tâche du jour non cochée : pas de bonus ; cochée : bonus', () {
+      final duJour = _tache('jour', 'Essuyer la table', 0);
+      expect(bonus(['retard', 'jamais'], enPlus: [duJour]), 0);
+      expect(bonus(['retard', 'jamais', 'jour'], enPlus: [duJour]), 10);
     });
   });
 

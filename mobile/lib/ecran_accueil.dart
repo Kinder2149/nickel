@@ -179,6 +179,7 @@ class _EcranAccueilState extends State<EcranAccueil> {
           ecrituresPiece(
             piece: pieceActuelle,
             cochees: restantes,
+            taches: actuelles.values,
             membres: {for (final m in _membres) m['id'] as String},
             profilId: widget.profil.id,
             dateISO: dateAujourdhui(),

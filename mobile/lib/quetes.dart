@@ -8,6 +8,7 @@
 // récompense est enregistrée.
 
 import 'donnees.dart';
+import 'jeu.dart';
 
 enum Difficulte { facile, moyenne, difficile }
 
@@ -63,8 +64,9 @@ StatsSemaine statsSemaine(
     if (membreId != null && r['realiseParId'] != membreId) continue;
     final date = r['dateRealisation'] as String;
     if (date.compareTo(lundi) < 0 || date.compareTo(dimanche) > 0) continue;
+    xp += xpRealisation(r);
+    if (estLignePiece(r)) continue;
     n++;
-    xp += (r['xp'] is int) ? r['xp'] as int : 10;
     jours.add(date);
     final piece = pieceDe[r['tacheId']];
     if (piece != null) pieces.add(piece);

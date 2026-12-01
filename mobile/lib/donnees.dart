@@ -423,10 +423,14 @@ Future<void> enregistrerRealisation(
 typedef EcrituresPiece = ({List<Map<String, dynamic>> realisations, Map<String, Map<String, dynamic>> taches});
 
 /// [piece] est la tâche « faire la pièce », [cochees] les tâches ordinaires
-/// cochées. Les tâches non cochées ne sont pas touchées.
+/// cochées, [taches] toutes celles de la maison. Les tâches non cochées ne sont
+/// pas touchées. La ligne de la pièce vaut le bonus si, une fois les coches
+/// posées, aucune tâche ordinaire de la pièce n'est en retard, du jour ou
+/// jamais faite (§ 35).
 EcrituresPiece ecrituresPiece({
   required Map<String, dynamic> piece,
   required List<Map<String, dynamic>> cochees,
+  required Iterable<Map<String, dynamic>> taches,
   required Set<String> membres,
   required String profilId,
   required String dateISO,
@@ -449,12 +453,19 @@ EcrituresPiece ecrituresPiece({
     validePar: profilId,
   );
 
+  final faites = {for (final t in cochees) t['id']};
+  final resteAFaire = taches.any((t) {
+    if (t['pieceId'] != piece['pieceId'] || t['type'] == 'piece' || faites.contains(t['id'])) return false;
+    final prevue = t['prochaineEcheance'] as String?;
+    return prevue == null || prevue.compareTo(dateISO) <= 0;
+  });
+
   return (
     realisations: [
       for (final t in cochees) realisation(t, xpPourTache(t)),
-      // La ligne de la pièce : sans XP, et marquée pour ne pas compter comme
-      // une tâche de plus.
-      {...realisation(piece, 0), 'type': 'piece'},
+      // La ligne de la pièce : seulement le bonus éventuel, et marquée pour ne
+      // pas compter comme une tâche de plus.
+      {...realisation(piece, resteAFaire ? 0 : xpBonusPiece), 'type': 'piece'},
     ],
     taches: {
       for (final t in cochees) t['id'] as String: {'prochaineEcheance': echeance(t)},

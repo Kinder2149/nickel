@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-01 — Retour d'usage n°9, étape 3 : bonus et comptages
+- [CODE] « Faire la pièce » donne 10 XP à la personne qui valide si la pièce n'a plus rien en retard, du jour ou jamais fait. La ligne « pièce » compte dans l'XP, les niveaux et les Bulles, jamais comme une tâche de plus (quêtes, séries, succès, compteurs de l'Équipe et du profil). Simulation de trois mois relancée avec le bonus, aucun réglage changé : XP de la maison 4075 sans bonus, 4425 avec. N1 : `flutter analyze` sans problème, tests ciblés 95 sur 95.
+
 ## 2026-11-30 — Retour d'usage n°9, étape 2 : écran à cocher et tour
 - [CODE] « FAIT » sur « Faire la pièce » (listes, pièce dépliée, « C'EST FAIT » de la fiche) ouvre un écran à cocher en trois groupes ; au moins une case ; un seul lot (tâches cochées, ligne « pièce » à 0 XP, échéances, tour), annulable quelques secondes. Le tour passe au suivant seulement si le responsable ou son remplaçant valide. N1 : `flutter analyze` sans problème, tests ciblés 72 sur 72. N2 (émulateur, second membre simulé, 1 passage) : trois groupes, annulation sans aucune écriture, tour passé au suivant après le responsable puis inchangé après un autre. Maison jetable « TEST N9 » conservée (suppression à accorder).
 
