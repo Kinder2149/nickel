@@ -102,7 +102,7 @@ typedef TachesPiece = ({
 });
 
 /// Les mêmes tâches rangées par pièce, dans l'ordre de `pieces`. Dans une
-/// pièce : en retard, aujourd'hui ou jamais faites, à venir, puis faites
+/// pièce : « faire la pièce », puis en retard, aujourd'hui ou jamais faites, à venir, puis faites
 /// aujourd'hui. Une pièce sans tâche n'apparaît pas ; une tâche sans pièce
 /// connue va dans « Autres », en dernier.
 List<TachesPiece> rangerParPiece(ClassementTaches c, List<Map<String, dynamic>> pieces) {
@@ -112,7 +112,9 @@ List<TachesPiece> rangerParPiece(ClassementTaches c, List<Map<String, dynamic>> 
   void ajouter(String id, String nom, String emoji, bool Function(Object?) ici) {
     List<Map<String, dynamic>> filtrer(List<Map<String, dynamic>> l) => l.where((t) => ici(t['pieceId'])).toList();
     final aFaire = filtrer(c.aFaire);
-    final taches = [...aFaire, ...filtrer(c.aVenir), ...filtrer(c.fait)];
+    final rangees = [...aFaire, ...filtrer(c.aVenir), ...filtrer(c.fait)];
+    // « Faire la pièce » est toujours la première ligne de sa pièce (§ 35).
+    final taches = [...rangees.where((t) => t['type'] == 'piece'), ...rangees.where((t) => t['type'] != 'piece')];
     if (taches.isEmpty) return;
     resultat.add((id: id, nom: nom, emoji: emoji, taches: taches, aFaire: aFaire.length, enRetard: aFaire.where((t) => statutTache(t) == 'retard').length));
   }
@@ -214,7 +216,13 @@ class VueAccueil extends StatefulWidget {
     required this.surFait,
     required this.surFiche,
     this.surModifier,
+    this.membres = const {},
+    this.monId,
   });
+
+  /// Membres actuels de la maison et moi : pour dire à qui est le tour.
+  final Set<String> membres;
+  final String? monId;
 
   final ClassementTaches classement;
   final List<Map<String, dynamic>> pieces;
@@ -277,6 +285,11 @@ class _VueAccueilState extends State<VueAccueil> {
   /// En-tête de la pièce (nom et nombres) et, dépliée, toutes ses tâches.
   List<Widget> _piece(TachesPiece piece) {
     final depliee = _depliees.contains(piece.id);
+    String? responsable;
+    for (final t in piece.taches) {
+      responsable ??= responsablePiece(t, widget.membres);
+    }
+    final prenom = responsable == null ? null : widget.prenomMembre(responsable);
     return [
       Semantics(
         button: true,
@@ -302,6 +315,7 @@ class _VueAccueilState extends State<VueAccueil> {
                               const TextSpan(text: ' · '),
                               TextSpan(text: '${piece.enRetard} en retard', style: const TextStyle(color: Palette.rouge)),
                             ],
+                            if (prenom != null) TextSpan(text: ' · Tour de $prenom'),
                           ],
                         ),
                         style: const TextStyle(fontSize: 12, color: Palette.encreDouce),
@@ -370,9 +384,14 @@ class _VueAccueilState extends State<VueAccueil> {
   }
 
   Widget _ligne(Map<String, dynamic> t, {required String sousTitre, Color couleurSousTitre = Palette.encreDouce, bool caseAppuyee = false, Widget? bouton}) {
+    // Pendant le délai d'annulation, le tour n'a pas encore changé : on se tait.
+    final responsable = widget.enAttente.contient(t['id'] as String) ? null : responsablePiece(t, widget.membres);
     return LigneTache(
       tache: t,
-      sousTitre: sousTitre,
+      sousTitre: [
+        if (responsable != null) libelleTour(responsable, widget.monId, widget.prenomMembre),
+        if (sousTitre.isNotEmpty) sousTitre,
+      ].join(' · '),
       couleurSousTitre: couleurSousTitre,
       caseAppuyee: caseAppuyee,
       bouton: bouton,
@@ -393,6 +412,72 @@ class _VueAccueilState extends State<VueAccueil> {
       child: Text(texte, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
     );
   }
+}
+
+/// « Votre tour » pour la personne responsable, « Tour de … » pour les autres.
+String libelleTour(String responsable, String? monId, String? Function(String?) prenomMembre) =>
+    responsable == monId ? 'Votre tour' : 'Tour de ${prenomMembre(responsable) ?? ''}';
+
+/// Dans la fiche de « faire la pièce » : à qui est le tour et, s'il y a
+/// quelqu'un d'autre à choisir, « Changer cette semaine » ([surChanger]).
+class TourFiche extends StatelessWidget {
+  const TourFiche({super.key, required this.libelle, this.surChanger});
+
+  final String libelle;
+  final VoidCallback? surChanger;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(libelle, style: const TextStyle(fontWeight: FontWeight.w900, color: Palette.encre)),
+            if (surChanger != null) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: surChanger,
+                style: boutonSecondaire(),
+                child: const Text('CHANGER CETTE SEMAINE', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1)),
+              ),
+            ],
+          ],
+        ),
+      );
+}
+
+/// Petite fenêtre : qui fait la pièce à la place, cette fois seulement. Rend
+/// l'identifiant choisi, ou null si on referme.
+Future<String?> choisirRemplacant(BuildContext context, {required List<Map<String, dynamic>> membres, required String monId}) {
+  return showDialog<String>(
+    context: context,
+    builder: (contexte) => AlertDialog(
+      scrollable: true,
+      backgroundColor: Palette.papier,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      title: const Text('Changer cette semaine', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Palette.encre)),
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text('Qui s\'en charge cette fois ? Le tour reprend ensuite.', style: TextStyle(color: Palette.encreDouce)),
+          const SizedBox(height: 12),
+          for (final m in membres)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: OutlinedButton(
+                key: ValueKey('remplacant-${m['id']}'),
+                onPressed: () => Navigator.of(contexte).pop(m['id'] as String),
+                style: boutonSecondaire(),
+                child: Text(m['id'] == monId ? '${m['prenom']} (vous)' : '${m['prenom']}', textAlign: TextAlign.center),
+              ),
+            ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(contexte).pop(), child: const Text('Annuler', style: TextStyle(color: Palette.encreDouce))),
+      ],
+    ),
+  );
 }
 
 /// Nombre de jours de [de] à [a] (dates « AAAA-MM-JJ »).

@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-01 — Retour d'usage n°9, étape 4 : tour sur l'accueil, « Changer cette semaine », départ d'un membre
+- [CODE] « Faire la pièce » est la première ligne de sa pièce, avec « Votre tour » ou « Tour de [prénom] » (aussi dans les listes) ; prénom sur la ligne repliée. « Changer cette semaine » dans la fiche de la tâche (remplacement d'une fois). Un membre parti sort du tour, un remplaçant parti est ignoré. Tâches ordinaires inchangées. N1 : `flutter analyze` sans problème, tests ciblés 89 sur 89 (nouveau `tour_accueil_test.dart`, 320 et 360 de large, police x1 à x2). Non essayé sur émulateur.
+
 ## 2026-12-01 — Retour d'usage n°9, étape 3 : bonus et comptages
 - [CODE] « Faire la pièce » donne 10 XP à la personne qui valide si la pièce n'a plus rien en retard, du jour ou jamais fait. La ligne « pièce » compte dans l'XP, les niveaux et les Bulles, jamais comme une tâche de plus (quêtes, séries, succès, compteurs de l'Équipe et du profil). Simulation de trois mois relancée avec le bonus, aucun réglage changé : XP de la maison 4075 sans bonus, 4425 avec. N1 : `flutter analyze` sans problème, tests ciblés 95 sur 95.
 

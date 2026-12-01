@@ -233,6 +233,32 @@ String? tourPresent(List<String> tour, String? tourDe, Set<String> membres) {
   return null;
 }
 
+/// Participants au tour d'une tâche, dans l'ordre (vide = pas de responsable).
+List<String> tourDeTache(Map<String, dynamic> tache) => ((tache['tour'] as List?) ?? const []).whereType<String>().toList();
+
+/// Responsable à afficher : le remplaçant de la semaine s'il est encore là,
+/// sinon la personne dont c'est le tour (§ 35). Null pour une tâche ordinaire
+/// ou sans responsable.
+String? responsablePiece(Map<String, dynamic> tache, Set<String> membres) {
+  if (tache['type'] != 'piece') return null;
+  final prevu = tourPresent(tourDeTache(tache), tache['tourDe'] as String?, membres);
+  if (prevu == null) return null;
+  final remplacant = tache['remplacantId'] as String?;
+  return membres.contains(remplacant) ? remplacant : prevu;
+}
+
+/// « Changer cette semaine » : les champs à écrire pour que [choisi] fasse la
+/// pièce une fois. Choisir la personne prévue annule le remplacement. Null s'il
+/// n'y a plus de tour ou si [choisi] n'est plus membre.
+Map<String, dynamic>? champsRemplacement(Map<String, dynamic> piece, Set<String> membres, String choisi) {
+  final prevu = tourPresent(tourDeTache(piece), piece['tourDe'] as String?, membres);
+  if (prevu == null || !membres.contains(choisi)) return null;
+  return {'tourDe': prevu, 'remplacantId': choisi == prevu ? null : choisi};
+}
+
+Future<void> enregistrerRemplacement(String maisonId, String tacheId, Map<String, dynamic> champs) =>
+    _db.collection('maisons').doc(maisonId).collection('taches').doc(tacheId).update(champs);
+
 /// Réglage du tour à écrire sur une tâche « faire la pièce ».
 typedef ChoixTour = ({List<String> tour, String? tourDe, bool oublierRemplacant});
 
@@ -446,7 +472,7 @@ EcrituresPiece ecrituresPiece({
   String echeance(Map<String, dynamic> tache) => ajouterJours(dateISO, tache['frequenceJours'] as int);
 
   final suivant = tourApresValidation(
-    tour: ((piece['tour'] as List?) ?? const []).whereType<String>().toList(),
+    tour: tourDeTache(piece),
     tourDe: piece['tourDe'] as String?,
     remplacantId: piece['remplacantId'] as String?,
     membres: membres,
