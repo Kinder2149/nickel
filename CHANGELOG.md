@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-01 — Retour d'usage n°9, étape 5 close : programme serveur mis en ligne
+- [SERVEUR] Sur accord de Kinder (« Oui, mettre en ligne ») : fonction `prevenirMembres` seule mise à jour (europe-west1, projet `nickel-menage-57692`, code de fb892e7) ; règles et index inchangés. Effet réel non essayé depuis la mise en ligne.
+
 ## 2026-12-01 — Retour d'usage n°9, étape 5 : rappel du jour et notification entre membres (non mis en ligne)
 - [CODE] Le rappel « tâches du jour » ajoute « Votre tour : … » à la seule personne dont c'est le tour (remplaçant et membres partis pris en compte), quand la pièce est à faire, en retard ou jamais faite. Programme serveur : la ligne « pièce » n'est ni annoncée ni comptée ; modifié dans le code seulement, non mis en ligne (accord de Kinder attendu). N1 : `flutter analyze` sans problème, tests ciblés 37 sur 37 (nouveau `rappel_tour_test.dart`), serveur 7 sur 7. Rappel non essayé sur un téléphone.
 
