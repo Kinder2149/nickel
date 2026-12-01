@@ -25,6 +25,17 @@ test('N = les tâches du jour de l\'auteur seulement', () => {
   assert.equal(L.compterDuJour(duJour, 'B'), 1);
 });
 
+test('la ligne « pièce » n\'est ni annoncée ni comptée', () => {
+  const lot = [
+    { realiseParId: 'A', tacheId: 'evier' },
+    { realiseParId: 'A', tacheId: 'sol' },
+    { realiseParId: 'A', tacheId: 'cuisine', type: 'piece' },
+  ];
+  // index.js s'arrête sur cette ligne : elle n'est donc jamais la « dernière ».
+  assert.deepEqual(lot.filter((r) => !L.estLignePiece(r)).map((r) => r.tacheId), ['evier', 'sol']);
+  assert.equal(L.compterDuJour(lot, 'A'), 2);
+});
+
 test("l'auteur n'est jamais prévenu ; un non-membre est retiré", () => {
   const appareils = [
     { id: 'A', jeton: 'jA' }, // l'auteur

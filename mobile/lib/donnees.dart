@@ -329,6 +329,12 @@ Future<List<Map<String, dynamic>>> lireTaches(String maisonId) async {
   return snap.docs.map((d) => {'id': d.id, ...d.data()}).toList();
 }
 
+/// Identifiants des membres actuels, lus une fois (rappel quotidien).
+Future<Set<String>> lireIdsMembres(String maisonId) async {
+  final snap = await _db.collection('maisons').doc(maisonId).collection('membres').get();
+  return {for (final d in snap.docs) d.id};
+}
+
 Stream<List<Map<String, dynamic>>> ecouterPieces(String maisonId) {
   return _db.collection('maisons').doc(maisonId).collection('pieces').snapshots().map((snap) {
     final pieces = snap.docs.map((d) => {'id': d.id, ...d.data()}).toList();

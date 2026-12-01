@@ -332,7 +332,7 @@ class _EcranParametresState extends State<EcranParametres> {
       );
       return;
     }
-    await afficherRappel(compte.aFaire, compte.enRetard);
+    await afficherRappel(compte);
   }
 
   Future<void> _chargerMesMaisons() async {

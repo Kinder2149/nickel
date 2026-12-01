@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-01 — Retour d'usage n°9, étape 5 : rappel du jour et notification entre membres (non mis en ligne)
+- [CODE] Le rappel « tâches du jour » ajoute « Votre tour : … » à la seule personne dont c'est le tour (remplaçant et membres partis pris en compte), quand la pièce est à faire, en retard ou jamais faite. Programme serveur : la ligne « pièce » n'est ni annoncée ni comptée ; modifié dans le code seulement, non mis en ligne (accord de Kinder attendu). N1 : `flutter analyze` sans problème, tests ciblés 37 sur 37 (nouveau `rappel_tour_test.dart`), serveur 7 sur 7. Rappel non essayé sur un téléphone.
+
 ## 2026-12-01 — Retour d'usage n°9, étape 4 : tour sur l'accueil, « Changer cette semaine », départ d'un membre
 - [CODE] « Faire la pièce » est la première ligne de sa pièce, avec « Votre tour » ou « Tour de [prénom] » (aussi dans les listes) ; prénom sur la ligne repliée. « Changer cette semaine » dans la fiche de la tâche (remplacement d'une fois). Un membre parti sort du tour, un remplaçant parti est ignoré. Tâches ordinaires inchangées. N1 : `flutter analyze` sans problème, tests ciblés 89 sur 89 (nouveau `tour_accueil_test.dart`, 320 et 360 de large, police x1 à x2). Non essayé sur émulateur.
 

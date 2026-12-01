@@ -19,10 +19,16 @@ function texteNotification(prenom, nombre, derniereTache) {
   return `${prenom} a fait ${nombre} ${taches} aujourd'hui, dernière : ${derniereTache}`;
 }
 
+/** La ligne « Faire la pièce » (§ 35) : ni annoncée, ni comptée comme une
+ * tâche. Même règle que `estLignePiece` dans l'application. */
+function estLignePiece(realisation) {
+  return realisation.type === 'piece';
+}
+
 /** Nombre de tâches faites aujourd'hui par l'auteur, parmi les réalisations
  * du jour de la maison (la coche qui déclenche l'envoi en fait partie). */
 function compterDuJour(realisationsDuJour, auteurId) {
-  return realisationsDuJour.filter((r) => r.realiseParId === auteurId).length;
+  return realisationsDuJour.filter((r) => r.realiseParId === auteurId && !estLignePiece(r)).length;
 }
 
 /** Trie les téléphones inscrits pour cette maison :
@@ -81,6 +87,7 @@ function appareilsAJetonMort(destinataires, reponses) {
 module.exports = {
   dateFrance,
   texteNotification,
+  estLignePiece,
   compterDuJour,
   trierAppareils,
   construireMessage,
