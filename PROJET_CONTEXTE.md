@@ -10,7 +10,7 @@
 ```
 STATUT DU PROJET : Actif
 MISSION : Retour d'usage n°9 (« Faire la pièce ») — En attente de ma capture
-  Détail : vérification finale réussie le 2026-12-01 (10 critères sur 10, émulateur) ; programme serveur mis en ligne ; 1.5.0 (5004) construite, envoyée en test fermé le 2026-12-01 sur accord, contrôles et examen de Google en cours ; branche nickel-retour-9 non fusionnée (accord attendu) ; maisons jetables « TEST N9 » et « TEST N9 VERIF » à supprimer sur accord ; test final de Kinder à faire
+  Détail : vérification finale réussie le 2026-12-01 (10 critères sur 10, émulateur) ; programme serveur mis en ligne ; 1.5.0 (5004) construite, envoyée en test fermé le 2026-12-01 sur accord, contrôles et examen de Google en cours ; fusionnée dans main le 2026-12-01 (d577ad5) sur accord de Kinder ; maisons jetables « TEST N9 » et « TEST N9 VERIF » à supprimer sur accord ; test final de Kinder à faire
 CAPTURE : ouvrir Nickel 1.5.0 sur le téléphone, créer « + FAIRE LA PIÈCE » (onglet « Équipe », « Gérer la maison »), puis onglet « Maison » et déplier la pièce — regarder que la tâche est en première ligne avec « Votre tour » ou « Tour de [prénom] »
 MISSION : Retour d'usage n°8 (appui long, gestion dans Équipe, emoji de pièce) — En attente de ma capture
   Détail : code fusionné dans main le 2026-11-29 (27eea3c, dispense de capture pour la fusion) ; version 1.4.0 (5003) fusionnée dans main le 2026-11-30 (bca21a1) sur accord de Kinder, APK construit et essayé sur émulateur le 2026-11-30 par la session qui l'a construit ; non envoyée au Play Store ; vérification finale par une session neuve non faite
@@ -505,7 +505,7 @@ L'ensemble du cadrage est figé. L'exécution peut démarrer à l'étape 1.
 
 ### Après le retour d'usage n°9 (2026-12-01)
 
-- 1.5.0 (5004) envoyée en test fermé le 2026-12-01. Accords attendus : fusion dans `main`, suppression des maisons jetables « TEST N9 » (J4J4HS) et « TEST N9 VERIF » (EECRGT). Puis test final et validation.
+- 1.5.0 (5004) envoyée en test fermé le 2026-12-01. Fusionnée dans `main` le 2026-12-01. Accord attendu : suppression des maisons jetables « TEST N9 » (J4J4HS) et « TEST N9 VERIF » (EECRGT). Puis test final et validation.
 - Les trois téléphones doivent avoir la 1.5.0 avant d'utiliser « Faire la pièce ».
 - Non vus à l'écran : deux vrais téléphones, rappel « Votre tour », notification depuis la mise en ligne, départ d'un membre, ancienne version, largeurs 320 et 360, APK universel (variante x86_64 essayée).
 - Choix faits sans nouvelle décision : pièce dont toutes les tâches sont déjà faites le jour même = rien à cocher, le tour n'avance pas ; si la personne remplacée part avant la validation du remplaçant, la suivante passe ce tour ; formulaire « Faire la pièce » sans produit, ustensile, astuce ni pictogramme ; la ligne « pièce » apparaît dans l'historique comme une autre.

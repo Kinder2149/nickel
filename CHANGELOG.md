@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-01 — Retour d'usage n°9 fusionné dans main
+- [DOC] Sur accord de Kinder : `nickel-retour-9` fusionnée dans `main` (d577ad5), branche supprimée. La mission reste « En attente de ma capture ». Maisons jetables « TEST N9 » et « TEST N9 VERIF » encore en base.
+
 ## 2026-12-01 — Retour d'usage n°9 : 1.5.0 (5004) envoyée en test fermé
 - [DOC] Sur accord de Kinder : version 1.5.0 (5004) envoyée pour examen en test fermé (Alpha), fichier .aab déposé par Kinder, aucun appareil compatible perdu ; contrôles automatiques de Google en cours au moment de la note, puis examen. Testeurs et pays inchangés, fiche non modifiée.
 
