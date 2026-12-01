@@ -1,5 +1,9 @@
 # CHANGELOG — Nickel
 
+## 2026-12-01 — Retour d'usage n°9, clôture : vérifié, accords attendus
+- [CHECK] Vérification finale par une session neuve (émulateur, variante x86_64 construite depuis la branche) : 10 critères sur 10 et contrôle rapide réussis ; maison jetable « TEST N9 VERIF » créée, avec « TEST N9 » à supprimer sur accord. Non vus : deux vrais téléphones, rappel, notification, départ d'un membre, largeurs 320 et 360.
+- [DOC] Bilan : « Faire la pièce » (une par pièce, fréquence, tour facultatif), écran à cocher avec annulation, bonus de 10 XP, « Votre tour » sur l'accueil et dans le rappel, « Changer cette semaine ». Remarques de la vérification notées en idées parquées. Reste : envoi en test fermé, fusion, test final de Kinder.
+
 ## 2026-12-01 — Retour d'usage n°9, clôture : suite complète au vert
 - [CHECK] N3 sur `nickel-retour-9` : analyse propre, 261 tests de l'application, 7 du serveur, 5 des règles (Java 21 d'Android Studio), APK 1.5.0 présent. Graphify : aucune carte dans le projet. Envoi en test fermé reporté après la vérification finale (choix de Kinder).
 

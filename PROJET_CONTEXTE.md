@@ -9,8 +9,9 @@
 
 ```
 STATUT DU PROJET : Actif
-MISSION : Retour d'usage n°9 (« Faire la pièce ») — En implémentation
-  Détail : plan validé le 2026-11-30 (§ 35) ; branche nickel-retour-9 ; étapes 1 à 4 closes ; étapes 1 à 6 réalisées (serveur en ligne, APK 1.5.0 construit), suite complète au vert le 2026-12-01 ; vérification finale en cours ; envoi en test fermé après elle, sur accord ; maison jetable « TEST N9 » à supprimer sur accord
+MISSION : Retour d'usage n°9 (« Faire la pièce ») — En attente de ma capture
+  Détail : vérification finale réussie le 2026-12-01 (10 critères sur 10, émulateur) ; programme serveur mis en ligne ; 1.5.0 (5004) construite, non envoyée au Play Store (accord attendu) ; branche nickel-retour-9 non fusionnée (accord attendu) ; maisons jetables « TEST N9 » et « TEST N9 VERIF » à supprimer sur accord ; test final de Kinder à faire
+CAPTURE : ouvrir Nickel 1.5.0 sur le téléphone, créer « + FAIRE LA PIÈCE » (onglet « Équipe », « Gérer la maison »), puis onglet « Maison » et déplier la pièce — regarder que la tâche est en première ligne avec « Votre tour » ou « Tour de [prénom] »
 MISSION : Retour d'usage n°8 (appui long, gestion dans Équipe, emoji de pièce) — En attente de ma capture
   Détail : code fusionné dans main le 2026-11-29 (27eea3c, dispense de capture pour la fusion) ; version 1.4.0 (5003) fusionnée dans main le 2026-11-30 (bca21a1) sur accord de Kinder, APK construit et essayé sur émulateur le 2026-11-30 par la session qui l'a construit ; non envoyée au Play Store ; vérification finale par une session neuve non faite
 CAPTURE : ouvrir Nickel 1.4.0 sur le téléphone, onglet « Équipe » puis « Gérer la maison » ; revenir sur « Maison », déplier une pièce et appuyer longuement sur une tâche — regarder que « Modifier la tâche » s'ouvre
@@ -40,6 +41,9 @@ IDÉES PARQUÉES :
   - Enrichir produits et astuces du modèle (Mission C)
   - Refonte du modèle de tâches (Mission D)
   - Objets de la Saison 1 inspirés de Game of Thrones, à traiter avant la production
+  - Faire la pièce : annoncer le bonus de 10 XP (bandeau, « Comment ça marche ? »)
+  - Faire la pièce : le bloc « Fait » compte la ligne comme une tâche de plus ; « Tour de … · Fait par … » prête à confusion ; « 1er · commence » en modification alors que le tour est ailleurs ; rien ne la distingue dans « Gérer la maison » ; ligne « déjà faite » décalée sur l'écran à cocher ; fiche avec « Pas de produit ni d'astuce »
+  - Formulaire d'une tâche ordinaire : aide et erreur de fréquence probablement coupées à police x2 (non vu à l'écran)
 ```
 *(Bloc ajouté le 2026-10-30, validé par Kinder.)*
 
@@ -113,6 +117,10 @@ Pas de compte, pas de mot de passe, pas d'email. Le téléphone mémorise locale
 | dateRealisation | date | |
 
 Une Réalisation n'est **jamais** modifiée ni supprimée. On en ajoute. L'historique n'est pas une fonctionnalité séparée : c'est la liste des Réalisations.
+
+### Ajout du 2026-12-01 — « Faire la pièce » (§ 35, D17)
+
+Aucun concept nouveau. Une Tâche « faire la pièce » porte en plus `type: 'piece'`, `tour` (ordre des participants), `tourDe` et `remplacantId`. Sa validation écrit les Réalisations des tâches cochées et une Réalisation marquée `type: 'piece'` (0 ou 10 XP), qui compte dans l'XP mais jamais comme une tâche de plus.
 
 ### La règle qui relie les trois
 
@@ -494,6 +502,14 @@ L'ensemble du cadrage est figé. L'exécution peut démarrer à l'étape 1.
 - Non vus à l'écran (prouvés par tests seulement) : acheter, équiper, « Récupérer » le cadeau, fiche d'un autre membre sans les deux blocs.
 - Hors plan, fait pour rester juste : deux phrases du guide « Comment ça marche ? » sur l'accès au marché.
 - Remarques visuelles de la vérification (voir « Idées parquées ») : à décider si elles font une prochaine mission.
+
+### Après le retour d'usage n°9 (2026-12-01)
+
+- Accords attendus : envoi de la 1.5.0 en test fermé, fusion dans `main`, suppression des maisons jetables « TEST N9 » (J4J4HS) et « TEST N9 VERIF » (EECRGT). Puis test final et validation.
+- Les trois téléphones doivent avoir la 1.5.0 avant d'utiliser « Faire la pièce ».
+- Non vus à l'écran : deux vrais téléphones, rappel « Votre tour », notification depuis la mise en ligne, départ d'un membre, ancienne version, largeurs 320 et 360, APK universel (variante x86_64 essayée).
+- Choix faits sans nouvelle décision : pièce dont toutes les tâches sont déjà faites le jour même = rien à cocher, le tour n'avance pas ; si la personne remplacée part avant la validation du remplaçant, la suivante passe ce tour ; formulaire « Faire la pièce » sans produit, ustensile, astuce ni pictogramme ; la ligne « pièce » apparaît dans l'historique comme une autre.
+- Supprimer de l'historique une tâche cochée ne retire pas le bonus : il faut supprimer aussi la ligne « pièce ».
 
 
 ---
