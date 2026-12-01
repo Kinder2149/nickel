@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-01 — Retour d'usage n°9 : 1.5.0 (5004) envoyée en test fermé
+- [DOC] Sur accord de Kinder : version 1.5.0 (5004) envoyée pour examen en test fermé (Alpha), fichier .aab déposé par Kinder, aucun appareil compatible perdu ; contrôles automatiques de Google en cours au moment de la note, puis examen. Testeurs et pays inchangés, fiche non modifiée.
+
 ## 2026-12-01 — Retour d'usage n°9, clôture : vérifié, accords attendus
 - [CHECK] Vérification finale par une session neuve (émulateur, variante x86_64 construite depuis la branche) : 10 critères sur 10 et contrôle rapide réussis ; maison jetable « TEST N9 VERIF » créée, avec « TEST N9 » à supprimer sur accord. Non vus : deux vrais téléphones, rappel, notification, départ d'un membre, largeurs 320 et 360.
 - [DOC] Bilan : « Faire la pièce » (une par pièce, fréquence, tour facultatif), écran à cocher avec annulation, bonus de 10 XP, « Votre tour » sur l'accueil et dans le rappel, « Changer cette semaine ». Remarques de la vérification notées en idées parquées. Reste : envoi en test fermé, fusion, test final de Kinder.

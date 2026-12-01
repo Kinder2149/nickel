@@ -224,9 +224,9 @@ Nouveautés :
 
 ---
 
-## 10. Mise à jour 1.5.0 (5004) : prête, rien d'envoyé
+## 10. Mise à jour 1.5.0 (5004) : envoyée le 2026-12-01
 
-**Préparée le 2026-12-01. L'envoi demande l'accord de Kinder.** Marche à suivre :
+**Envoyée en test fermé (Alpha) le 2026-12-01 sur accord de Kinder** ; contrôles automatiques puis examen de Google. Marche suivie :
 
 1. **Test fermé (Alpha) → Créer une version** : téléverser `publication/app-release.aab`, nom de version « 1.5.0 (5004) », notes de version ci-dessous. Testeurs et pays : inchangés.
 2. Vérifier les avertissements, puis envoyer pour examen.
