@@ -10,7 +10,7 @@
 ```
 STATUT DU PROJET : Actif
 MISSION : Retour d'usage n°9 (« Faire la pièce ») — En attente de ma capture
-  Détail : vérification finale réussie le 2026-12-01 (10 critères sur 10, émulateur) ; programme serveur mis en ligne ; 1.5.0 (5004) construite, non envoyée au Play Store (accord attendu) ; branche nickel-retour-9 non fusionnée (accord attendu) ; maisons jetables « TEST N9 » et « TEST N9 VERIF » à supprimer sur accord ; test final de Kinder à faire
+  Détail : vérification finale réussie le 2026-12-01 (10 critères sur 10, émulateur) ; programme serveur mis en ligne ; 1.5.0 (5004) construite, envoi en test fermé accordé le 2026-12-01 mais pas encore fait ; branche nickel-retour-9 non fusionnée (accord attendu) ; maisons jetables « TEST N9 » et « TEST N9 VERIF » à supprimer sur accord ; test final de Kinder à faire
 CAPTURE : ouvrir Nickel 1.5.0 sur le téléphone, créer « + FAIRE LA PIÈCE » (onglet « Équipe », « Gérer la maison »), puis onglet « Maison » et déplier la pièce — regarder que la tâche est en première ligne avec « Votre tour » ou « Tour de [prénom] »
 MISSION : Retour d'usage n°8 (appui long, gestion dans Équipe, emoji de pièce) — En attente de ma capture
   Détail : code fusionné dans main le 2026-11-29 (27eea3c, dispense de capture pour la fusion) ; version 1.4.0 (5003) fusionnée dans main le 2026-11-30 (bca21a1) sur accord de Kinder, APK construit et essayé sur émulateur le 2026-11-30 par la session qui l'a construit ; non envoyée au Play Store ; vérification finale par une session neuve non faite
