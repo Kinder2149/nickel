@@ -81,7 +81,7 @@ void pointEntreeRappel() {
       );
       final compte = await compterTachesDuJour();
       if (compte != null && compte.aFaire > 0) {
-        await afficherRappel(compte.aFaire, compte.enRetard);
+        await afficherRappel(compte);
       }
     } catch (_) {
       // Un rappel manqué ne doit jamais faire remonter d'erreur à
@@ -91,11 +91,37 @@ void pointEntreeRappel() {
   });
 }
 
+/// Ce que le rappel annonce. [tours] : les « faire la pièce » à faire dont
+/// c'est le tour de la personne de ce téléphone (§ 35).
+typedef CompteRappel = ({int aFaire, int enRetard, List<String> tours});
+
+/// [uid] est l'identifiant Firebase de ce téléphone : c'est aussi celui de
+/// sa fiche membre (recalé au démarrage, main.dart).
+CompteRappel compterRappel(List<Map<String, dynamic>> taches, Set<String> membres, String uid) {
+  var aFaire = 0, enRetard = 0;
+  final tours = <String>[];
+  for (final t in taches) {
+    final statut = statutTache(t);
+    if (statut == 'avenir') continue;
+    aFaire++;
+    if (statut == 'retard') enRetard++;
+    if (responsablePiece(t, membres) == uid) tours.add(t['nom'] as String);
+  }
+  return (aFaire: aFaire, enRetard: enRetard, tours: tours);
+}
+
+String texteRappel(CompteRappel compte) {
+  final base = compte.enRetard > 0
+      ? '${compte.aFaire} à faire, dont ${compte.enRetard} en retard'
+      : '${compte.aFaire} à faire';
+  return compte.tours.isEmpty ? base : '$base\nVotre tour : ${compte.tours.join(', ')}';
+}
+
 /// Compte les tâches à faire de la maison affichée sur cet appareil.
 /// Retourne null si aucune maison, ou si la base n'est pas lisible (session
 /// expirée en arrière-plan) : dans ce cas, pas de rappel plutôt qu'un
 /// rappel faux.
-Future<({int aFaire, int enRetard})?> compterTachesDuJour() async {
+Future<CompteRappel?> compterTachesDuJour() async {
   final prefs = await SharedPreferences.getInstance();
   final maisonId = chargerMaisonIdLocal(prefs);
   if (maisonId == null) return null;
@@ -108,14 +134,10 @@ Future<({int aFaire, int enRetard})?> compterTachesDuJour() async {
   if (utilisateur == null) return null;
 
   final taches = await lireTaches(maisonId);
-  var aFaire = 0, enRetard = 0;
-  for (final t in taches) {
-    final statut = statutTache(t);
-    if (statut == 'avenir') continue;
-    aFaire++;
-    if (statut == 'retard') enRetard++;
-  }
-  return (aFaire: aFaire, enRetard: enRetard);
+  // Les membres ne sont lus que si une pièce avec un tour est à faire.
+  final unTour = taches.any((t) => t['type'] == 'piece' && tourDeTache(t).isNotEmpty && statutTache(t) != 'avenir');
+  final membres = unTour ? await lireIdsMembres(maisonId) : <String>{};
+  return compterRappel(taches, membres, utilisateur.uid);
 }
 
 // ---------------------------------------------------------------------------
@@ -264,22 +286,23 @@ class ServicesEtatNotifications {
   }
 }
 
-Future<void> afficherRappel(int aFaire, int enRetard) async {
-  final corps = enRetard > 0
-      ? '$aFaire à faire, dont $enRetard en retard'
-      : '$aFaire à faire';
+Future<void> afficherRappel(CompteRappel compte) async {
+  final corps = texteRappel(compte);
 
   await _notifications.show(
     1,
     'Tâches du jour',
     corps,
-    const NotificationDetails(
+    NotificationDetails(
       android: AndroidNotificationDetails(
         _canalId,
         _canalNom,
         channelDescription: 'Le rappel quotidien des tâches à faire',
         importance: Importance.defaultImportance,
         priority: Priority.defaultPriority,
+        // Deux lignes quand « Votre tour » s'ajoute : sans ce style, Android
+        // coupe après la première.
+        styleInformation: BigTextStyleInformation(corps),
       ),
     ),
   );

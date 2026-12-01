@@ -8,6 +8,10 @@
 // saison, etc.). Les comportements des joueurs sont inventés, déterministes
 // (graine fixe) et volontairement réalistes : tout le monde ne joue pas
 // pareil, quelqu'un part en vacances.
+//
+// « Faire la pièce » (§ 35) : quatre pièces chaque semaine, chacune son tour.
+// La même simulation tourne trois fois (sans, avec mais sans bonus, avec) pour
+// isoler ce que change le bonus ; le rapport détaillé est celui « avec ».
 
 import 'dart:convert';
 import 'dart:io';
@@ -17,8 +21,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nickel_mobile/catalogue.dart';
 import 'package:nickel_mobile/catalogue_distant.dart';
 import 'package:nickel_mobile/collections.dart';
+import 'package:nickel_mobile/donnees.dart';
 import 'package:nickel_mobile/jeu.dart';
 import 'package:nickel_mobile/quetes.dart';
+import 'package:nickel_mobile/widgets_accueil.dart' show joursEntre;
 
 String iso(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
@@ -57,6 +63,15 @@ class Joueur {
   int collectionsBulles = 0;
 }
 
+/// Pièces du modèle qui ont leur « Faire la pièce » hebdomadaire.
+const piecesFaites = ['Salon', 'Cuisine', 'Salle de bain', 'WC'];
+
+/// Une séance « finit la pièce » seulement s'il y a au plus ce nombre de tâches
+/// à faire : personne ne rattrape toute une cuisine à l'abandon d'un coup.
+const maxPourFinir = 6;
+
+typedef Bilan = ({String rapport, String resume, int piecesValidees, int bonusGagnes});
+
 void main() {
   test('3 mois d\'usage : rapport de jeu', () {
     // --- le vrai catalogue publié et les vraies tâches du modèle
@@ -64,14 +79,49 @@ void main() {
     saisonsDistantes.value = cat.saisons;
     objetsDistants.value = cat.objets;
 
+    final sans = simuler(pieces: false, bonus: false);
+    final sansBonus = simuler(pieces: true, bonus: false);
+    final avec = simuler(pieces: true, bonus: true);
+    final lignes = StringBuffer(avec.rapport);
+    lignes.writeln('« Faire la pièce » : ${avec.piecesValidees} validations, dont ${avec.bonusGagnes} avec bonus.');
+    lignes.writeln('--- sans « Faire la pièce »\n${sans.resume}');
+    lignes.writeln('--- avec, bonus à 0\n${sansBonus.resume}');
+    lignes.writeln('--- avec le bonus\n${avec.resume}');
+    // ignore: avoid_print
+    print(lignes);
+
+    expect(sans.piecesValidees, 0);
+    expect(sansBonus.bonusGagnes, 0);
+    expect(avec.bonusGagnes, inInclusiveRange(1, avec.piecesValidees));
+  });
+}
+
+/// Trois mois rejoués de zéro, avec les mêmes tirages d'une fois à l'autre.
+Bilan simuler({required bool pieces, required bool bonus}) {
     final modele = jsonDecode(File('assets/modeles/foyer-pilote.json').readAsStringSync()) as Map<String, dynamic>;
     final taches = <Map<String, dynamic>>[];
     var n = 0;
     for (final (pi, piece) in (modele['pieces'] as List).indexed) {
       for (final t in (piece['taches'] as List)) {
-        taches.add({'id': 't${n++}', 'pieceId': 'p$pi', 'frequenceJours': t['frequenceJours'], 'dureeMinutes': t['dureeMinutes'], 'echeance': null});
+        taches.add({'id': 't${n++}', 'pieceId': 'p$pi', 'frequenceJours': t['frequenceJours'], 'dureeMinutes': t['dureeMinutes'], 'prochaineEcheance': null});
       }
     }
+    // Hasard à part : les séances de pièce ne décalent pas les autres tirages.
+    final aleaPiece = Random(7);
+    final seances = <Map<String, dynamic>>[];
+    if (pieces) {
+      const ids = ['val', 'sam', 'yo'];
+      for (final (pi, piece) in (modele['pieces'] as List).indexed) {
+        final rang = piecesFaites.indexOf(piece['nom'] as String);
+        if (rang < 0) continue;
+        final tour = [for (var k = 0; k < ids.length; k++) ids[(rang + k) % ids.length]];
+        seances.add({'id': 'piece$pi', 'pieceId': 'p$pi', 'frequenceJours': 7, 'prochaineEcheance': null, ...champsFairePiece(tour)});
+      }
+      expect(seances.length, piecesFaites.length);
+      taches.addAll(seances);
+    }
+    var piecesValidees = 0, bonusGagnes = 0;
+    int nbTaches(List<Map<String, dynamic>> l) => l.where((r) => !estLignePiece(r)).length;
 
     final alea = Random(42);
     final joueurs = [
@@ -118,9 +168,48 @@ void main() {
         }
 
         // --- tâches du jour : on pioche parmi les tâches échues, les plus en retard d'abord
-        final nb = max(0, (j.effort + (alea.nextDouble() * 2 - 1) * 1.2).round());
-        final dues = taches.where((t) => t['echeance'] == null || (t['echeance'] as String).compareTo(dateIso) <= 0).toList()
-          ..sort((a, b) => ((a['echeance'] as String?) ?? '0').compareTo((b['echeance'] as String?) ?? '0'));
+        var nb = max(0, (j.effort + (alea.nextDouble() * 2 - 1) * 1.2).round());
+        bool due(Map<String, dynamic> t) => t['prochaineEcheance'] == null || (t['prochaineEcheance'] as String).compareTo(dateIso) <= 0;
+
+        // --- au plus une « Faire la pièce » par personne et par jour : la
+        // sienne, ou celle d'un autre qui a 2 jours de retard.
+        for (final p in seances) {
+          if (nb == 0 || !due(p)) continue;
+          final retard = p['prochaineEcheance'] == null ? 0 : joursEntre(p['prochaineEcheance'] as String, dateIso);
+          if (p['tourDe'] != j.id && retard < 2) continue;
+          final aFaire = taches.where((t) => t['pieceId'] == p['pieceId'] && t['type'] != 'piece' && due(t)).toList();
+          if (aFaire.isEmpty) continue;
+          // 6 fois sur 10 on finit la pièce, quitte à dépasser son effort.
+          final finit = aleaPiece.nextDouble() < 0.6 && aFaire.length <= maxPourFinir;
+          aFaire.shuffle(aleaPiece);
+          final cochees = aFaire.take(finit ? aFaire.length : min(nb, aFaire.length)).toList();
+          final lot = ecrituresPiece(
+            piece: p,
+            cochees: cochees,
+            taches: taches,
+            membres: {for (final m in membres) m['id'] as String},
+            profilId: j.id,
+            dateISO: dateIso,
+            enregistreLe: '${dateIso}T19:10:00',
+          );
+          for (final r in lot.realisations) {
+            if (estLignePiece(r)) {
+              piecesValidees++;
+              if (!bonus) r['xp'] = 0;
+              if (r['xp'] == xpBonusPiece) bonusGagnes++;
+            }
+            realisations.add({'id': 'r${realisations.length}', ...r});
+          }
+          for (final t in taches) {
+            t.addAll(lot.taches[t['id']] ?? const {});
+          }
+          faitesAujourdhui += cochees.length;
+          nb = max(0, nb - cochees.length);
+          break;
+        }
+
+        final dues = taches.where((t) => t['type'] != 'piece' && due(t)).toList()
+          ..sort((a, b) => ((a['prochaineEcheance'] as String?) ?? '0').compareTo((b['prochaineEcheance'] as String?) ?? '0'));
         final choix = <Map<String, dynamic>>[];
         final pool = dues.take(10).toList()..shuffle(alea);
         choix.addAll(pool.take(nb));
@@ -136,7 +225,7 @@ void main() {
             'xp': xpPourTache(t),
           });
           final f = t['frequenceJours'] as int;
-          t['echeance'] = iso(date.add(Duration(days: f)));
+          t['prochaineEcheance'] = iso(date.add(Duration(days: f)));
           faitesAujourdhui++;
         }
       }
@@ -238,11 +327,12 @@ void main() {
     void l(String t) => lignes.writeln(t);
     l('');
     l('================ SIMULATION 3 MOIS (1er oct. → 31 déc. 2026) ================');
-    l('Tâches faites : ${realisations.length} en $nbJours jours = ${(realisations.length / nbJours).toStringAsFixed(1)} par jour pour la maison '
+    l('Tâches faites : ${nbTaches(realisations)} en $nbJours jours = ${(nbTaches(realisations) / nbJours).toStringAsFixed(1)} par jour pour la maison '
         '(objectif du modèle : environ 4,1/jour).');
     l('XP de la maison : ${contexteFin.xpMaison} → niveau de la maison ${contexteFin.niveauMaison} (${titreNiveau(contexteFin.niveauMaison)}).');
     var jEquipe = '-';
     l('');
+    final resume = StringBuffer('maison : ${nbTaches(realisations)} tâches, ${contexteFin.xpMaison} XP, niveau ${contexteFin.niveauMaison}');
     for (final j in joueurs) {
       final stats = calculerStats(j.id, realisations, taches, aujourdhui: iso(dateFin));
       final debloques = succesDebloques(stats, contexteFin);
@@ -250,6 +340,9 @@ void main() {
       final depense = bullesDepensees(j.achats);
       final parNiveau = [for (var k = 2; k <= stats.niveau; k++) bullesNiveau(k)].fold(0, (a, b) => a + b);
       final parSucces = gagnees - parNiveau;
+      final niveaux = j.journal.where((x) => x.contains(': niveau ')).map((x) => x.split(' (').first).join(', ');
+      resume.write('\n${j.id} : ${stats.taches} tâches, ${stats.xp} XP, niveau ${stats.niveau}, ${debloques.length} succès, '
+          '${gagnees + j.bullesBonus} Bulles gagnées (niveaux $parNiveau, quêtes ${j.quetesTotal}), ${j.achats.length} achats [$niveaux]');
       l('--- ${j.profil}');
       l('  ouvert l\'app ${j.joursOuverts.length}/$nbJours jours · ${stats.taches} tâches · ${stats.xp} XP · niveau ${stats.niveau} (${titreNiveau(stats.niveau)}) · série max ${stats.meilleureSerie} j');
       l('  succès : ${debloques.length}/${succes.length}');
@@ -285,13 +378,11 @@ void main() {
     final joursSansTache = tachesFaitesParJour.where((t) => t == 0).length;
     l('Jours sans aucune tâche faite dans la maison : $joursSansTache/$nbJours.');
     l('==============================================================================');
-    // ignore: avoid_print
-    print(lignes);
 
     // invariants
-    expect(realisations.length, greaterThan(100));
+    expect(nbTaches(realisations), greaterThan(100));
     for (final j in joueurs) {
       expect(j.achats.toSet().length, j.achats.length, reason: 'pas d\'achat en double');
     }
-  });
+    return (rapport: lignes.toString(), resume: resume.toString(), piecesValidees: piecesValidees, bonusGagnes: bonusGagnes);
 }

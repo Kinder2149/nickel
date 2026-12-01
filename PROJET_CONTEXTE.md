@@ -9,6 +9,9 @@
 
 ```
 STATUT DU PROJET : Actif
+MISSION : Retour d'usage n°9 (« Faire la pièce ») — En attente de ma capture
+  Détail : vérification finale réussie le 2026-12-01 (10 critères sur 10, émulateur) ; programme serveur mis en ligne ; 1.5.0 (5004) construite, envoyée en test fermé le 2026-12-01 sur accord, contrôles et examen de Google en cours ; branche nickel-retour-9 non fusionnée (accord attendu) ; maisons jetables « TEST N9 » et « TEST N9 VERIF » à supprimer sur accord ; test final de Kinder à faire
+CAPTURE : ouvrir Nickel 1.5.0 sur le téléphone, créer « + FAIRE LA PIÈCE » (onglet « Équipe », « Gérer la maison »), puis onglet « Maison » et déplier la pièce — regarder que la tâche est en première ligne avec « Votre tour » ou « Tour de [prénom] »
 MISSION : Retour d'usage n°8 (appui long, gestion dans Équipe, emoji de pièce) — En attente de ma capture
   Détail : code fusionné dans main le 2026-11-29 (27eea3c, dispense de capture pour la fusion) ; version 1.4.0 (5003) fusionnée dans main le 2026-11-30 (bca21a1) sur accord de Kinder, APK construit et essayé sur émulateur le 2026-11-30 par la session qui l'a construit ; non envoyée au Play Store ; vérification finale par une session neuve non faite
 CAPTURE : ouvrir Nickel 1.4.0 sur le téléphone, onglet « Équipe » puis « Gérer la maison » ; revenir sur « Maison », déplier une pièce et appuyer longuement sur une tâche — regarder que « Modifier la tâche » s'ouvre
@@ -38,6 +41,9 @@ IDÉES PARQUÉES :
   - Enrichir produits et astuces du modèle (Mission C)
   - Refonte du modèle de tâches (Mission D)
   - Objets de la Saison 1 inspirés de Game of Thrones, à traiter avant la production
+  - Faire la pièce : annoncer le bonus de 10 XP (bandeau, « Comment ça marche ? »)
+  - Faire la pièce : le bloc « Fait » compte la ligne comme une tâche de plus ; « Tour de … · Fait par … » prête à confusion ; « 1er · commence » en modification alors que le tour est ailleurs ; rien ne la distingue dans « Gérer la maison » ; ligne « déjà faite » décalée sur l'écran à cocher ; fiche avec « Pas de produit ni d'astuce »
+  - Formulaire d'une tâche ordinaire : aide et erreur de fréquence probablement coupées à police x2 (non vu à l'écran)
 ```
 *(Bloc ajouté le 2026-10-30, validé par Kinder.)*
 
@@ -112,6 +118,10 @@ Pas de compte, pas de mot de passe, pas d'email. Le téléphone mémorise locale
 
 Une Réalisation n'est **jamais** modifiée ni supprimée. On en ajoute. L'historique n'est pas une fonctionnalité séparée : c'est la liste des Réalisations.
 
+### Ajout du 2026-12-01 — « Faire la pièce » (§ 35, D17)
+
+Aucun concept nouveau. Une Tâche « faire la pièce » porte en plus `type: 'piece'`, `tour` (ordre des participants), `tourDe` et `remplacantId`. Sa validation écrit les Réalisations des tâches cochées et une Réalisation marquée `type: 'piece'` (0 ou 10 XP), qui compte dans l'XP mais jamais comme une tâche de plus.
+
 ### La règle qui relie les trois
 
 > **Cocher une tâche = créer une Réalisation + fixer `prochaineEcheance = date du jour + frequenceJours`.**
@@ -147,6 +157,7 @@ Ces décisions ne se rouvrent pas sans décision explicite de Kinder.
 | D14 | (2026-11-28) **Notification « un membre a fait une tâche »**, réglable sur chaque téléphone, éteinte par défaut ; une seule notification par personne, mise à jour au fil des coches. Forfait Firebase Blaze accepté. Remplace le refus du § 20 et le « sans Cloud Function » (§ 15 point 5). | Voir quand le ménage est fait sans ouvrir l'app |
 | D15 | (2026-11-28) **Bibliothèque d'astuces supprimée** (onglet, page Sécurité, contenu) ; « Mon profil » prend sa place dans le menu. Le champ astuce d'une tâche reste. Remplace « deux portes » (§ 21) ; abandonne la Mission B. | L'onglet ne sert pas |
 | D16 | (2026-11-28) **Une tâche déjà faite aujourd'hui ne se coche pas une seconde fois** ; toutes les autres restent cochables (D7). | Éviter les points gagnés deux fois |
+| D17 | (2026-11-30) **Une tâche « faire la pièce » peut avoir un responsable désigné** ; les tâches ordinaires n'en ont toujours pas. Détail : § 35. Ajuste D11 et « aucun responsable de tâche, définitivement » (2026-09-30, § 23). | Dans un foyer à trois, une pièce revient chaque semaine à quelqu'un |
 
 ### Hors périmètre V1 — reporté
 
@@ -491,6 +502,14 @@ L'ensemble du cadrage est figé. L'exécution peut démarrer à l'étape 1.
 - Non vus à l'écran (prouvés par tests seulement) : acheter, équiper, « Récupérer » le cadeau, fiche d'un autre membre sans les deux blocs.
 - Hors plan, fait pour rester juste : deux phrases du guide « Comment ça marche ? » sur l'accès au marché.
 - Remarques visuelles de la vérification (voir « Idées parquées ») : à décider si elles font une prochaine mission.
+
+### Après le retour d'usage n°9 (2026-12-01)
+
+- 1.5.0 (5004) envoyée en test fermé le 2026-12-01. Accords attendus : fusion dans `main`, suppression des maisons jetables « TEST N9 » (J4J4HS) et « TEST N9 VERIF » (EECRGT). Puis test final et validation.
+- Les trois téléphones doivent avoir la 1.5.0 avant d'utiliser « Faire la pièce ».
+- Non vus à l'écran : deux vrais téléphones, rappel « Votre tour », notification depuis la mise en ligne, départ d'un membre, ancienne version, largeurs 320 et 360, APK universel (variante x86_64 essayée).
+- Choix faits sans nouvelle décision : pièce dont toutes les tâches sont déjà faites le jour même = rien à cocher, le tour n'avance pas ; si la personne remplacée part avant la validation du remplaçant, la suivante passe ce tour ; formulaire « Faire la pièce » sans produit, ustensile, astuce ni pictogramme ; la ligne « pièce » apparaît dans l'historique comme une autre.
+- Supprimer de l'historique une tâche cochée ne retire pas le bonus : il faut supprimer aussi la ligne « pièce ».
 
 
 ---
@@ -2031,3 +2050,53 @@ Toutes les étapes sur Sonnet.
 7. Rayon Bientôt : les prochaines saisons avec leur date.
 8. Mon profil avec la police du téléphone au maximum : rien n'est coupé.
 9. Marché avec la police au maximum : rien n'est coupé.
+
+---
+
+## 35. RETOUR D'USAGE #9 — « FAIRE LA PIÈCE » — cadrage et plan validés le 2026-11-30
+
+**Retour** : pouvoir créer une tâche « faire la pièce » (ex. la cuisine) avec la récurrence de son choix et une option pour désigner chaque semaine un membre de la maison ; à sa validation, un petit écran montre les tâches de la pièce, on coche ce qu'on a fait.
+**Validation** : décisions (« Je valide »), puis plan, critères d'étape et critères de fin (« Je valide le plan ») validés par Kinder le 2026-11-30. La mise en ligne du programme serveur, la fusion et l'envoi dans la Play Console demandent chacun un nouvel accord.
+
+### Décisions
+- **Tâche** : une seule « Faire la pièce » par pièce, fréquence au choix, responsable en option (D17). Les pièces qui n'en ont pas ne changent pas.
+- **Tour** : automatique ; participants et ordre choisis à la création. Il passe au suivant quand le responsable valide ; sinon il garde son tour (retard affiché comme une tâche ordinaire).
+- **Un autre la fait** : permis, en son propre nom (D9) ; l'échéance repart (D5), le responsable garde son tour.
+- **« Changer cette semaine »** : remplace une personne une fois ; quand le remplaçant valide, le tour reprend avec celui qui suit la personne remplacée.
+- **Membre parti** : il sort du tour, le suivant prend sa place.
+- **Pièce faite** : dès la validation, même partielle ; au moins une case cochée. Les tâches non cochées gardent leur échéance. Une pièce déjà validée aujourd'hui ne se revalide pas (D16).
+- **Écran à cocher** : toutes les tâches de la pièce en trois groupes, à faire, à venir (cochables, D7), déjà faites aujourd'hui (grisées, avec le prénom, D16) ; rien de coché d'avance.
+- **XP** : celui des tâches cochées, plus 10 XP à la personne qui valide si la pièce n'a plus aucune tâche en retard ou du jour. La ligne « Faire la pièce » compte dans l'XP, les niveaux et les Bulles, jamais comme une tâche de plus (quêtes, séries, succès, notification entre membres).
+- **Annulation** : quelques secondes après la validation, pour tout ce qui vient d'être coché. Supprimer ensuite une ligne de l'historique ne ramène pas le tour en arrière.
+- **Affichage** : première ligne de la pièce dépliée (« Tour de … », « Votre tour ») ; prénom sur la ligne repliée ; dans « À faire » le jour venu, pour tous. « FAIT » ouvre l'écran à cocher, l'appui long ouvre la modification.
+- **Rappel** : pas de nouvelle notification ; le rappel « tâches du jour » ajoute « Votre tour : … » à la personne concernée.
+- **Anciennes versions** : elles voient une tâche ordinaire ; les trois téléphones doivent avoir la nouvelle version avant l'usage.
+
+### Hors mission
+Responsable sur une tâche ordinaire ; jour fixe de changement de tour ; notification propre au tour ; tour dans les modèles de maison.
+
+### Étapes et critères
+
+Toutes les étapes sur Sonnet.
+
+| # | Étape | Critère | Preuve |
+|---|---|---|---|
+| 1 | Créer et modifier « Faire la pièce » | Dans « Gérer la maison », une pièce propose « + FAIRE LA PIÈCE » : fréquence, option responsable, participants et ordre ; une seule par pièce ; les tâches ordinaires n'ont pas cette option | N1 |
+| 2 | Écran à cocher et tour | « FAIT » ouvre les trois groupes ; valider sans case est impossible ; les cases cochées sont enregistrées ; le tour avance seulement si le responsable (ou son remplaçant) valide ; l'annulation défait tout | N1, et N2 (plusieurs comptes : deux membres voient le même tour) |
+| 3 | Bonus et comptages | 10 XP seulement si plus rien n'est à faire ; quêtes, séries et succès ne comptent pas la ligne ; simulation de trois mois relancée avec le bonus, avant et après montrés | N1 |
+| 4 | Affichage sur l'accueil, « Changer cette semaine », départ d'un membre | « Votre tour » et le prénom du responsable visibles aux endroits prévus ; le remplacement vaut une fois ; un membre parti sort du tour ; rien de coupé à 320 et 360 de large, police x1 à x2 | N1 |
+| 5 | Rappel du jour et notification entre membres | Le rappel ajoute « Votre tour : … » à la seule personne concernée ; le programme serveur n'annonce pas la ligne et ne la compte pas ; mis en ligne après accord de Kinder | N1 |
+| 6 | Nouvelle version | Version 1.5.0 (5004) : APK signé remis à Kinder ; envoi en test fermé après son accord | N1 |
+| 7 | Clôture | Vérification finale réussie sur les critères ci-dessous | N3 |
+
+### Critères de fin de mission (à l'écran)
+1. Créer « Faire la cuisine » tous les 7 jours avec trois participants : elle apparaît en première ligne de la Cuisine avec le prénom du premier.
+2. Sur le téléphone du responsable, « Votre tour » ; sur un autre, « Tour de … ».
+3. « FAIT » ouvre l'écran à cocher avec les trois groupes, rien de coché.
+4. Validation par le responsable avec quelques cases : tâches cochées faites, tâches non cochées toujours à faire, tour passé au suivant.
+5. Validation par un autre : échéance repartie, responsable inchangé.
+6. Pièce entièrement faite : 10 XP de plus ; pièce incomplète : pas de bonus.
+7. « ANNULER » juste après la validation : tout revient comme avant.
+8. « Changer cette semaine » : le remplaçant s'affiche, puis le tour reprend avec le suivant de la personne remplacée.
+9. Une tâche ordinaire : coche et appui long marchent comme avant, sans responsable.
+10. Écran à cocher et accueil avec la police au maximum : rien n'est coupé.

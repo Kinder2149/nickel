@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'donnees.dart';
 import 'ecran_gestion.dart';
 import 'ecran_historique.dart';
+import 'ecran_piece.dart';
 import 'jeu.dart';
 import 'ecran_parametres.dart';
 import 'navigation.dart';
@@ -120,6 +121,11 @@ class _EcranAccueilState extends State<EcranAccueil> {
   }
 
   void _cocher(Map<String, dynamic> tache) {
+    // « Faire la pièce » : on choisit d'abord ce qui a été fait (§ 35).
+    if (tache['type'] == 'piece') {
+      _fairePiece(tache);
+      return;
+    }
     final tacheId = tache['id'] as String;
     final aujourdhui = dateAujourdhui();
     final prochaineEcheance = ajouterJours(aujourdhui, tache['frequenceJours'] as int);
@@ -141,6 +147,73 @@ class _EcranAccueilState extends State<EcranAccueil> {
         persist: false,
         action: SnackBarAction(label: 'ANNULER', onPressed: () => _enAttente.annuler(tacheId)),
       ));
+  }
+
+  void _fairePiece(Map<String, dynamic> piece) {
+    final pieceId = piece['id'] as String;
+    faireLaPiece(
+      context,
+      piece: piece,
+      nomPiece: _nomPiece(piece),
+      monPrenom: _prenomMembre(widget.profil.id) ?? widget.profil.prenom,
+      taches: () => _taches ?? const [],
+      realisations: () => _realisations,
+      prenomMembre: _prenomMembre,
+      enAttente: _enAttente,
+      enregistrer: (cochees) {
+        void echec(String raison) {
+          if (mounted && !_enFermeture) _signaler('« ${piece['nom']} » n\'a pas pu être enregistrée comme faite. $raison');
+        }
+
+        // Relu à la fin du délai : le tour a pu changer, et une tâche
+        // supprimée entre-temps ferait refuser tout le lot.
+        final actuelles = {for (final t in _taches ?? const <Map<String, dynamic>>[]) t['id'] as String: t};
+        final pieceActuelle = actuelles[pieceId];
+        final restantes = [for (final id in cochees) ?actuelles[id]];
+        if (pieceActuelle == null || restantes.isEmpty) {
+          echec('Elle a été modifiée entre-temps.');
+          return;
+        }
+        enregistrerPiece(
+          widget.maisonId,
+          ecrituresPiece(
+            piece: pieceActuelle,
+            cochees: restantes,
+            taches: actuelles.values,
+            membres: _idsMembres,
+            profilId: widget.profil.id,
+            dateISO: dateAujourdhui(),
+            enregistreLe: DateTime.now().toIso8601String(),
+          ),
+        ).catchError((Object e) => echec(texteErreur(e)));
+      },
+    );
+  }
+
+  /// « Changer cette semaine » : quelqu'un d'autre fait la pièce, une fois.
+  Future<void> _changerRemplacant(Map<String, dynamic> piece) async {
+    final pieceId = piece['id'] as String;
+    final actuel = responsablePiece(piece, _idsMembres);
+    final choisi = await choisirRemplacant(
+      context,
+      membres: [for (final m in _membres) if (m['id'] != actuel) m],
+      monId: widget.profil.id,
+    );
+    if (choisi == null || !mounted) return;
+    // Relue au retour : la tâche ou les membres ont pu changer entre-temps.
+    Map<String, dynamic>? champs;
+    for (final t in _taches ?? const <Map<String, dynamic>>[]) {
+      if (t['id'] == pieceId) champs = champsRemplacement(t, _idsMembres, choisi);
+    }
+    if (champs == null) {
+      _signaler('Rien n\'a été changé : la tâche ou les membres ont été modifiés entre-temps.');
+      return;
+    }
+    try {
+      await ecrire(enregistrerRemplacement(widget.maisonId, pieceId, champs));
+    } catch (e) {
+      if (mounted) signalerErreur(context, e);
+    }
   }
 
   void _ouvrirParametres() {
@@ -165,6 +238,8 @@ class _EcranAccueilState extends State<EcranAccueil> {
     }
     return '';
   }
+
+  Set<String> get _idsMembres => {for (final m in _membres) m['id'] as String};
 
   String? _prenomMembre(String? id) {
     for (final m in _membres) {
@@ -283,6 +358,8 @@ class _EcranAccueilState extends State<EcranAccueil> {
       enAttente: _enAttente,
       nomPiece: _nomPiece,
       prenomMembre: _prenomMembre,
+      membres: _idsMembres,
+      monId: widget.profil.id,
       surFait: _cocher,
       surFiche: _ouvrirFiche,
       surModifier: (t) => ouvrirFormulaireTache(context, widget.maisonId, t['pieceId'] as String? ?? '', tacheExistante: t),
@@ -306,6 +383,7 @@ class _EcranAccueilState extends State<EcranAccueil> {
     final parDerniere = _prenomMembre(derniere?['realiseParId'] as String?);
     final dejaFaite = _enAttente.dejaFaite(id, _realisations);
     final duJour = faitesAujourdhui(_realisations)[id];
+    final responsable = responsablePiece(t, _idsMembres);
 
     showModalBottomSheet<void>(
       context: context,
@@ -346,6 +424,17 @@ class _EcranAccueilState extends State<EcranAccueil> {
                 dateDerniere == null ? 'Jamais' : '${_dateCourte(dateDerniere)}${parDerniere != null ? ' par $parDerniere' : ''}',
               ),
               _info('Prochaine fois', echeance == null ? 'Dès que possible' : _dateCourte(echeance)),
+              if (responsable != null)
+                TourFiche(
+                  libelle: libelleTour(responsable, widget.profil.id, _prenomMembre),
+                  // Pas pendant le délai d'annulation : le tour va changer.
+                  surChanger: _enAttente.contient(id) || _membres.length < 2
+                      ? null
+                      : () {
+                          Navigator.pop(contexte);
+                          _changerRemplacant(t);
+                        },
+                ),
               if (duree != null) _info('Durée', '$duree min'),
               if (produit.isNotEmpty) _encart('Produit', produit),
               if (ustensile.isNotEmpty) _encart('Ustensile', ustensile),

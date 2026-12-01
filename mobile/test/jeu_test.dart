@@ -61,6 +61,42 @@ void main() {
     expect(calculerStats('val', rea, [], aujourdhui: '2026-10-02').serie, 0);
   });
 
+  test('la ligne « Faire la pièce » : XP, niveaux et Bulles, jamais une tâche de plus', () {
+    // 2026-10-03 est un samedi.
+    Map<String, dynamic> ligne(String date, String heure) => {...r('val', date, xp: 10, tache: 'piece', heure: heure), 'type': 'piece'};
+    final taches = [
+      {'id': 't1', 'pieceId': 'p1'},
+      {'id': 'piece', 'pieceId': 'p2', 'type': 'piece'},
+    ];
+    final coches = [r('val', '2026-10-03', xp: 45), r('val', '2026-10-03', xp: 40)];
+    final avecLigne = [...coches, ligne('2026-10-03', '12:00:00')];
+
+    final s = calculerStats('val', avecLigne, taches, aujourdhui: '2026-10-03');
+    expect((s.xp, s.niveau), (95, 1));
+    expect((s.taches, s.semaine, s.maxParJour, s.weekend, s.joursActifs, s.pieces), (2, 2, 2, 2, 1, 1));
+    final semaine = statsSemaine('val', avecLigne, taches, '2026-09-28');
+    expect((semaine.taches, semaine.xp, semaine.joursActifs, semaine.pieces), (2, 95, 1, 1));
+
+    // Le bonus compte bien dans l'XP : niveau, Bulles du niveau, maison.
+    final plus = [...avecLigne, ligne('2026-10-03', '12:00:00')];
+    final haut = calculerStats('val', plus, taches, aujourdhui: '2026-10-03');
+    expect((haut.xp, haut.niveau), (105, 2));
+    expect(bullesGagnees(haut, {}), bullesNiveau(2));
+    expect(contexteMaison([{'id': 'val'}], plus, taches, aujourdhui: '2026-10-03').xpMaison, 105);
+
+    // Seule (les coches supprimées de l'historique), elle ne fait ni série,
+    // ni jour actif, ni lève-tôt, ni « Tous ensemble », ni quête.
+    final seule = [ligne('2026-10-03', '06:00:00'), ligne('2026-10-02', '23:00:00')];
+    final v = calculerStats('val', seule, taches, aujourdhui: '2026-10-03');
+    final ctx = contexteMaison([{'id': 'val'}], seule, taches, aujourdhui: '2026-10-03');
+    expect(v.xp, 20);
+    expect((v.taches, v.semaine, v.serie, v.meilleureSerie, v.maxParJour, v.weekend, v.joursActifs, v.pieces), (0, 0, 0, 0, 0, 0, 0, 0));
+    expect((v.leveTot, v.coucheTard, ctx.toutLeMondeActif), (false, false, false));
+    expect(succesDebloques(v, ctx), isEmpty);
+    final q = statsSemaine(null, seule, taches, '2026-09-28');
+    expect((q.taches, q.xp, q.joursActifs, q.pieces, q.avant10h), (0, 20, 0, 0, false));
+  });
+
   test('succès et contexte de maison', () {
     final membres = [
       {'id': 'val'},

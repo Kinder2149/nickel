@@ -1,5 +1,40 @@
 # CHANGELOG — Nickel
 
+## 2026-12-01 — Retour d'usage n°9 : 1.5.0 (5004) envoyée en test fermé
+- [DOC] Sur accord de Kinder : version 1.5.0 (5004) envoyée pour examen en test fermé (Alpha), fichier .aab déposé par Kinder, aucun appareil compatible perdu ; contrôles automatiques de Google en cours au moment de la note, puis examen. Testeurs et pays inchangés, fiche non modifiée.
+
+## 2026-12-01 — Retour d'usage n°9, clôture : vérifié, accords attendus
+- [CHECK] Vérification finale par une session neuve (émulateur, variante x86_64 construite depuis la branche) : 10 critères sur 10 et contrôle rapide réussis ; maison jetable « TEST N9 VERIF » créée, avec « TEST N9 » à supprimer sur accord. Non vus : deux vrais téléphones, rappel, notification, départ d'un membre, largeurs 320 et 360.
+- [DOC] Bilan : « Faire la pièce » (une par pièce, fréquence, tour facultatif), écran à cocher avec annulation, bonus de 10 XP, « Votre tour » sur l'accueil et dans le rappel, « Changer cette semaine ». Remarques de la vérification notées en idées parquées. Reste : envoi en test fermé, fusion, test final de Kinder.
+
+## 2026-12-01 — Retour d'usage n°9, clôture : suite complète au vert
+- [CHECK] N3 sur `nickel-retour-9` : analyse propre, 261 tests de l'application, 7 du serveur, 5 des règles (Java 21 d'Android Studio), APK 1.5.0 présent. Graphify : aucune carte dans le projet. Envoi en test fermé reporté après la vérification finale (choix de Kinder).
+
+## 2026-12-01 — Retour d'usage n°9, étape 6 : version 1.5.0 (5004) prête, rien d'envoyé
+- [CODE] [DOC] Version 1.5.0+5004 ; APK universel signé `mobile/build/app/outputs/flutter-apk/Nickel-1.5.0.apk` et paquet signé `publication/app-release.aab` (même certificat que la 1.4.0 et la 5002 ; manifeste Android identique hors numéro de version) ; notes de version dans `publication/PUBLICATION_PLAYSTORE.md` (section 10). N1 : `flutter analyze` sans problème. Non essayés : ni émulateur ni téléphone. Reste, sur accord de Kinder : l'envoi dans la Play Console.
+
+## 2026-12-01 — Retour d'usage n°9, étape 5 close : programme serveur mis en ligne
+- [SERVEUR] Sur accord de Kinder (« Oui, mettre en ligne ») : fonction `prevenirMembres` seule mise à jour (europe-west1, projet `nickel-menage-57692`, code de fb892e7) ; règles et index inchangés. Effet réel non essayé depuis la mise en ligne.
+
+## 2026-12-01 — Retour d'usage n°9, étape 5 : rappel du jour et notification entre membres (non mis en ligne)
+- [CODE] Le rappel « tâches du jour » ajoute « Votre tour : … » à la seule personne dont c'est le tour (remplaçant et membres partis pris en compte), quand la pièce est à faire, en retard ou jamais faite. Programme serveur : la ligne « pièce » n'est ni annoncée ni comptée ; modifié dans le code seulement, non mis en ligne (accord de Kinder attendu). N1 : `flutter analyze` sans problème, tests ciblés 37 sur 37 (nouveau `rappel_tour_test.dart`), serveur 7 sur 7. Rappel non essayé sur un téléphone.
+
+## 2026-12-01 — Retour d'usage n°9, étape 4 : tour sur l'accueil, « Changer cette semaine », départ d'un membre
+- [CODE] « Faire la pièce » est la première ligne de sa pièce, avec « Votre tour » ou « Tour de [prénom] » (aussi dans les listes) ; prénom sur la ligne repliée. « Changer cette semaine » dans la fiche de la tâche (remplacement d'une fois). Un membre parti sort du tour, un remplaçant parti est ignoré. Tâches ordinaires inchangées. N1 : `flutter analyze` sans problème, tests ciblés 89 sur 89 (nouveau `tour_accueil_test.dart`, 320 et 360 de large, police x1 à x2). Non essayé sur émulateur.
+
+## 2026-12-01 — Retour d'usage n°9, étape 3 : bonus et comptages
+- [CODE] « Faire la pièce » donne 10 XP à la personne qui valide si la pièce n'a plus rien en retard, du jour ou jamais fait. La ligne « pièce » compte dans l'XP, les niveaux et les Bulles, jamais comme une tâche de plus (quêtes, séries, succès, compteurs de l'Équipe et du profil). Simulation de trois mois relancée avec le bonus, aucun réglage changé : XP de la maison 4075 sans bonus, 4425 avec. N1 : `flutter analyze` sans problème, tests ciblés 95 sur 95.
+
+## 2026-11-30 — Retour d'usage n°9, étape 2 : écran à cocher et tour
+- [CODE] « FAIT » sur « Faire la pièce » (listes, pièce dépliée, « C'EST FAIT » de la fiche) ouvre un écran à cocher en trois groupes ; au moins une case ; un seul lot (tâches cochées, ligne « pièce » à 0 XP, échéances, tour), annulable quelques secondes. Le tour passe au suivant seulement si le responsable ou son remplaçant valide. N1 : `flutter analyze` sans problème, tests ciblés 72 sur 72. N2 (émulateur, second membre simulé, 1 passage) : trois groupes, annulation sans aucune écriture, tour passé au suivant après le responsable puis inchangé après un autre. Maison jetable « TEST N9 » conservée (suppression à accorder).
+
+## 2026-11-30 — Retour d'usage n°9, étape 1 : créer et modifier « Faire la pièce »
+- [CODE] « Gérer la maison » : chaque pièce propose « + FAIRE LA PIÈCE » tant qu'elle n'en a pas (nom, fréquence, option responsable avec participants et ordre) ; même formulaire à la modification, appui long compris ; formulaire des tâches ordinaires inchangé. Nouveau test `faire_piece_test.dart` (320 et 360 de large, police x1 à x2) ; `flutter analyze` sans problème, tests ciblés 28 sur 28.
+
+## 2026-11-30 — Décision D17 : responsable possible sur une tâche « faire la pièce »
+- [DOC] Contradiction signalée avec D11 et la décision du 2026-09-30 (§ 23) ; Kinder choisit l'ajustement. Réflexion en cours (phase 2), rien de codé.
+- [DOC] Décisions du retour d'usage n°9 figées (« Je valide » de Kinder) et plan écrit (§ 35) puis validé (« Je valide le plan ») ; mission « Plan prêt ».
+
 ## 2026-11-30 — Retour d'usage n°8 : version 1.4.0 (5003), APK construit
 - [CODE] Version 1.4.0+5003 ; deux remarques d'analyse corrigées ; nouveau test `accueil_appui_long_test.dart` (appui long, appui court, emoji de pièce).
 - [CHECK] `flutter analyze` sans problème, 192 tests sur 192. APK `mobile/build/app/outputs/flutter-apk/Nickel-1.4.0.apk`, même certificat que la 1.3.0. Essai sur émulateur (variante x86_64 de la même version, installée par-dessus une version plus ancienne) : bouton « Gérer la maison » dans Équipe, appui long puis modification enregistrée, emoji de pièce choisi et affiché sur l'accueil, bouton retiré de Paramètres. Non vus : police au maximum sur ces écrans, APK universel sur un vrai téléphone. Rien d'envoyé au Play Store. Fusionnée dans `main` (bca21a1) sur accord de Kinder.

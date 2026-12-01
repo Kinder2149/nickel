@@ -27,6 +27,13 @@ int xpRealisation(Map<String, dynamic> realisation) {
   return xp is int ? xp : 10;
 }
 
+/// Bonus de « Faire la pièce » : la validation ne laisse rien à faire (§ 35).
+const xpBonusPiece = 10;
+
+/// La ligne « Faire la pièce » compte dans l'XP (donc les niveaux et les
+/// Bulles), jamais comme une tâche de plus : tout comptage doit l'écarter.
+bool estLignePiece(Map<String, dynamic> realisation) => realisation['type'] == 'piece';
+
 /// XP cumulé nécessaire pour ATTEINDRE le niveau n (niveau 1 = 0).
 /// Avec l'échelle 50 : niv. 2 = 100, niv. 3 = 300, niv. 4 = 600, niv. 5 = 1000…
 int xpPourNiveau(int niveau, {int echelle = 50}) => echelle * niveau * (niveau - 1);
@@ -105,10 +112,11 @@ StatsMembre calculerStats(
   String? aujourdhui,
 }) {
   final jourJ = aujourdhui ?? dateAujourdhui();
-  final siennes = realisations.where((r) => r['realiseParId'] == membreId).toList();
+  final siennes = realisations.where((r) => r['realiseParId'] == membreId);
 
   final parJour = <String, int>{};
   var xp = 0;
+  var nombre = 0;
   var semaine = 0;
   var leveTot = false;
   var coucheTard = false;
@@ -118,6 +126,8 @@ StatsMembre calculerStats(
 
   for (final r in siennes) {
     xp += xpRealisation(r);
+    if (estLignePiece(r)) continue;
+    nombre++;
     final date = r['dateRealisation'] as String;
     parJour[date] = (parJour[date] ?? 0) + 1;
     if (date.compareTo(debutSemaine) >= 0 && date.compareTo(jourJ) <= 0) semaine++;
@@ -160,7 +170,7 @@ StatsMembre calculerStats(
 
   return StatsMembre(
     xp: xp,
-    taches: siennes.length,
+    taches: nombre,
     semaine: semaine,
     serie: serie,
     meilleureSerie: meilleure,

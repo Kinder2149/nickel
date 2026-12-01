@@ -27,6 +27,9 @@ exports.prevenirMembres = onDocumentCreated(
   async (event) => {
     const realisation = event.data && event.data.data();
     if (!realisation || !realisation.realiseParId) return;
+    // La ligne « Faire la pièce » n'est pas annoncée : les coches du même lot
+    // déclenchent chacune leur propre appel.
+    if (L.estLignePiece(realisation)) return;
     const { maisonId } = event.params;
     const auteurId = realisation.realiseParId;
     const db = getFirestore();

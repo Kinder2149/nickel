@@ -221,6 +221,76 @@ Future<String> creerPiece(String maisonId, String nom, {String emoji = ''}) asyn
   return ref.id;
 }
 
+/// À qui est le tour d'une tâche « faire la pièce » parmi les membres
+/// présents : [tourDe], ou, s'il est parti, le suivant présent dans l'ordre
+/// (§ 35). Null s'il n'y a plus aucun participant.
+String? tourPresent(List<String> tour, String? tourDe, Set<String> membres) {
+  final debut = tourDe == null ? 0 : max(0, tour.indexOf(tourDe));
+  for (var i = 0; i < tour.length; i++) {
+    final candidat = tour[(debut + i) % tour.length];
+    if (membres.contains(candidat)) return candidat;
+  }
+  return null;
+}
+
+/// Participants au tour d'une tâche, dans l'ordre (vide = pas de responsable).
+List<String> tourDeTache(Map<String, dynamic> tache) => ((tache['tour'] as List?) ?? const []).whereType<String>().toList();
+
+/// Responsable à afficher : le remplaçant de la semaine s'il est encore là,
+/// sinon la personne dont c'est le tour (§ 35). Null pour une tâche ordinaire
+/// ou sans responsable.
+String? responsablePiece(Map<String, dynamic> tache, Set<String> membres) {
+  if (tache['type'] != 'piece') return null;
+  final prevu = tourPresent(tourDeTache(tache), tache['tourDe'] as String?, membres);
+  if (prevu == null) return null;
+  final remplacant = tache['remplacantId'] as String?;
+  return membres.contains(remplacant) ? remplacant : prevu;
+}
+
+/// « Changer cette semaine » : les champs à écrire pour que [choisi] fasse la
+/// pièce une fois. Choisir la personne prévue annule le remplacement. Null s'il
+/// n'y a plus de tour ou si [choisi] n'est plus membre.
+Map<String, dynamic>? champsRemplacement(Map<String, dynamic> piece, Set<String> membres, String choisi) {
+  final prevu = tourPresent(tourDeTache(piece), piece['tourDe'] as String?, membres);
+  if (prevu == null || !membres.contains(choisi)) return null;
+  return {'tourDe': prevu, 'remplacantId': choisi == prevu ? null : choisi};
+}
+
+Future<void> enregistrerRemplacement(String maisonId, String tacheId, Map<String, dynamic> champs) =>
+    _db.collection('maisons').doc(maisonId).collection('taches').doc(tacheId).update(champs);
+
+/// Réglage du tour à écrire sur une tâche « faire la pièce ».
+typedef ChoixTour = ({List<String> tour, String? tourDe, bool oublierRemplacant});
+
+/// Nouveau réglage après modification des participants : le tour reste à la
+/// même personne si elle participe toujours, sinon il va au premier de la
+/// nouvelle liste ; le remplacement en cours n'est alors plus valable.
+ChoixTour choixTourModifie({
+  required List<String> ancienTour,
+  required String? ancienTourDe,
+  required List<String> nouveauTour,
+  required Set<String> membres,
+}) {
+  final actuel = tourPresent(ancienTour, ancienTourDe, membres);
+  final garde = actuel != null && nouveauTour.contains(actuel);
+  return (
+    tour: nouveauTour,
+    tourDe: garde ? actuel : (nouveauTour.isEmpty ? null : nouveauTour.first),
+    oublierRemplacant: !garde,
+  );
+}
+
+/// Champs en plus d'une tâche « faire la pièce » à sa création. [tour] vide =
+/// pas de responsable ; sinon le premier commence.
+Map<String, dynamic> champsFairePiece(List<String> tour) => {
+      'type': 'piece',
+      'tour': tour,
+      'tourDe': tour.isEmpty ? null : tour.first,
+      'remplacantId': null,
+    };
+
+/// [tourPiece] non null : la tâche est le « faire la pièce » de sa pièce
+/// (§ 35), avec ces participants (liste vide = pas de responsable).
 Future<void> creerTache(
   String maisonId, {
   required String nom,
@@ -233,6 +303,7 @@ Future<void> creerTache(
   String aEviter = '',
   String fiabilite = '',
   int? dureeMinutes,
+  List<String>? tourPiece,
 }) async {
   await _db.collection('maisons').doc(maisonId).collection('taches').add({
     'nom': nom,
@@ -246,6 +317,7 @@ Future<void> creerTache(
     'fiabilite': fiabilite,
     'dureeMinutes': dureeMinutes,
     'prochaineEcheance': null,
+    if (tourPiece != null) ...champsFairePiece(tourPiece),
   });
 }
 
@@ -255,6 +327,12 @@ Future<void> creerTache(
 Future<List<Map<String, dynamic>>> lireTaches(String maisonId) async {
   final snap = await _db.collection('maisons').doc(maisonId).collection('taches').get();
   return snap.docs.map((d) => {'id': d.id, ...d.data()}).toList();
+}
+
+/// Identifiants des membres actuels, lus une fois (rappel quotidien).
+Future<Set<String>> lireIdsMembres(String maisonId) async {
+  final snap = await _db.collection('maisons').doc(maisonId).collection('membres').get();
+  return {for (final d in snap.docs) d.id};
 }
 
 Stream<List<Map<String, dynamic>>> ecouterPieces(String maisonId) {
@@ -292,7 +370,8 @@ Future<void> supprimerPiece(String maisonId, String pieceId) async {
 /// Modifie une Tâche (nom, fréquence, produit, ustensile, astuce, à éviter,
 /// emoji). Ne touche ni à la fiabilité ni à la durée (elles viennent du
 /// modèle) ni à `pieceId` : déplacer une tâche d'une pièce à l'autre est hors
-/// périmètre (comme en V2).
+/// périmètre (comme en V2). [choixTour] ne sert qu'aux tâches « faire la
+/// pièce » ; null = le tour n'est pas touché.
 Future<void> modifierTache(
   String maisonId,
   String tacheId, {
@@ -303,6 +382,7 @@ Future<void> modifierTache(
   String emoji = '🧹',
   String ustensile = '',
   String aEviter = '',
+  ChoixTour? choixTour,
 }) async {
   await _db.collection('maisons').doc(maisonId).collection('taches').doc(tacheId).update({
     'nom': nom,
@@ -312,6 +392,9 @@ Future<void> modifierTache(
     'emoji': emoji,
     'ustensile': ustensile,
     'aEviter': aEviter,
+    if (choixTour != null) 'tour': choixTour.tour,
+    if (choixTour != null) 'tourDe': choixTour.tourDe,
+    if (choixTour != null && choixTour.oublierRemplacant) 'remplacantId': null,
   });
 }
 
@@ -345,6 +428,95 @@ Future<void> enregistrerRealisation(
   lot.update(maison.collection('taches').doc(tacheId), {
     'prochaineEcheance': prochaineEcheance,
   });
+  await lot.commit();
+}
+
+/// Nouveau tour après la validation d'une pièce par [validePar] (§ 35). Le tour
+/// ne passe au suivant que si c'est le responsable (le remplaçant s'il y en a un
+/// de présent) ; après un remplaçant, c'est celui qui suit la personne
+/// remplacée. Null = le tour ne change pas.
+({String tourDe})? tourApresValidation({
+  required List<String> tour,
+  required String? tourDe,
+  required String? remplacantId,
+  required Set<String> membres,
+  required String validePar,
+}) {
+  final prevu = tourPresent(tour, tourDe, membres);
+  if (prevu == null) return null;
+  final responsable = membres.contains(remplacantId) ? remplacantId : prevu;
+  if (validePar != responsable) return null;
+  final apres = tour[(tour.indexOf(prevu) + 1) % tour.length];
+  return (tourDe: tourPresent(tour, apres, membres)!);
+}
+
+/// Tout ce que la validation d'une pièce écrit : les Réalisations à ajouter et
+/// les champs à changer sur chaque tâche.
+typedef EcrituresPiece = ({List<Map<String, dynamic>> realisations, Map<String, Map<String, dynamic>> taches});
+
+/// [piece] est la tâche « faire la pièce », [cochees] les tâches ordinaires
+/// cochées, [taches] toutes celles de la maison. Les tâches non cochées ne sont
+/// pas touchées. La ligne de la pièce vaut le bonus si, une fois les coches
+/// posées, aucune tâche ordinaire de la pièce n'est en retard, du jour ou
+/// jamais faite (§ 35).
+EcrituresPiece ecrituresPiece({
+  required Map<String, dynamic> piece,
+  required List<Map<String, dynamic>> cochees,
+  required Iterable<Map<String, dynamic>> taches,
+  required Set<String> membres,
+  required String profilId,
+  required String dateISO,
+  required String enregistreLe,
+}) {
+  Map<String, dynamic> realisation(Map<String, dynamic> tache, int xp) => {
+        'tacheId': tache['id'],
+        'realiseParId': profilId,
+        'dateRealisation': dateISO,
+        'xp': xp,
+        'enregistreLe': enregistreLe,
+      };
+  String echeance(Map<String, dynamic> tache) => ajouterJours(dateISO, tache['frequenceJours'] as int);
+
+  final suivant = tourApresValidation(
+    tour: tourDeTache(piece),
+    tourDe: piece['tourDe'] as String?,
+    remplacantId: piece['remplacantId'] as String?,
+    membres: membres,
+    validePar: profilId,
+  );
+
+  final faites = {for (final t in cochees) t['id']};
+  final resteAFaire = taches.any((t) {
+    if (t['pieceId'] != piece['pieceId'] || t['type'] == 'piece' || faites.contains(t['id'])) return false;
+    final prevue = t['prochaineEcheance'] as String?;
+    return prevue == null || prevue.compareTo(dateISO) <= 0;
+  });
+
+  return (
+    realisations: [
+      for (final t in cochees) realisation(t, xpPourTache(t)),
+      // La ligne de la pièce : seulement le bonus éventuel, et marquée pour ne
+      // pas compter comme une tâche de plus.
+      {...realisation(piece, resteAFaire ? 0 : xpBonusPiece), 'type': 'piece'},
+    ],
+    taches: {
+      for (final t in cochees) t['id'] as String: {'prochaineEcheance': echeance(t)},
+      piece['id'] as String: {
+        'prochaineEcheance': echeance(piece),
+        if (suivant != null) ...{'tourDe': suivant.tourDe, 'remplacantId': null},
+      },
+    },
+  );
+}
+
+/// Enregistre la validation d'une pièce en un seul lot : tout ou rien.
+Future<void> enregistrerPiece(String maisonId, EcrituresPiece ecritures) async {
+  final maison = _db.collection('maisons').doc(maisonId);
+  final lot = _db.batch();
+  for (final r in ecritures.realisations) {
+    lot.set(maison.collection('realisations').doc(), r);
+  }
+  ecritures.taches.forEach((id, champs) => lot.update(maison.collection('taches').doc(id), champs));
   await lot.commit();
 }
 
