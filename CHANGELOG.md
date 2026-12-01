@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-01 — Retour d'usage n°9, clôture : suite complète au vert
+- [CHECK] N3 sur `nickel-retour-9` : analyse propre, 261 tests de l'application, 7 du serveur, 5 des règles (Java 21 d'Android Studio), APK 1.5.0 présent. Graphify : aucune carte dans le projet. Envoi en test fermé reporté après la vérification finale (choix de Kinder).
+
 ## 2026-12-01 — Retour d'usage n°9, étape 6 : version 1.5.0 (5004) prête, rien d'envoyé
 - [CODE] [DOC] Version 1.5.0+5004 ; APK universel signé `mobile/build/app/outputs/flutter-apk/Nickel-1.5.0.apk` et paquet signé `publication/app-release.aab` (même certificat que la 1.4.0 et la 5002 ; manifeste Android identique hors numéro de version) ; notes de version dans `publication/PUBLICATION_PLAYSTORE.md` (section 10). N1 : `flutter analyze` sans problème. Non essayés : ni émulateur ni téléphone. Reste, sur accord de Kinder : l'envoi dans la Play Console.
 
