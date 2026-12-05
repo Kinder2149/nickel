@@ -1,5 +1,20 @@
 # Nickel — missions closes (détail archivé, R41)
 
+## Retour d'usage n°10 — clos le 2026-12-05
+
+Validation écrite de Kinder : « Je valide le 10 ». Bloc STATUT tel qu'il était avant la clôture :
+
+```
+MISSION : Retour d'usage n°10 (repérer les pièces dans l'onglet « Maison ») — En attente de ton test
+ÉTAPE : 3/3 — Clôture — S — Faite
+REPRISE
+  Fait : étapes 1 à 3 ; vérification finale sans échec ; fusionnée dans main le 2026-12-05 sur accord de Kinder ; APK mobile/build/app/outputs/flutter-apk/Nickel-1.6.0.apk
+  Reste : test et validation écrite de Kinder
+  Prochaine action : Kinder installe la 1.6.0 par-dessus la 1.5.0 et regarde l'onglet « Maison »
+  Branche : main (Kinder2149/nickel)
+  Date : 2026-12-05
+```
+
 ## Retours d'usage n°6 à 9 — clos le 2026-12-05
 
 Validation écrite de Kinder : « Je valide les retours 6 à 9 ». Bloc STATUT tel qu'il était avant la clôture :

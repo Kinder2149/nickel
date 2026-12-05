@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-05 — Retour d'usage n°10 clos
+- [DOC] Validation écrite de Kinder : « Je valide le 10 ». Détail dans `docs/archive/missions_closes.md`. Le n°11 passe « En attente de ton test ».
+
 ## 2026-12-05 — Retour d'usage n°11 fusionné dans main
 - [DOC] Sur accord de Kinder (« Oui, fusionne ») : `nickel-unification-pieces` fusionnée dans `main`, branche supprimée. Le n°11 passera « En attente de ton test » après la validation du n°10.
 
