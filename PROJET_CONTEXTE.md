@@ -10,11 +10,11 @@
 ```
 STATUT DU PROJET : Actif
 MISSION : Retour d'usage n°11 (unifier « Gérer la maison » avec l'onglet « Maison ») — En chantier
-ÉTAPE : 3/4 — L'accès — S — En cours
+ÉTAPE : 4/4 — Clôture — S — En cours
 REPRISE
-  Fait : plan et critères validés (§ 37) ; étapes 1 et 2 closes (c219b7b, d68c0e3, analyse propre, 72 tests ciblés) ; aucun rouge connu ; Kinder a demandé de continuer malgré le seuil de forfait ; à la clôture : « Modifier » et « Supprimer » sont l'un sous l'autre (mots coupés côte à côte)
-  Reste : étapes 3 et 4 du § 37 ; le retour n°10 doit être validé avant que le n°11 passe « En attente de ton test » ; APK et tests avec G:\DEV_RAPIDE\flutter-3.41.4\flutter ; ne jamais toucher à la maison réellement utilisée
-  Prochaine action : lire V:\DEV\METHODO\3_CHANTIER.md, vérifier au git log si l'étape 3 est déjà enregistrée, sinon la lancer (executant-sonnet), critères de l'étape 3 du § 37 (le nouvel accès passe monId à EcranGestion)
+  Fait : plan et critères validés (§ 37) ; étapes 1 à 3 closes (c219b7b, d68c0e3, c5eba16, analyse propre) ; aucun rouge connu ; Kinder a demandé de continuer malgré le seuil de forfait ; à la clôture : « Modifier » et « Supprimer » sont l'un sous l'autre (mots coupés côte à côte)
+  Reste : étape 4 du § 37 (suite complète, 1.7.0, APK, captures, vérification, envoi, accord de fusion) ; le retour n°10 doit être validé avant que le n°11 passe « En attente de ton test » ; APK et tests avec G:\DEV_RAPIDE\flutter-3.41.4\flutter ; ne jamais toucher à la maison réellement utilisée
+  Prochaine action : lire V:\DEV\METHODO\3_CHANTIER.md, vérifier au git log vérifier au git log ce qui est enregistré de l'étape 4, puis la terminer
   Branche : nickel-unification-pieces (Kinder2149/nickel)
   Date : 2026-12-05
 MISSION : Retour d'usage n°10 (repérer les pièces dans l'onglet « Maison ») — En attente de ton test
