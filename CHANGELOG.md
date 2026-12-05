@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-05 — Retour d'usage n°10 : plan validé
+- [DOC] Pièces de l'onglet « Maison » : maquette en tuiles refusée, menus dépliants gardés avec emoji et bordure de couleur ; plan et critères validés par Kinder (§ 36). Statut « Plan prêt », rien de codé.
+
 ## 2026-12-05 — Retours d'usage n°6, 7, 8 et 9 clos
 - [DOC] Validation écrite de Kinder : « Je valide les retours 6 à 9 ». Détail dans `docs/archive/missions_closes.md`.
 - [DOC] À sa demande, retours d'usage relus (conversations, fiche, code) : quatre manques ajoutés aux idées parquées (onglet « Maison » en tuiles, modèle générique, images du jeu, thèmes de l'an 2). Rien de codé.
