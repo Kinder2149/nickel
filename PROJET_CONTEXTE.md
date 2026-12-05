@@ -9,20 +9,12 @@
 
 ```
 STATUT DU PROJET : Actif
-MISSION : Retour d'usage n°11 (unifier « Gérer la maison » avec l'onglet « Maison ») — En chantier
+MISSION : Retour d'usage n°11 (unifier « Gérer la maison » avec l'onglet « Maison ») — En attente de ton test
 ÉTAPE : 4/4 — Clôture — S — Faite
 REPRISE
-  Fait : étapes 1 à 3 ; suite complète au vert (290, serveur 7, règles 5) ; APK mobile/build/app/outputs/flutter-apk/Nickel-1.7.0.apk ; vérification finale sans échec ; fusionnée dans main le 2026-12-05 sur accord de Kinder
-  Reste : validation écrite du n°10 par Kinder, puis passage du n°11 « En attente de ton test » (R29), son test et sa validation
-  Prochaine action : recueillir la validation écrite du n°10 (la 1.7.0 contient la 1.6.0, un seul essai peut couvrir les deux)
-  Branche : main (Kinder2149/nickel)
-  Date : 2026-12-05
-MISSION : Retour d'usage n°10 (repérer les pièces dans l'onglet « Maison ») — En attente de ton test
-ÉTAPE : 3/3 — Clôture — S — Faite
-REPRISE
-  Fait : étapes 1 à 3 ; vérification finale sans échec ; fusionnée dans main le 2026-12-05 sur accord de Kinder ; APK mobile/build/app/outputs/flutter-apk/Nickel-1.6.0.apk
+  Fait : étapes 1 à 4 ; vérification finale sans échec ; fusionnée dans main le 2026-12-05 sur accord de Kinder ; APK mobile/build/app/outputs/flutter-apk/Nickel-1.7.0.apk ; n°10 validé et clos le 2026-12-05
   Reste : test et validation écrite de Kinder
-  Prochaine action : Kinder installe la 1.6.0 par-dessus la 1.5.0 et regarde l'onglet « Maison »
+  Prochaine action : Kinder ouvre « Gérer la maison » depuis l'onglet « Maison » (1.7.0) et regarde les quatre critères du § 37
   Branche : main (Kinder2149/nickel)
   Date : 2026-12-05
 MISSION : Publication Play Store, test fermé (étapes 1 et 2 closes, test fermé depuis le 27/10) — En attente (1)
