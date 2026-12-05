@@ -1,5 +1,9 @@
 # CHANGELOG — Nickel
 
+## 2026-12-05 — Retour d'usage n°11 : vérifié, accord de fusion attendu
+- [CHECK] Vérification finale par une session neuve : critères des étapes 1 à 3, version et APK réussis, aucun échec. Non vérifiés : critères à l'écran, installation par-dessus la 1.6.0, contrôle rapide.
+- [DOC] Bilan : « Gérer la maison » s'ouvre depuis « Maison » et reprend ses pièces et l'état des tâches ; version 1.7.0 (5006). Rien d'envoyé au Play Store.
+
 ## 2026-12-05 — Retour d'usage n°11, étape 4 : version 1.7.0
 - [BUILD] Version 1.7.0 (5006), APK signé comme la 1.6.0 ; 290 tests de l'application, 7 du serveur, 5 des règles réussis ; captures et prompt de vérification prêts.
 

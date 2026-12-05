@@ -12,9 +12,9 @@ STATUT DU PROJET : Actif
 MISSION : Retour d'usage n°11 (unifier « Gérer la maison » avec l'onglet « Maison ») — En chantier
 ÉTAPE : 4/4 — Clôture — S — En cours
 REPRISE
-  Fait : plan et critères validés (§ 37) ; étapes 1 à 3 closes (c219b7b, d68c0e3, c5eba16, analyse propre) ; aucun rouge connu ; Kinder a demandé de continuer malgré le seuil de forfait ; à la clôture : « Modifier » et « Supprimer » sont l'un sous l'autre (mots coupés côte à côte)
-  Reste : étape 4 du § 37 (suite complète, 1.7.0, APK, captures, vérification, envoi, accord de fusion) ; le retour n°10 doit être validé avant que le n°11 passe « En attente de ton test » ; APK et tests avec G:\DEV_RAPIDE\flutter-3.41.4\flutter ; ne jamais toucher à la maison réellement utilisée
-  Prochaine action : lire V:\DEV\METHODO\3_CHANTIER.md, vérifier au git log vérifier au git log ce qui est enregistré de l'étape 4, puis la terminer
+  Fait : étapes 1 à 3 ; suite complète au vert (290, serveur 7, règles 5) ; APK mobile/build/app/outputs/flutter-apk/Nickel-1.7.0.apk ; vérification finale sans échec ; branche envoyée
+  Reste : accord de fusion de Kinder, fusion, puis test ; le n°10 doit être validé avant que le n°11 passe « En attente de ton test » (R29)
+  Prochaine action : demander à Kinder l'accord de fusion de nickel-unification-pieces et où en est le test du n°10
   Branche : nickel-unification-pieces (Kinder2149/nickel)
   Date : 2026-12-05
 MISSION : Retour d'usage n°10 (repérer les pièces dans l'onglet « Maison ») — En attente de ton test
@@ -34,6 +34,7 @@ MISSION : Retour d'usage n°5 (formulaires guidés, messages d'erreur, historiqu
   Détail : validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance)
 MISSION : Jeu, mission 4 (objets permanents remplacés) — Close
 IDÉES PARQUÉES :
+  - « Gérer la maison » ouvert dans les 5 secondes après « Fait » peut montrer la tâche encore à faire (lu dans le code, non essayé)
   - Passer le projet au Flutter 3.50.1 du PC fixe (Gradle 9.3.1 exigé, « material » déprécié)
   - Marché : rayons trop bas sous la vitrine, et à garder en haut au défilement
   - Marché : prix « il manque » gris pâle ; objectif non repéré sur sa carte ; objets à succès et couverture « Sommet » pauvres à côté des images ; pointe du « Blason du lion » coupée
@@ -530,6 +531,14 @@ L'ensemble du cadrage est figé. L'exécution peut démarrer à l'étape 1.
 - 1.6.0 (5005) construite avec une copie à part de Flutter 3.41.4 (`G:\DEV_RAPIDE\flutter-3.41.4`, accord de Kinder). Le Flutter 3.50.1 du PC ne construit pas le projet (Gradle 8.14, 9.3.1 exigé) : passage à faire dans une mission à part.
 - Vérification finale : critères 1 à 7 et APK réussis, aucun échec. Non vérifiés : installation par-dessus la 1.5.0, contrôle rapide (service d'installation de l'émulateur en panne, deux essais), tout affichage sur un appareil. Le test de Kinder les couvre.
 - Choix faits sans nouvelle décision : « Autres » a aussi 🏠 et son cadre ; nom à deux mots reconnus, le premier écrit l'emporte (« Chambre avec douche » → 🛏️).
+- Envoi en test fermé Play : hors mission, accord à part.
+
+### Après le retour d'usage n°11 (2026-12-05)
+
+- 1.7.0 (5006), même certificat que la 1.6.0. Vérification finale : étapes 1 à 3, version et APK réussis, aucun échec. Non vérifiés : les quatre critères à l'écran, l'installation par-dessus la 1.6.0, le contrôle rapide, la police au maximum à l'image (prouvée par test).
+- Choix faits sans nouvelle décision : « Modifier » et « Supprimer » l'un sous l'autre (mots coupés côte à côte) ; lignes de tâche identiques à l'accueil, astuce retirée de la ligne ; les deux boutons de « Maison » passent sous « Bonjour » si la place manque.
+- Chantier poursuivi au-delà du seuil de forfait (85 %), sur demande de Kinder (« Continue »).
+- À regarder au test : dans une pièce dépliée, « Modifier » et « Supprimer » de la pièce passent avant les tâches et ne disent pas qu'ils visent la pièce.
 - Envoi en test fermé Play : hors mission, accord à part.
 
 ---
