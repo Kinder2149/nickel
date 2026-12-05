@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-05 — Retour d'usage n°11 fusionné dans main
+- [DOC] Sur accord de Kinder (« Oui, fusionne ») : `nickel-unification-pieces` fusionnée dans `main`, branche supprimée. Le n°11 passera « En attente de ton test » après la validation du n°10.
+
 ## 2026-12-05 — Retour d'usage n°11 : vérifié, accord de fusion attendu
 - [CHECK] Vérification finale par une session neuve : critères des étapes 1 à 3, version et APK réussis, aucun échec. Non vérifiés : critères à l'écran, installation par-dessus la 1.6.0, contrôle rapide.
 - [DOC] Bilan : « Gérer la maison » s'ouvre depuis « Maison » et reprend ses pièces et l'état des tâches ; version 1.7.0 (5006). Rien d'envoyé au Play Store.

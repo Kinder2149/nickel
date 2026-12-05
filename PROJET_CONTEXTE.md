@@ -10,12 +10,12 @@
 ```
 STATUT DU PROJET : Actif
 MISSION : Retour d'usage n°11 (unifier « Gérer la maison » avec l'onglet « Maison ») — En chantier
-ÉTAPE : 4/4 — Clôture — S — En cours
+ÉTAPE : 4/4 — Clôture — S — Faite
 REPRISE
-  Fait : étapes 1 à 3 ; suite complète au vert (290, serveur 7, règles 5) ; APK mobile/build/app/outputs/flutter-apk/Nickel-1.7.0.apk ; vérification finale sans échec ; branche envoyée
-  Reste : accord de fusion de Kinder, fusion, puis test ; le n°10 doit être validé avant que le n°11 passe « En attente de ton test » (R29)
-  Prochaine action : demander à Kinder l'accord de fusion de nickel-unification-pieces et où en est le test du n°10
-  Branche : nickel-unification-pieces (Kinder2149/nickel)
+  Fait : étapes 1 à 3 ; suite complète au vert (290, serveur 7, règles 5) ; APK mobile/build/app/outputs/flutter-apk/Nickel-1.7.0.apk ; vérification finale sans échec ; fusionnée dans main le 2026-12-05 sur accord de Kinder
+  Reste : validation écrite du n°10 par Kinder, puis passage du n°11 « En attente de ton test » (R29), son test et sa validation
+  Prochaine action : recueillir la validation écrite du n°10 (la 1.7.0 contient la 1.6.0, un seul essai peut couvrir les deux)
+  Branche : main (Kinder2149/nickel)
   Date : 2026-12-05
 MISSION : Retour d'usage n°10 (repérer les pièces dans l'onglet « Maison ») — En attente de ton test
 ÉTAPE : 3/3 — Clôture — S — Faite
