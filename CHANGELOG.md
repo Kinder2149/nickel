@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-05 — Retour d'usage n°10 fusionné dans main
+- [DOC] Sur accord de Kinder (« Oui, fusionne ») : `nickel-retour-n10` fusionnée dans `main`, branche supprimée. Mission « En attente de ton test » (1.6.0 à installer).
+
 ## 2026-12-05 — Retour d'usage n°10 : vérifié, accord de fusion attendu
 - [CHECK] Vérification finale par une session neuve : critères 1 à 7 et APK 1.6.0 réussis, aucun échec. Non vérifiés : installation par-dessus la 1.5.0 et contrôle rapide (service d'installation de l'émulateur en panne, deux essais).
 - [DOC] Bilan : dans l'onglet « Maison », chaque pièce a son cadre, un grand emoji (choisi d'après le nom à défaut) et un bord rouge, vert ou noir ; version 1.6.0 (5005). Rien d'envoyé au Play Store.

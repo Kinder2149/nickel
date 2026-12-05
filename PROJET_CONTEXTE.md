@@ -9,13 +9,13 @@
 
 ```
 STATUT DU PROJET : Actif
-MISSION : Retour d'usage n°10 (repérer les pièces dans l'onglet « Maison ») — En chantier
+MISSION : Retour d'usage n°10 (repérer les pièces dans l'onglet « Maison ») — En attente de ton test
 ÉTAPE : 3/3 — Clôture — S — Faite
 REPRISE
-  Fait : étapes 1 à 3 ; vérification finale sans échec le 2026-12-05 ; branche envoyée en ligne ; APK mobile/build/app/outputs/flutter-apk/Nickel-1.6.0.apk
-  Reste : accord de fusion, puis test et validation écrite de Kinder
-  Prochaine action : Kinder donne-t-il son accord pour fusionner nickel-retour-n10 dans main ?
-  Branche : nickel-retour-n10 (Kinder2149/nickel)
+  Fait : étapes 1 à 3 ; vérification finale sans échec ; fusionnée dans main le 2026-12-05 sur accord de Kinder ; APK mobile/build/app/outputs/flutter-apk/Nickel-1.6.0.apk
+  Reste : test et validation écrite de Kinder
+  Prochaine action : Kinder installe la 1.6.0 par-dessus la 1.5.0 et regarde l'onglet « Maison »
+  Branche : main (Kinder2149/nickel)
   Date : 2026-12-05
 MISSION : Publication Play Store, test fermé (étapes 1 et 2 closes, test fermé depuis le 27/10) — En attente (1)
 MISSION : Vérifications terrain (Mission A) — En attente (2)
