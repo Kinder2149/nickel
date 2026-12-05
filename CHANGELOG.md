@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-05 — Retour d'usage n°11 : pause forfait avant l'étape 1
+- [DOC] Forfait à 85 % sur 5 h au démarrage du chantier : rien lancé ni codé, relais. Reprise à l'étape 1.
+
 ## 2026-12-05 — Retour d'usage n°11 : plan validé
 - [DOC] « Gérer la maison » à unifier avec l'onglet « Maison » ; plan (4 étapes) et critères validés par Kinder (§ 37). Statut « Plan prêt », rien de codé.
 

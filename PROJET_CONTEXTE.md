@@ -12,9 +12,9 @@ STATUT DU PROJET : Actif
 MISSION : Retour d'usage n°11 (unifier « Gérer la maison » avec l'onglet « Maison ») — Plan prêt
 ÉTAPE : 1/4 — Les pièces — S — À faire
 REPRISE
-  Fait : plan et critères validés par Kinder le 2026-12-05 (§ 37) ; rien de codé
-  Reste : étapes 1 à 4 du § 37
-  Prochaine action : lancer l'étape 1 (executant-sonnet), critères de l'étape 1 du § 37
+  Fait : plan et critères validés par Kinder le 2026-12-05 (§ 37) ; rien de codé ; pause forfait avant l'étape 1 ; code inchangé depuis la suite complète au vert (285a63c), pas de N3 au départ, aucun rouge connu
+  Reste : étapes 1 à 4 du § 37 ; le retour n°10 doit être validé avant que le n°11 passe « En attente de ton test » ; APK et tests avec G:\DEV_RAPIDE\flutter-3.41.4\flutter ; ne jamais toucher à la maison réellement utilisée
+  Prochaine action : lire V:\DEV\METHODO\3_CHANTIER.md puis lancer l'étape 1 (executant-sonnet), critères de l'étape 1 du § 37
   Branche : nickel-unification-pieces (Kinder2149/nickel)
   Date : 2026-12-05
 MISSION : Retour d'usage n°10 (repérer les pièces dans l'onglet « Maison ») — En attente de ton test
