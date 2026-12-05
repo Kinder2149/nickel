@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-05 — Retour d'usage n°11 : plan validé
+- [DOC] « Gérer la maison » à unifier avec l'onglet « Maison » ; plan (4 étapes) et critères validés par Kinder (§ 37). Statut « Plan prêt », rien de codé.
+
 ## 2026-12-05 — Retour d'usage n°10 fusionné dans main
 - [DOC] Sur accord de Kinder (« Oui, fusionne ») : `nickel-retour-n10` fusionnée dans `main`, branche supprimée. Mission « En attente de ton test » (1.6.0 à installer).
 
