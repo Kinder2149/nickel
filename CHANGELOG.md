@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-05 — Retour d'usage n°11, étape 4 : version 1.7.0
+- [BUILD] Version 1.7.0 (5006), APK signé comme la 1.6.0 ; 290 tests de l'application, 7 du serveur, 5 des règles réussis ; captures et prompt de vérification prêts.
+
 ## 2026-12-05 — Retour d'usage n°11, étape 3 : l'accès
 - [UI] « Gérer la maison » s'ouvre aussi depuis l'onglet « Maison », à côté de « Paramètres » (le bouton d'« Équipe » reste) ; les messages d'aide indiquent ce chemin.
 
