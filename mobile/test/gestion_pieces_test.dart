@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nickel_mobile/donnees.dart';
 import 'package:nickel_mobile/ecran_gestion.dart';
 import 'package:nickel_mobile/palette.dart';
 import 'package:nickel_mobile/widgets_accueil.dart';
@@ -157,5 +158,98 @@ void main() {
     await toucher(tester, find.descendant(of: find.byType(AlertDialog), matching: find.text('🌿')));
     await toucher(tester, find.text('Enregistrer'));
     expect(journal.last, ('cui', 'Cuisine', '🌿'));
+  });
+
+  group('les tâches', () {
+    String jour(int ecart) => DateTime.now().add(Duration(days: ecart)).toIso8601String().substring(0, 10);
+    // Données dans le désordre : l'ordre vient du classement.
+    late final taches = <Map<String, dynamic>>[
+      {'id': 'fait', 'nom': 'Sol', 'pieceId': 'cui', 'frequenceJours': 2, 'prochaineEcheance': jour(2)},
+      {'id': 'venir', 'nom': 'Four', 'pieceId': 'cui', 'frequenceJours': 30, 'prochaineEcheance': jour(5)},
+      {'id': 'jamais', 'nom': 'Frigo', 'pieceId': 'cui', 'frequenceJours': 14},
+      {'id': 'jour', 'nom': 'Table', 'pieceId': 'cui', 'frequenceJours': 1, 'prochaineEcheance': dateAujourdhui()},
+      {'id': 'retard', 'nom': 'Évier', 'pieceId': 'cui', 'frequenceJours': 7, 'prochaineEcheance': '2000-01-01', 'produit': 'Vinaigre', 'astuce': 'Rincer'},
+      {'id': 'piece', 'nom': 'Faire la cuisine', 'pieceId': 'cui', 'frequenceJours': 7, 'type': 'piece', 'tour': ['a'], 'tourDe': 'a', 'prochaineEcheance': jour(3)},
+    ];
+    late final realisations = <Map<String, dynamic>>[
+      {'tacheId': 'fait', 'dateRealisation': dateAujourdhui(), 'realiseParId': 'a'},
+    ];
+    const noms = ['Faire la cuisine', 'Évier', 'Table', 'Frigo', 'Four', 'Sol'];
+
+    Widget ecran({String? monId}) => EcranGestion(
+          maisonId: 'm',
+          monId: monId,
+          fluxPieces: Stream.value(_pieces),
+          fluxTaches: Stream.value(taches),
+          fluxMembres: Stream.value(_membres),
+          fluxRealisations: Stream.value(realisations),
+        );
+
+    Finder ligne(String nom) => find.widgetWithText(LigneTache, nom);
+    LigneTache lue(WidgetTester tester, String nom) => tester.widget<LigneTache>(ligne(nom));
+    List<String> ordre(WidgetTester tester) => [for (final l in tester.widgetList<LigneTache>(find.byType(LigneTache))) l.tache['nom'] as String];
+
+    testWidgets('même état, même tour et même ordre que sur l\'accueil', (tester) async {
+      await monter(
+        tester,
+        Scaffold(
+          body: VueAccueil(
+            classement: classerTaches(taches, realisations: realisations, enAttente: const {}, nomPiece: (_) => 'Cuisine'),
+            pieces: _pieces,
+            enAttente: FaitsEnAttente(surChangement: () {}),
+            nomPiece: (_) => 'Cuisine',
+            prenomMembre: (id) => id == 'a' ? 'Alex' : null,
+            membres: const {'a'},
+            monId: 'a',
+            surFait: (_) {},
+            surFiche: (_) {},
+          ),
+        ),
+      );
+      await toucher(tester, entete('cui'));
+      expect(ordre(tester), noms);
+      final attendu = {for (final n in noms) n: (lue(tester, n).sousTitre, lue(tester, n).couleurSousTitre)};
+
+      await tester.pumpWidget(const SizedBox());
+      await monter(tester, ecran(monId: 'a'));
+      await toucher(tester, entete('cui'));
+      expect(ordre(tester), noms);
+      for (final n in noms) {
+        expect((lue(tester, n).sousTitre, lue(tester, n).couleurSousTitre), attendu[n], reason: n);
+      }
+      expect(lue(tester, 'Faire la cuisine').sousTitre, 'Votre tour · Dans 3 j');
+      expect(lue(tester, 'Évier').sousTitre, startsWith('En retard de '));
+      expect(lue(tester, 'Table').sousTitre, 'Aujourd\'hui');
+      expect(lue(tester, 'Frigo').sousTitre, 'Jamais faite');
+      expect(lue(tester, 'Sol').sousTitre, 'Fait par Alex');
+    });
+
+    testWidgets('fréquence et produit, astuce seulement dans « Modifier »', (tester) async {
+      await monter(tester, ecran());
+      await toucher(tester, entete('cui'));
+      expect(find.text('Tous les 7 j · Vinaigre'), findsOneWidget);
+      expect(find.text('Tous les 30 j'), findsOneWidget);
+      expect(find.text('Rincer'), findsNothing);
+      expect(lue(tester, 'Faire la cuisine').sousTitre, startsWith('Tour de Alex'));
+      await toucher(tester, ligne('Évier'));
+      await toucher(tester, find.descendant(of: cadre('cui'), matching: find.text('MODIFIER')).last);
+      expect(find.widgetWithText(TextField, 'Rincer'), findsOneWidget);
+    });
+
+    testWidgets('toucher une ligne : modifier ou supprimer, rien à cocher', (tester) async {
+      await monter(tester, ecran());
+      await toucher(tester, entete('cui'));
+      expect(find.text('FAIT'), findsNothing);
+      expect(find.byIcon(Icons.check), findsNothing);
+      // Les deux boutons de la pièce.
+      expect(find.text('MODIFIER'), findsOneWidget);
+      expect(find.text('SUPPRIMER'), findsOneWidget);
+      await toucher(tester, ligne('Évier'));
+      expect(find.text('MODIFIER'), findsNWidgets(2));
+      expect(find.text('SUPPRIMER'), findsNWidgets(2));
+      expect(find.text('FAIT'), findsNothing);
+      await toucher(tester, find.text('SUPPRIMER').last);
+      expect(find.text('Supprimer cette tâche ?'), findsOneWidget);
+    });
   });
 }

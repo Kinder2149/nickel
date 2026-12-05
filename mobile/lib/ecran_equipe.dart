@@ -79,7 +79,7 @@ class _EcranEquipeState extends State<EcranEquipe> {
         children: [
           OutlinedButton.icon(
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => EcranGestion(maisonId: widget.maisonId)),
+              MaterialPageRoute(builder: (_) => EcranGestion(maisonId: widget.maisonId, monId: widget.profil.id)),
             ),
             style: boutonSecondaire(),
             icon: const Icon(Icons.home_work_outlined),

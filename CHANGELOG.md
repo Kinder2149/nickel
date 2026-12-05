@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-05 — Retour d'usage n°11, étape 2 : les tâches
+- [UI] Dans « Gérer la maison », chaque tâche montre le même état et le même tour que l'accueil, dans le même ordre, avec sa fréquence et son produit ; l'astuce reste dans « Modifier » ; toucher la ligne propose « Modifier » et « Supprimer », rien ne se coche.
+
 ## 2026-12-05 — Retour d'usage n°11, étape 1 : les pièces
 - [UI] « Gérer la maison » présente les pièces comme l'accueil (icône, cadre, résumé), repliées à l'ouverture ; pièce vide en cadre neutre « Aucune tâche » ; icône affichée entourée dans « Modifier la pièce » ; « Modifier » et « Supprimer » l'un sous l'autre.
 

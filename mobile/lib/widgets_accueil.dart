@@ -307,20 +307,12 @@ class _VueAccueilState extends State<VueAccueil> {
   String _sousTitre(String etat, Map<String, dynamic> t, bool dansPiece) =>
       [etat, if (!dansPiece) widget.nomPiece(t)].where((x) => x.isNotEmpty).join(' · ');
 
+  EtatTache _etat(Map<String, dynamic> t, bool dansPiece) =>
+      etatTache(t, faitesDuJour: widget.classement.faitesDuJour, prenomMembre: widget.prenomMembre, dansPiece: dansPiece);
+
   Widget _ligneAFaire(Map<String, dynamic> t, {bool dansPiece = false}) {
-    final statut = statutTache(t);
-    var etat = '';
-    var couleur = Palette.encreDouce;
-    if (statut == 'retard') {
-      final jours = joursEntre(t['prochaineEcheance'] as String, dateAujourdhui());
-      etat = 'En retard de $jours j';
-      couleur = Palette.rouge;
-    } else if (statut == 'aujourdhui') {
-      etat = 'Aujourd\'hui';
-    } else if (dansPiece) {
-      etat = 'Jamais faite';
-    }
-    return _ligne(t, sousTitre: _sousTitre(etat, t, dansPiece), couleurSousTitre: couleur, caseAppuyee: true, bouton: _bouton('FAIT', () => widget.surFait(t)));
+    final etat = _etat(t, dansPiece);
+    return _ligne(t, sousTitre: _sousTitre(etat.texte, t, dansPiece), couleurSousTitre: etat.couleur, caseAppuyee: true, bouton: _bouton('FAIT', () => widget.surFait(t)));
   }
 
   Widget _ligneFait(Map<String, dynamic> t, {bool dansPiece = false}) {
@@ -330,16 +322,13 @@ class _VueAccueilState extends State<VueAccueil> {
       final gain = t['type'] == 'piece' ? '' : ' · +${xpPourTache(t)} XP';
       return _ligne(t, sousTitre: 'Fait$gain · annulable quelques secondes', bouton: _bouton('ANNULER', () => widget.enAttente.annuler(id)));
     }
-    final par = widget.prenomMembre(widget.classement.faitesDuJour[id]?['realiseParId'] as String?);
-    final etat = par != null ? 'Fait par $par' : (dansPiece ? 'Fait' : '');
-    return _ligne(t, sousTitre: _sousTitre(etat, t, dansPiece), couleurSousTitre: Palette.vert);
+    final etat = _etat(t, dansPiece);
+    return _ligne(t, sousTitre: _sousTitre(etat.texte, t, dansPiece), couleurSousTitre: etat.couleur);
   }
 
   Widget _ligneAVenir(Map<String, dynamic> t, {bool dansPiece = false}) {
-    final jours = joursEntre(dateAujourdhui(), t['prochaineEcheance'] as String);
-    final quand = jours == 1 ? 'Demain' : 'Dans $jours j';
     // Toujours cochable, même en avance (D7, règle héritée de la V1).
-    return _ligne(t, sousTitre: _sousTitre(quand, t, dansPiece), bouton: _bouton('FAIT', () => widget.surFait(t)));
+    return _ligne(t, sousTitre: _sousTitre(_etat(t, dansPiece).texte, t, dansPiece), bouton: _bouton('FAIT', () => widget.surFait(t)));
   }
 
   Widget _ligne(Map<String, dynamic> t, {required String sousTitre, Color couleurSousTitre = Palette.encreDouce, bool caseAppuyee = false, Widget? bouton}) {
@@ -457,6 +446,35 @@ class CadrePiece extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+typedef EtatTache = ({String texte, Color couleur});
+
+/// L'état écrit sous une tâche (accueil et « Gérer la maison »). [dansPiece] :
+/// vue par pièce, où une tâche jamais faite ou faite le dit.
+EtatTache etatTache(
+  Map<String, dynamic> t, {
+  required Map<String, Map<String, dynamic>> faitesDuJour,
+  required String? Function(String?) prenomMembre,
+  bool dansPiece = true,
+}) {
+  final faite = faitesDuJour[t['id']];
+  if (faite != null) {
+    final par = prenomMembre(faite['realiseParId'] as String?);
+    return (texte: par != null ? 'Fait par $par' : (dansPiece ? 'Fait' : ''), couleur: Palette.vert);
+  }
+  switch (statutTache(t)) {
+    case 'retard':
+      final jours = joursEntre(t['prochaineEcheance'] as String, dateAujourdhui());
+      return (texte: 'En retard de $jours j', couleur: Palette.rouge);
+    case 'aujourdhui':
+      return (texte: 'Aujourd\'hui', couleur: Palette.encreDouce);
+    case 'avenir':
+      final jours = joursEntre(dateAujourdhui(), t['prochaineEcheance'] as String);
+      return (texte: jours == 1 ? 'Demain' : 'Dans $jours j', couleur: Palette.encreDouce);
+    default:
+      return (texte: dansPiece ? 'Jamais faite' : '', couleur: Palette.encreDouce);
   }
 }
 
@@ -621,6 +639,8 @@ class LigneTache extends StatelessWidget {
     this.couleurSousTitre = Palette.encreDouce,
     this.caseAppuyee = false,
     this.bouton,
+    this.detail,
+    this.fin,
   });
 
   final Map<String, dynamic> tache;
@@ -628,6 +648,12 @@ class LigneTache extends StatelessWidget {
   final Color couleurSousTitre;
   final bool caseAppuyee;
   final Widget? bouton;
+
+  /// Seconde ligne, discrète, sous le sous-titre.
+  final String? detail;
+
+  /// Remplace le bouton et la coche en bout de ligne.
+  final Widget? fin;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
@@ -667,12 +693,13 @@ class LigneTache extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(sousTitre, style: TextStyle(fontSize: 12, color: couleurSousTitre)),
                     ),
+                  if (detail != null) Text(detail!, style: const TextStyle(fontSize: 11, color: Palette.encreDouce)),
                   if (grande && bouton != null) Padding(padding: const EdgeInsets.only(top: 6), child: bouton),
                 ],
               ),
             ),
             const SizedBox(width: 8),
-            if (bouton == null) coche else if (!grande) bouton!,
+            if (fin != null) fin! else if (bouton == null) coche else if (!grande) bouton!,
           ],
         ),
       ),

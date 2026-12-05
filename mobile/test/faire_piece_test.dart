@@ -191,7 +191,9 @@ void main() {
           EcranGestion(
             maisonId: 'm',
             fluxPieces: Stream.value(const [{'id': 'cui', 'nom': 'Cuisine'}]),
-            fluxTaches: Stream.value(const []),
+            fluxTaches: Stream.value(const [
+              {'id': 'u', 'nom': 'Dégraisser entièrement la hotte', 'pieceId': 'cui', 'frequenceJours': 30, 'produit': 'Dégraissant multi-surfaces', 'prochaineEcheance': '2000-01-01'},
+            ]),
             fluxMembres: Stream.value(membres),
             fluxRealisations: Stream.value(const []),
           ),

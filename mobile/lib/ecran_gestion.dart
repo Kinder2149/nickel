@@ -15,9 +15,12 @@ import 'widgets_accueil.dart';
 /// structure en .json (fonctionnalité secondaire de la V2) n'est pas repris
 /// ici, laissé pour les finitions (étape 7) si besoin.
 class EcranGestion extends StatefulWidget {
-  const EcranGestion({super.key, required this.maisonId, this.fluxPieces, this.fluxTaches, this.fluxMembres, this.fluxRealisations, this.ecriturePiece});
+  const EcranGestion({super.key, required this.maisonId, this.fluxPieces, this.fluxTaches, this.fluxMembres, this.fluxRealisations, this.ecriturePiece, this.monId});
 
   final String maisonId;
+
+  /// Moi : pour écrire « Votre tour » comme sur l'accueil.
+  final String? monId;
 
   /// Remplacent la lecture en ligne dans les tests d'écran.
   final Stream<List<Map<String, dynamic>>>? fluxPieces;
@@ -329,26 +332,22 @@ class _EcranGestionState extends State<EcranGestion> {
         _cartePiece(
           rangees[p['id']] ?? (id: p['id'] as String, nom: p['nom'] as String, emoji: (p['emoji'] as String?) ?? '', taches: const [], aFaire: 0, enRetard: 0),
           p,
+          classement.faitesDuJour,
         ),
-      if (autres != null) _cartePiece(autres, null),
+      if (autres != null) _cartePiece(autres, null, classement.faitesDuJour),
     ];
   }
 
   /// [piece] est null pour « Autres » : pas d'action sur une pièce inconnue.
-  Widget _cartePiece(TachesPiece rangee, Map<String, dynamic>? piece) {
+  Widget _cartePiece(TachesPiece rangee, Map<String, dynamic>? piece, Map<String, Map<String, dynamic>> faitesDuJour) {
     final id = rangee.id;
     final depliee = _depliees.contains(id);
     return CadrePiece(
       piece: rangee,
       depliee: depliee,
       surBascule: () => setState(() => depliee ? _depliees.remove(id) : _depliees.add(id)),
-      membres: {for (final m in _membres) m['id'] as String},
-      prenomMembre: (uid) {
-        for (final m in _membres) {
-          if (m['id'] == uid) return m['prenom'] as String;
-        }
-        return null;
-      },
+      membres: _idsMembres,
+      prenomMembre: _prenomMembre,
       contenu: [
         if (piece != null)
           _actions(
@@ -356,7 +355,7 @@ class _EcranGestionState extends State<EcranGestion> {
             onModifier: () => _modifierPiece(piece),
             onSupprimer: () => _supprimerPiece(piece),
           ),
-        for (final tache in rangee.taches) _ligneTache(tache),
+        for (final tache in rangee.taches) _ligneTache(tache, faitesDuJour),
         if (piece != null) ...[
           const SizedBox(height: 4),
           if (_tachesRecues && !rangee.taches.any((t) => t['type'] == 'piece')) ...[
@@ -379,56 +378,44 @@ class _EcranGestionState extends State<EcranGestion> {
     );
   }
 
-  Widget _ligneTache(Map<String, dynamic> tache) {
-    final sousTitre = [
-      'Tous les ${tache['frequenceJours']} j',
-      if ((tache['produit'] as String?)?.isNotEmpty ?? false) tache['produit'] as String,
-    ].join(' · ');
-    final astuce = tache['astuce'] as String?;
+  Set<String> get _idsMembres => {for (final m in _membres) m['id'] as String};
 
+  String? _prenomMembre(String? uid) {
+    for (final m in _membres) {
+      if (m['id'] == uid) return m['prenom'] as String;
+    }
+    return null;
+  }
+
+  /// Même état et même tour que sur l'accueil, puis fréquence et produit. On ne
+  /// coche rien ici : toucher la ligne propose ses actions.
+  Widget _ligneTache(Map<String, dynamic> tache, Map<String, Map<String, dynamic>> faitesDuJour) {
+    final etat = etatTache(tache, faitesDuJour: faitesDuJour, prenomMembre: _prenomMembre);
+    final responsable = responsablePiece(tache, _idsMembres);
+    final produit = (tache['produit'] as String?) ?? '';
     final ouvert = _deroules.contains(tache['id']);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          InkWell(
-            onTap: () => _basculer(tache['id'] as String),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: Palette.papierClair, border: Border.all(color: Palette.trait)),
-                  child: Text((tache['emoji'] as String?) ?? emojiParDefaut, style: const TextStyle(fontSize: 18)),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(tache['nom'] as String, style: const TextStyle(fontWeight: FontWeight.w600, color: Palette.encre)),
-                      Text(sousTitre, style: const TextStyle(fontSize: 11, color: Palette.encreDouce)),
-                      if (astuce != null && astuce.isNotEmpty)
-                        Text(astuce, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Palette.encreFaible)),
-                    ],
-                  ),
-                ),
-                Icon(ouvert ? Icons.expand_less : Icons.expand_more, color: Palette.encreDouce),
-              ],
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LigneTache(
+          tache: tache,
+          sousTitre: [
+            if (responsable != null) libelleTour(responsable, widget.monId, _prenomMembre),
+            etat.texte,
+          ].join(' · '),
+          couleurSousTitre: etat.couleur,
+          detail: ['Tous les ${tache['frequenceJours']} j', if (produit.isNotEmpty) produit].join(' · '),
+          fin: Icon(ouvert ? Icons.expand_less : Icons.expand_more, color: Palette.encreDouce),
+          onTap: () => _basculer(tache['id'] as String),
+        ),
+        if (ouvert)
+          _actions(
+            libelleModifier: 'MODIFIER',
+            onModifier: () => _ouvrirFormulaireTache(tache['pieceId'] as String, tacheExistante: tache),
+            onSupprimer: () => _supprimerTache(tache),
           ),
-          if (ouvert)
-            _actions(
-              libelleModifier: 'MODIFIER',
-              onModifier: () => _ouvrirFormulaireTache(tache['pieceId'] as String, tacheExistante: tache),
-              onSupprimer: () => _supprimerTache(tache),
-            ),
-        ],
-      ),
+      ],
     );
   }
 }
