@@ -34,7 +34,8 @@ void main() {
         ),
       ),
     ));
-    expect(find.text('🚿  Salle de bain'), findsOneWidget);
+    expect(find.text('🚿'), findsOneWidget);
+    expect(find.text('Salle de bain'), findsOneWidget);
     expect(find.text('Cuisine'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('piece-sdb')));

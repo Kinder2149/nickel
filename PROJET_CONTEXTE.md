@@ -9,6 +9,14 @@
 
 ```
 STATUT DU PROJET : Actif
+MISSION : Retour d'usage n°10 (repérer les pièces dans l'onglet « Maison ») — En attente de ton test
+ÉTAPE : 3/3 — Clôture — S — Faite
+REPRISE
+  Fait : étapes 1 à 3 ; vérification finale sans échec ; fusionnée dans main le 2026-12-05 sur accord de Kinder ; APK mobile/build/app/outputs/flutter-apk/Nickel-1.6.0.apk
+  Reste : test et validation écrite de Kinder
+  Prochaine action : Kinder installe la 1.6.0 par-dessus la 1.5.0 et regarde l'onglet « Maison »
+  Branche : main (Kinder2149/nickel)
+  Date : 2026-12-05
 MISSION : Publication Play Store, test fermé (étapes 1 et 2 closes, test fermé depuis le 27/10) — En attente (1)
 MISSION : Vérifications terrain (Mission A) — En attente (2)
   Détail : statut d'origine « Plan validé » (hors liste)
@@ -18,6 +26,8 @@ MISSION : Retour d'usage n°5 (formulaires guidés, messages d'erreur, historiqu
   Détail : validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance)
 MISSION : Jeu, mission 4 (objets permanents remplacés) — Close
 IDÉES PARQUÉES :
+  - « Gérer la maison » montre l'emoji enregistré, pas celui affiché dans l'onglet « Maison »
+  - Passer le projet au Flutter 3.50.1 du PC fixe (Gradle 9.3.1 exigé, « material » déprécié)
   - Marché : rayons trop bas sous la vitrine, et à garder en haut au défilement
   - Marché : prix « il manque » gris pâle ; objectif non repéré sur sa carte ; objets à succès et couverture « Sommet » pauvres à côté des images ; pointe du « Blason du lion » coupée
   - Fenêtre « Modifier » : couverture noire choisie sans repère visible
@@ -32,7 +42,6 @@ IDÉES PARQUÉES :
   - Faire la pièce : annoncer le bonus de 10 XP (bandeau, « Comment ça marche ? »)
   - Faire la pièce : le bloc « Fait » compte la ligne comme une tâche de plus ; « Tour de … · Fait par … » prête à confusion ; « 1er · commence » en modification alors que le tour est ailleurs ; rien ne la distingue dans « Gérer la maison » ; ligne « déjà faite » décalée sur l'écran à cocher ; fiche avec « Pas de produit ni d'astuce »
   - Formulaire d'une tâche ordinaire : aide et erreur de fréquence probablement coupées à police x2 (non vu à l'écran)
-  - Onglet « Maison », proposé le 2026-11-29 et non réalisé, à confirmer : pièces en tuiles sur deux colonnes (rouge si retard, vert si propre), écran de la pièce au toucher, emoji proposé d'office d'après le nom (les pièces existantes n'en ont pas)
   - Modèle générique à refaire à partir de « Chez nous » (demandé le 2026-09-30, avant la production)
   - Images du jeu manquantes : « Les Kassos » (saison 4), une couverture en saison 1 et une en saison 3 (fiche 14), les 4 objets offerts à la collection complète (fiche 17)
   - Nouveaux thèmes pour l'an 2 du jeu
@@ -508,6 +517,13 @@ L'ensemble du cadrage est figé. L'exécution peut démarrer à l'étape 1.
 - Validation écrite de Kinder : « Je valide les retours 6 à 9 ». Détail archivé dans `docs/archive/missions_closes.md`. Les « reste ta validation » des paragraphes ci-dessus sont donc levés.
 - Dernier APK : `mobile/build/app/outputs/flutter-apk/Nickel-1.5.0.apk` (1.5.0, 5004). Dossier `build` effacé par `flutter clean`.
 - Avant la prochaine version : Flutter 3.50.1 sur le PC fixe, jamais essayé sur ce projet (dépendances ajustées d'office, « material » déprécié).
+
+### Après le retour d'usage n°10 (2026-12-05)
+
+- 1.6.0 (5005) construite avec une copie à part de Flutter 3.41.4 (`G:\DEV_RAPIDE\flutter-3.41.4`, accord de Kinder). Le Flutter 3.50.1 du PC ne construit pas le projet (Gradle 8.14, 9.3.1 exigé) : passage à faire dans une mission à part.
+- Vérification finale : critères 1 à 7 et APK réussis, aucun échec. Non vérifiés : installation par-dessus la 1.5.0, contrôle rapide (service d'installation de l'émulateur en panne, deux essais), tout affichage sur un appareil. Le test de Kinder les couvre.
+- Choix faits sans nouvelle décision : « Autres » a aussi 🏠 et son cadre ; nom à deux mots reconnus, le premier écrit l'emporte (« Chambre avec douche » → 🛏️).
+- Envoi en test fermé Play : hors mission, accord à part.
 
 ---
 
@@ -2097,3 +2113,44 @@ Toutes les étapes sur Sonnet.
 8. « Changer cette semaine » : le remplaçant s'affiche, puis le tour reprend avec le suivant de la personne remplacée.
 9. Une tâche ordinaire : coche et appui long marchent comme avant, sans responsable.
 10. Écran à cocher et accueil avec la police au maximum : rien n'est coupé.
+
+---
+
+## 36. RETOUR D'USAGE #10 — REPÉRER LES PIÈCES — cadrage et plan validés le 2026-12-05
+
+**Retour** : dans l'onglet « Maison », des emojis et une meilleure vue des pièces (demande du 2026-11-29).
+**Validation** : maquette (« Oui, ça me va ») puis plan et critères (« Je valide ») validés par Kinder le 2026-12-05.
+
+### Décisions
+- Les pièces restent en **menus dépliants** sur la page : ni tuiles, ni écran séparé par pièce (refusés sur maquette).
+- Emoji d'office et bordure de couleur : **affichage seulement**, rien n'est écrit dans les données de la maison.
+- Conséquence acceptée : une pièce au nom reconnu où 🏠 aurait été choisi exprès affiche l'emoji du nom.
+
+### Étapes et critères
+
+| # | Étape | Niveau | Critère | Fichiers pressentis | Preuve |
+|---|---|---|---|---|---|
+| 1 | Emoji et bordure sur les menus dépliants | S | Critères 1 à 7 ci-dessous | `widgets_accueil.dart`, `palette.dart`, `test/accueil_pieces_test.dart` | Tous les tests automatiques passent, dont de nouveaux pour les critères 2 à 4 et 6 |
+| 2 | Version 1.6.0 et APK | S | `Nickel-1.6.0.apk` (1.6.0, 5005) signé comme les précédents, installable par-dessus la 1.5.0 | `pubspec.yaml` | Version et certificat lus dans l'APK |
+| 3 | Clôture | S | Vérification par une session neuve, fiche et journal à jour, travail envoyé en ligne | documents | N3 |
+
+Compte : 3 Sonnet, 0 Haiku, 0 Opus.
+
+**Critères de l'étape 1**
+1. Chaque pièce affiche un grand emoji devant son nom, dans un cadre à elle.
+2. Une pièce sans emoji, ou avec 🏠, reçoit un emoji d'après son nom, sans tenir compte des majuscules ni des accents : Cuisine 🍳 ; Salle de bain ou douche 🚿 ; WC ou toilettes 🚽 ; Salon ou séjour 🛋️ ; Chambre 🛏️ ; Entrée ou couloir 🚪 ; Buanderie ou linge 🧺 ; Bureau 💻 ; Garage 🚗 ; Salle à manger 🍽️ ; Jardin, balcon ou terrasse 🌿. Nom non reconnu : 🏠.
+3. Un autre emoji choisi à la main reste affiché.
+4. Bord rouge s'il y a au moins une tâche en retard, vert s'il n'y a rien à faire, noir fin sinon.
+5. Les menus se déplient comme avant : mêmes tâches, « Fait », annulation, fiche, appui long, « Votre tour », ordre des pièces et trois cases.
+6. En très grande police, rien ne déborde ni n'est coupé.
+7. Rien n'est écrit dans les données de la maison.
+
+### Critère de fin de mission (à l'écran)
+Après installation de la 1.6.0, l'onglet « Maison » montre les pièces avec leur emoji et leur bord de couleur, et elles se déplient comme avant.
+
+### Interventions de Kinder
+Accord avant la fusion ; installation de l'APK et test. La maison réellement utilisée n'est jamais touchée par les tests.
+
+### Points d'attention
+- Flutter 3.50.1 sur le PC fixe modifie `pubspec.lock` et quatre autres fichiers au premier lancement et signale 45 avis « material déprécié » (CHANGELOG du 2026-12-05) : à traiter avant de construire l'APK de l'étape 2.
+- Envoi en test fermé Play : hors mission, accord de Kinder à part.

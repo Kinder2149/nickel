@@ -254,3 +254,18 @@ Aussi :
 • Appui long sur une tâche de l'accueil pour la modifier
 </fr-FR>
 ```
+
+---
+
+## 11. Version 1.6.0 (5005) : APK seul, rien d'envoyé
+
+**Préparée le 2026-12-05** (APK à installer à la main, aucun `.aab` ; envoi au Play Store hors mission).
+
+**Notes de version** :
+```
+<fr-FR>
+Onglet « Maison » : les pièces se repèrent mieux
+• Un grand emoji devant chaque pièce
+• Bord rouge s'il y a du retard, vert s'il n'y a rien à faire
+</fr-FR>
+```

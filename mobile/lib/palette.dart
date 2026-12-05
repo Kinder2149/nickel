@@ -37,6 +37,44 @@ const emojiPieces = [
 ];
 const emojiPieceParDefaut = '🏠';
 
+// Mots reconnus dans le nom d'une pièce (§ 36), en minuscules sans accents.
+const _emojiSelonNom = {
+  'cuisines?': '🍳',
+  'salles? de bains?|douches?': '🚿',
+  'wc|toilettes?': '🚽',
+  'salons?|sejours?': '🛋️',
+  'chambres?': '🛏️',
+  'entrees?|couloirs?': '🚪',
+  'buanderies?|linge': '🧺',
+  'bureaux?': '💻',
+  'garages?': '🚗',
+  'salles? a manger': '🍽️',
+  'jardins?|balcons?|terrasses?': '🌿',
+};
+
+/// Emoji affiché devant une pièce : celui choisi à la main, sinon (aucun ou
+/// 🏠) celui que son nom évoque. Affichage seulement, rien n'est enregistré.
+/// Si le nom contient plusieurs mots reconnus, le premier écrit l'emporte.
+String emojiDePiece(String nom, String choisi) {
+  if (choisi.isNotEmpty && choisi != emojiPieceParDefaut) return choisi;
+  var n = nom.toLowerCase();
+  const accents = {'a': '[àâä]', 'e': '[éèêë]', 'i': '[îï]', 'o': '[ôö]', 'u': '[ùûü]', 'c': 'ç'};
+  accents.forEach((lettre, formes) => n = n.replaceAll(RegExp(formes), lettre));
+  // Les accents « décomposés » et les points de « W.C. » disparaissent, le
+  // reste de la ponctuation sépare les mots.
+  n = n.replaceAll(RegExp(r'[\u0300-\u036f.]'), '').replaceAll(RegExp('[^a-z0-9]+'), ' ');
+  var emoji = emojiPieceParDefaut;
+  var position = n.length;
+  _emojiSelonNom.forEach((mots, e) {
+    final trouve = RegExp('\\b(?:$mots)\\b').firstMatch(n);
+    if (trouve != null && trouve.start < position) {
+      position = trouve.start;
+      emoji = e;
+    }
+  });
+  return emoji;
+}
+
 const couleursProfil = [
   Color(0xFFF2A65A),
   Color(0xFF5AA9E6),

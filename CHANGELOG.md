@@ -1,5 +1,27 @@
 # CHANGELOG — Nickel
 
+## 2026-12-05 — Retour d'usage n°10 fusionné dans main
+- [DOC] Sur accord de Kinder (« Oui, fusionne ») : `nickel-retour-n10` fusionnée dans `main`, branche supprimée. Mission « En attente de ton test » (1.6.0 à installer).
+
+## 2026-12-05 — Retour d'usage n°10 : vérifié, accord de fusion attendu
+- [CHECK] Vérification finale par une session neuve : critères 1 à 7 et APK 1.6.0 réussis, aucun échec. Non vérifiés : installation par-dessus la 1.5.0 et contrôle rapide (service d'installation de l'émulateur en panne, deux essais).
+- [DOC] Bilan : dans l'onglet « Maison », chaque pièce a son cadre, un grand emoji (choisi d'après le nom à défaut) et un bord rouge, vert ou noir ; version 1.6.0 (5005). Rien d'envoyé au Play Store.
+
+## 2026-12-05 — Retour d'usage n°10, clôture : suite au vert, vérification à lancer
+- [CHECK] N3 sur `nickel-retour-n10` (285a63c) : analyse sans problème, 270 tests de l'application, 7 du serveur, 5 des règles (émulateur local), APK 1.6.0 présent, même certificat que la 1.5.0. Captures de l'onglet « Maison » (rendu de test, données fictives) dans `docs/archive/`, prompt dans `docs/PROMPT_VERIFICATION_RETOUR10.md`. Rien vu sur appareil, rien d'envoyé.
+
+## 2026-12-05 — Retour d'usage n°10, étape 2 : APK 1.6.0 construit
+- [CODE] [CHECK] Version 1.6.0+5005 ; `mobile/build/app/outputs/flutter-apk/Nickel-1.6.0.apk` (universel, même certificat que la 1.5.0), construit avec une copie à part de Flutter 3.41.4 (`G:\DEV_RAPIDE\flutter-3.41.4\flutter`, accord de Kinder) : analyse sans problème, 270 tests réussis. Non essayé sur appareil, rien d'envoyé. Le passage au Flutter 3.50.1 reste à faire à part.
+
+## 2026-12-05 — Retour d'usage n°10, étape 2 : arrêtée avant l'APK, accord attendu
+- [CHECK] APK 1.6.0 non produit : Flutter 3.50.1 (stable) refuse l'outil de construction Android du projet (Gradle 8.14, minimum 9.3.1). Avant ce refus : analyse sans erreur (45 avis « déprécié »), 270 tests réussis. Rien d'installé, version restée 1.5.0+5004, modifications automatiques annulées.
+
+## 2026-12-05 — Retour d'usage n°10, étape 1 : emoji et bordure des pièces
+- [FEAT] Onglet « Maison » : chaque pièce dans son cadre, grand emoji devant le nom (choisi à la main, sinon d'après le nom), bord rouge si retard, vert si rien à faire, noir fin sinon. Affichage seulement ; 270 tests réussis, 45 avis connus, rien vu sur appareil.
+
+## 2026-12-05 — Retour d'usage n°10 : plan validé
+- [DOC] Pièces de l'onglet « Maison » : maquette en tuiles refusée, menus dépliants gardés avec emoji et bordure de couleur ; plan et critères validés par Kinder (§ 36). Statut « Plan prêt », rien de codé.
+
 ## 2026-12-05 — Retours d'usage n°6, 7, 8 et 9 clos
 - [DOC] Validation écrite de Kinder : « Je valide les retours 6 à 9 ». Détail dans `docs/archive/missions_closes.md`.
 - [DOC] À sa demande, retours d'usage relus (conversations, fiche, code) : quatre manques ajoutés aux idées parquées (onglet « Maison » en tuiles, modèle générique, images du jeu, thèmes de l'an 2). Rien de codé.
