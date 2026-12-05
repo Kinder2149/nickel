@@ -1,5 +1,9 @@
 # CHANGELOG — Nickel
 
+## 2026-12-05 — Retour d'usage n°10 : vérifié, accord de fusion attendu
+- [CHECK] Vérification finale par une session neuve : critères 1 à 7 et APK 1.6.0 réussis, aucun échec. Non vérifiés : installation par-dessus la 1.5.0 et contrôle rapide (service d'installation de l'émulateur en panne, deux essais).
+- [DOC] Bilan : dans l'onglet « Maison », chaque pièce a son cadre, un grand emoji (choisi d'après le nom à défaut) et un bord rouge, vert ou noir ; version 1.6.0 (5005). Rien d'envoyé au Play Store.
+
 ## 2026-12-05 — Retour d'usage n°10, clôture : suite au vert, vérification à lancer
 - [CHECK] N3 sur `nickel-retour-n10` (285a63c) : analyse sans problème, 270 tests de l'application, 7 du serveur, 5 des règles (émulateur local), APK 1.6.0 présent, même certificat que la 1.5.0. Captures de l'onglet « Maison » (rendu de test, données fictives) dans `docs/archive/`, prompt dans `docs/PROMPT_VERIFICATION_RETOUR10.md`. Rien vu sur appareil, rien d'envoyé.
 

@@ -10,11 +10,11 @@
 ```
 STATUT DU PROJET : Actif
 MISSION : Retour d'usage n°10 (repérer les pièces dans l'onglet « Maison ») — En chantier
-ÉTAPE : 3/3 — Clôture — S — En cours
+ÉTAPE : 3/3 — Clôture — S — Faite
 REPRISE
-  Fait : étapes 1 (b2f092a) et 2 (285a63c, Nickel-1.6.0.apk, construit avec la copie G:\DEV_RAPIDE\flutter-3.41.4, accord de Kinder) ; choix à signaler : « Autres » a aussi 🏠 et son cadre, nom à deux mots reconnus = le premier l'emporte
-  Reste : étape 3 (N3, vérification, documents, envoi) ; passage au Flutter 3.50.1 à faire à part
-  Prochaine action : N3 et prompt de vérification, puis vérificateur
+  Fait : étapes 1 à 3 ; vérification finale sans échec le 2026-12-05 ; branche envoyée en ligne ; APK mobile/build/app/outputs/flutter-apk/Nickel-1.6.0.apk
+  Reste : accord de fusion, puis test et validation écrite de Kinder
+  Prochaine action : Kinder donne-t-il son accord pour fusionner nickel-retour-n10 dans main ?
   Branche : nickel-retour-n10 (Kinder2149/nickel)
   Date : 2026-12-05
 MISSION : Publication Play Store, test fermé (étapes 1 et 2 closes, test fermé depuis le 27/10) — En attente (1)
@@ -26,6 +26,8 @@ MISSION : Retour d'usage n°5 (formulaires guidés, messages d'erreur, historiqu
   Détail : validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance)
 MISSION : Jeu, mission 4 (objets permanents remplacés) — Close
 IDÉES PARQUÉES :
+  - « Gérer la maison » montre l'emoji enregistré, pas celui affiché dans l'onglet « Maison »
+  - Passer le projet au Flutter 3.50.1 du PC fixe (Gradle 9.3.1 exigé, « material » déprécié)
   - Marché : rayons trop bas sous la vitrine, et à garder en haut au défilement
   - Marché : prix « il manque » gris pâle ; objectif non repéré sur sa carte ; objets à succès et couverture « Sommet » pauvres à côté des images ; pointe du « Blason du lion » coupée
   - Fenêtre « Modifier » : couverture noire choisie sans repère visible
@@ -515,6 +517,13 @@ L'ensemble du cadrage est figé. L'exécution peut démarrer à l'étape 1.
 - Validation écrite de Kinder : « Je valide les retours 6 à 9 ». Détail archivé dans `docs/archive/missions_closes.md`. Les « reste ta validation » des paragraphes ci-dessus sont donc levés.
 - Dernier APK : `mobile/build/app/outputs/flutter-apk/Nickel-1.5.0.apk` (1.5.0, 5004). Dossier `build` effacé par `flutter clean`.
 - Avant la prochaine version : Flutter 3.50.1 sur le PC fixe, jamais essayé sur ce projet (dépendances ajustées d'office, « material » déprécié).
+
+### Après le retour d'usage n°10 (2026-12-05)
+
+- 1.6.0 (5005) construite avec une copie à part de Flutter 3.41.4 (`G:\DEV_RAPIDE\flutter-3.41.4`, accord de Kinder). Le Flutter 3.50.1 du PC ne construit pas le projet (Gradle 8.14, 9.3.1 exigé) : passage à faire dans une mission à part.
+- Vérification finale : critères 1 à 7 et APK réussis, aucun échec. Non vérifiés : installation par-dessus la 1.5.0, contrôle rapide (service d'installation de l'émulateur en panne, deux essais), tout affichage sur un appareil. Le test de Kinder les couvre.
+- Choix faits sans nouvelle décision : « Autres » a aussi 🏠 et son cadre ; nom à deux mots reconnus, le premier écrit l'emporte (« Chambre avec douche » → 🛏️).
+- Envoi en test fermé Play : hors mission, accord à part.
 
 ---
 
