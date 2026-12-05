@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-05 — Retour d'usage n°11, étape 1 : les pièces
+- [UI] « Gérer la maison » présente les pièces comme l'accueil (icône, cadre, résumé), repliées à l'ouverture ; pièce vide en cadre neutre « Aucune tâche » ; icône affichée entourée dans « Modifier la pièce » ; « Modifier » et « Supprimer » l'un sous l'autre.
+
 ## 2026-12-05 — Retour d'usage n°11 : pause forfait avant l'étape 1
 - [DOC] Forfait à 85 % sur 5 h au démarrage du chantier : rien lancé ni codé, relais. Reprise à l'étape 1.
 

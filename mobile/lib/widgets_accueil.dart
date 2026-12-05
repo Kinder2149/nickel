@@ -282,69 +282,15 @@ class _VueAccueilState extends State<VueAccueil> {
     return taches.map(ligne).toList();
   }
 
-  /// Le cadre d'une pièce : en-tête (emoji, nom et nombres) et, dépliée, toutes
-  /// ses tâches. Bord rouge s'il y a du retard, vert s'il n'y a rien à faire.
   Widget _piece(TachesPiece piece) {
     final depliee = _depliees.contains(piece.id);
-    String? responsable;
-    for (final t in piece.taches) {
-      responsable ??= responsablePiece(t, widget.membres);
-    }
-    final prenom = responsable == null ? null : widget.prenomMembre(responsable);
-    final couleurBord = piece.enRetard > 0 ? Palette.rouge : (piece.aFaire == 0 ? Palette.vert : Palette.encre);
-    return Container(
-      key: ValueKey('cadre-piece-${piece.id}'),
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(border: Border.all(color: couleurBord, width: couleurBord == Palette.encre ? 1 : 2.5)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            button: true,
-            expanded: depliee,
-            child: InkWell(
-              key: ValueKey('piece-${piece.id}'),
-              onTap: () => setState(() => depliee ? _depliees.remove(piece.id) : _depliees.add(piece.id)),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Row(
-                  children: [
-                    // Un dessin devant le nom : il ne grossit pas avec la police.
-                    Text(emojiDePiece(piece.nom, piece.emoji), textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 32)),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(piece.nom, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Palette.encre)),
-                          const SizedBox(height: 2),
-                          Text.rich(
-                            TextSpan(
-                              text: piece.aFaire == 0 ? 'Rien à faire' : '${piece.aFaire} à faire',
-                              children: [
-                                if (piece.enRetard > 0) ...[
-                                  const TextSpan(text: ' · '),
-                                  TextSpan(text: '${piece.enRetard} en retard', style: const TextStyle(color: Palette.rouge)),
-                                ],
-                                if (prenom != null) TextSpan(text: ' · Tour de $prenom'),
-                              ],
-                            ),
-                            style: const TextStyle(fontSize: 12, color: Palette.encreDouce),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(depliee ? Icons.expand_less : Icons.expand_more, color: Palette.encreDouce),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          if (depliee)
-            for (final t in piece.taches) _ligneDePiece(t),
-        ],
-      ),
+    return CadrePiece(
+      piece: piece,
+      depliee: depliee,
+      surBascule: () => setState(() => depliee ? _depliees.remove(piece.id) : _depliees.add(piece.id)),
+      membres: widget.membres,
+      prenomMembre: widget.prenomMembre,
+      contenu: [for (final t in piece.taches) _ligneDePiece(t)],
     );
   }
 
@@ -423,6 +369,93 @@ class _VueAccueilState extends State<VueAccueil> {
         padding: const EdgeInsets.symmetric(horizontal: 12),
       ),
       child: Text(texte, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+    );
+  }
+}
+
+/// Le cadre d'une pièce (accueil et « Gérer la maison ») : en-tête (emoji, nom
+/// et résumé) et, dépliée, son [contenu]. Bord rouge s'il y a du retard, vert
+/// s'il n'y a rien à faire, neutre si la pièce n'a aucune tâche.
+class CadrePiece extends StatelessWidget {
+  const CadrePiece({
+    super.key,
+    required this.piece,
+    required this.depliee,
+    required this.surBascule,
+    required this.membres,
+    required this.prenomMembre,
+    required this.contenu,
+  });
+
+  final TachesPiece piece;
+  final bool depliee;
+  final VoidCallback surBascule;
+  final Set<String> membres;
+  final String? Function(String?) prenomMembre;
+  final List<Widget> contenu;
+
+  @override
+  Widget build(BuildContext context) {
+    String? responsable;
+    for (final t in piece.taches) {
+      responsable ??= responsablePiece(t, membres);
+    }
+    final prenom = responsable == null ? null : prenomMembre(responsable);
+    final vide = piece.taches.isEmpty;
+    final couleurBord = vide ? Palette.trait : (piece.enRetard > 0 ? Palette.rouge : (piece.aFaire == 0 ? Palette.vert : Palette.encre));
+    final epais = couleurBord == Palette.rouge || couleurBord == Palette.vert;
+    return Container(
+      key: ValueKey('cadre-piece-${piece.id}'),
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: BoxDecoration(border: Border.all(color: couleurBord, width: epais ? 2.5 : 1)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            button: true,
+            expanded: depliee,
+            child: InkWell(
+              key: ValueKey('piece-${piece.id}'),
+              onTap: surBascule,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  children: [
+                    // Un dessin devant le nom : il ne grossit pas avec la police.
+                    Text(emojiDePiece(piece.nom, piece.emoji), textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 32)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(piece.nom, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Palette.encre)),
+                          const SizedBox(height: 2),
+                          Text.rich(
+                            TextSpan(
+                              text: vide ? 'Aucune tâche' : (piece.aFaire == 0 ? 'Rien à faire' : '${piece.aFaire} à faire'),
+                              children: [
+                                if (piece.enRetard > 0) ...[
+                                  const TextSpan(text: ' · '),
+                                  TextSpan(text: '${piece.enRetard} en retard', style: const TextStyle(color: Palette.rouge)),
+                                ],
+                                if (prenom != null) TextSpan(text: ' · Tour de $prenom'),
+                              ],
+                            ),
+                            style: const TextStyle(fontSize: 12, color: Palette.encreDouce),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(depliee ? Icons.expand_less : Icons.expand_more, color: Palette.encreDouce),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (depliee) ...contenu,
+        ],
+      ),
     );
   }
 }

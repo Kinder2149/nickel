@@ -66,8 +66,12 @@ void main() {
           existante(),
           {'id': 'u', 'nom': 'Nettoyer le lavabo', 'pieceId': 'sdb', 'frequenceJours': 7},
         ]),
+        fluxMembres: Stream.value(membres),
+        fluxRealisations: Stream.value(const []),
       ),
     );
+    await toucher(tester, find.byKey(const ValueKey('piece-cui')));
+    await toucher(tester, find.byKey(const ValueKey('piece-sdb')));
     expect(find.byKey(const ValueKey('faire-piece-cui')), findsNothing);
     expect(find.byKey(const ValueKey('faire-piece-sdb')), findsOneWidget);
     expect(find.text('+ AJOUTER UNE TÂCHE'), findsNWidgets(2));
@@ -184,10 +188,17 @@ void main() {
       testWidgets('largeur $largeur, police x$echelle : Gérer la maison sans coupure', (tester) async {
         await monter(
           tester,
-          EcranGestion(maisonId: 'm', fluxPieces: Stream.value(const [{'id': 'cui', 'nom': 'Cuisine'}]), fluxTaches: Stream.value(const [])),
+          EcranGestion(
+            maisonId: 'm',
+            fluxPieces: Stream.value(const [{'id': 'cui', 'nom': 'Cuisine'}]),
+            fluxTaches: Stream.value(const []),
+            fluxMembres: Stream.value(membres),
+            fluxRealisations: Stream.value(const []),
+          ),
           largeur: largeur,
           echelle: echelle,
         );
+        await toucher(tester, find.byKey(const ValueKey('piece-cui')));
         expect(find.byKey(const ValueKey('faire-piece-cui')), findsOneWidget);
         expect(coupures(tester), isEmpty);
       });

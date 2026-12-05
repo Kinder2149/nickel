@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'donnees.dart';
 import 'palette.dart';
+import 'widgets_accueil.dart';
 
 /// Écran "Pièces et tâches" — équivalent Flutter de `afficherEcranGestion`
 /// (public/v2/js/app.js) : créer/renommer/supprimer une pièce, créer/
@@ -14,13 +15,18 @@ import 'palette.dart';
 /// structure en .json (fonctionnalité secondaire de la V2) n'est pas repris
 /// ici, laissé pour les finitions (étape 7) si besoin.
 class EcranGestion extends StatefulWidget {
-  const EcranGestion({super.key, required this.maisonId, this.fluxPieces, this.fluxTaches});
+  const EcranGestion({super.key, required this.maisonId, this.fluxPieces, this.fluxTaches, this.fluxMembres, this.fluxRealisations, this.ecriturePiece});
 
   final String maisonId;
 
   /// Remplacent la lecture en ligne dans les tests d'écran.
   final Stream<List<Map<String, dynamic>>>? fluxPieces;
   final Stream<List<Map<String, dynamic>>>? fluxTaches;
+  final Stream<List<Map<String, dynamic>>>? fluxMembres;
+  final Stream<List<Map<String, dynamic>>>? fluxRealisations;
+
+  /// Remplace l'écriture d'une pièce modifiée dans les tests d'écran.
+  final Future<void> Function(String id, String nom, String emoji)? ecriturePiece;
 
   @override
   State<EcranGestion> createState() => _EcranGestionState();
@@ -34,31 +40,35 @@ class _EcranGestionState extends State<EcranGestion> {
   bool _tachesRecues = false;
   StreamSubscription? _subPieces;
   StreamSubscription? _subTaches;
+  // Membres et réalisations : pour le même résumé que sur l'accueil.
+  List<Map<String, dynamic>> _membres = [];
+  List<Map<String, dynamic>> _realisations = [];
+  StreamSubscription? _subMembres;
+  StreamSubscription? _subRealisations;
+  final Set<String> _depliees = {};
   final _controleurNomPiece = TextEditingController();
   String _emojiNouvellePiece = emojiPieceParDefaut;
   String? _erreurPiece;
-  // Pièces et tâches dont les boutons d'actions sont déroulés.
+  // Tâches dont les boutons d'actions sont déroulés.
   final Set<String> _deroules = {};
 
   void _basculer(String id) => setState(() => _deroules.contains(id) ? _deroules.remove(id) : _deroules.add(id));
 
-  /// Boutons d'actions déroulés sous une entrée : larges et espacés, pour ne
-  /// pas confondre « Modifier » et « Supprimer ».
+  /// Boutons d'actions d'une entrée : l'un sous l'autre et espacés (jamais de
+  /// mot coupé, même en très grande police), pour ne pas confondre « Modifier » et « Supprimer ».
   Widget _actions({required String libelleModifier, required VoidCallback onModifier, required VoidCallback onSupprimer}) {
     return Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 4),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: OutlinedButton(
+            OutlinedButton(
               onPressed: onModifier,
               style: boutonSecondaire().copyWith(minimumSize: const WidgetStatePropertyAll(Size.fromHeight(44))),
               child: Text(libelleModifier, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, letterSpacing: 1)),
             ),
-          ),
-          const SizedBox(width: 24),
-          Expanded(
-            child: OutlinedButton(
+          const SizedBox(height: 16),
+            OutlinedButton(
               onPressed: onSupprimer,
               style: boutonSecondaire().copyWith(
                 minimumSize: const WidgetStatePropertyAll(Size.fromHeight(44)),
@@ -66,7 +76,6 @@ class _EcranGestionState extends State<EcranGestion> {
               ),
               child: const Text('SUPPRIMER', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, letterSpacing: 1)),
             ),
-          ),
         ],
       ),
     );
@@ -110,12 +119,20 @@ class _EcranGestionState extends State<EcranGestion> {
         });
       }
     });
+    _subMembres = (widget.fluxMembres ?? ecouterMembres(widget.maisonId)).listen((m) {
+      if (mounted) setState(() => _membres = m);
+    });
+    _subRealisations = (widget.fluxRealisations ?? ecouterRealisations(widget.maisonId)).listen((r) {
+      if (mounted) setState(() => _realisations = r);
+    });
   }
 
   @override
   void dispose() {
     _subPieces?.cancel();
     _subTaches?.cancel();
+    _subMembres?.cancel();
+    _subRealisations?.cancel();
     _controleurNomPiece.dispose();
     super.dispose();
   }
@@ -141,7 +158,10 @@ class _EcranGestionState extends State<EcranGestion> {
 
   Future<void> _modifierPiece(Map<String, dynamic> piece) async {
     final controleur = TextEditingController(text: piece['nom'] as String);
-    String emoji = (piece['emoji'] as String?) ?? '';
+    final enregistre = (piece['emoji'] as String?) ?? '';
+    // Null tant qu'on n'a pas touché aux icônes : celle affichée sur la pièce
+    // (déduite du nom saisi au besoin) est entourée, sans être écrite.
+    String? choisi;
     String? erreur;
     final resultat = await showDialog<({String nom, String emoji})>(
       context: context,
@@ -156,15 +176,20 @@ class _EcranGestionState extends State<EcranGestion> {
                 TextField(
                   controller: controleur,
                   autofocus: true,
-                  onChanged: (_) {
-                    if (erreur != null) setStateDialogue(() => erreur = null);
-                  },
+                  onChanged: (_) => setStateDialogue(() => erreur = null),
                   decoration: decorationChamp('ex. : Cuisine', erreur: erreur),
                 ),
                 const SizedBox(height: 14),
                 const Text('Emoji', style: TextStyle(fontWeight: FontWeight.w600, color: Palette.encreDouce)),
                 const SizedBox(height: 8),
-                _selecteurEmoji(emojiPieces, emoji, (e) => setStateDialogue(() => emoji = e)),
+                Builder(builder: (_) {
+                  final entoure = choisi ?? emojiDePiece(controleur.text.trim(), enregistre);
+                  return _selecteurEmoji(
+                    [...emojiPieces, if (!emojiPieces.contains(entoure)) entoure],
+                    entoure,
+                    (e) => setStateDialogue(() => choisi = e),
+                  );
+                }),
               ],
             ),
           ),
@@ -177,7 +202,9 @@ class _EcranGestionState extends State<EcranGestion> {
                   setStateDialogue(() => erreur = 'Le nom ne peut pas être vide.');
                   return;
                 }
-                Navigator.pop(contexte, (nom: nom, emoji: emoji));
+                // Retoucher l'icône déjà entourée n'est pas un changement.
+                final change = choisi != null && choisi != emojiDePiece(nom, enregistre);
+                Navigator.pop(contexte, (nom: nom, emoji: change ? choisi! : enregistre));
               },
               child: const Text('Enregistrer'),
             ),
@@ -186,9 +213,10 @@ class _EcranGestionState extends State<EcranGestion> {
       ),
     );
     if (resultat == null) return;
-    if (resultat.nom == piece['nom'] && resultat.emoji == ((piece['emoji'] as String?) ?? '')) return;
+    if (resultat.nom == piece['nom'] && resultat.emoji == enregistre) return;
     try {
-      await ecrire(modifierPiece(widget.maisonId, piece['id'] as String, resultat.nom, emoji: resultat.emoji));
+      final id = piece['id'] as String;
+      await ecrire(widget.ecriturePiece?.call(id, resultat.nom, resultat.emoji) ?? modifierPiece(widget.maisonId, id, resultat.nom, emoji: resultat.emoji));
       if (mounted) signalerSucces(context, 'Pièce « ${resultat.nom} » modifiée.');
     } catch (e) {
       if (mounted) signalerErreur(context, e);
@@ -283,65 +311,71 @@ class _EcranGestionState extends State<EcranGestion> {
               "Aucune pièce pour l'instant. Commencez par créer une pièce : les tâches se rangent ensuite dedans.",
               style: TextStyle(color: Palette.encreDouce),
             ),
-          for (final piece in _pieces) _cartePiece(piece),
+          ..._cartes(),
         ],
       ),
     );
   }
 
-  Widget _cartePiece(Map<String, dynamic> piece) {
-    final tachesPiece = _taches.where((t) => t['pieceId'] == piece['id']).toList();
+  /// Les pièces rangées et résumées comme sur l'accueil ; ici les pièces vides
+  /// restent visibles.
+  List<Widget> _cartes() {
+    final noms = {for (final p in _pieces) p['id']: p['nom'] as String};
+    final classement = classerTaches(_taches, realisations: _realisations, enAttente: const {}, nomPiece: (t) => noms[t['pieceId']] ?? '');
+    final rangees = {for (final r in rangerParPiece(classement, _pieces)) r.id: r};
+    final autres = rangees[''];
+    return [
+      for (final p in _pieces)
+        _cartePiece(
+          rangees[p['id']] ?? (id: p['id'] as String, nom: p['nom'] as String, emoji: (p['emoji'] as String?) ?? '', taches: const [], aFaire: 0, enRetard: 0),
+          p,
+        ),
+      if (autres != null) _cartePiece(autres, null),
+    ];
+  }
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          InkWell(
-            onTap: () => _basculer(piece['id'] as String),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(((piece['emoji'] as String?) ?? '').isEmpty ? piece['nom'] as String : '${piece['emoji']}  ${piece['nom']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Palette.encre)),
-                  ),
-                  Icon(_deroules.contains(piece['id']) ? Icons.expand_less : Icons.expand_more, color: Palette.encreDouce),
-                ],
-              ),
-            ),
+  /// [piece] est null pour « Autres » : pas d'action sur une pièce inconnue.
+  Widget _cartePiece(TachesPiece rangee, Map<String, dynamic>? piece) {
+    final id = rangee.id;
+    final depliee = _depliees.contains(id);
+    return CadrePiece(
+      piece: rangee,
+      depliee: depliee,
+      surBascule: () => setState(() => depliee ? _depliees.remove(id) : _depliees.add(id)),
+      membres: {for (final m in _membres) m['id'] as String},
+      prenomMembre: (uid) {
+        for (final m in _membres) {
+          if (m['id'] == uid) return m['prenom'] as String;
+        }
+        return null;
+      },
+      contenu: [
+        if (piece != null)
+          _actions(
+            libelleModifier: 'MODIFIER',
+            onModifier: () => _modifierPiece(piece),
+            onSupprimer: () => _supprimerPiece(piece),
           ),
-          if (_deroules.contains(piece['id']))
-            _actions(
-              libelleModifier: 'MODIFIER',
-              onModifier: () => _modifierPiece(piece),
-              onSupprimer: () => _supprimerPiece(piece),
-            ),
-          if (tachesPiece.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 4),
-              child: Text('Aucune tâche.', style: TextStyle(color: Palette.encreFaible, fontSize: 13)),
-            )
-          else
-            for (final tache in tachesPiece) _ligneTache(tache),
+        for (final tache in rangee.taches) _ligneTache(tache),
+        if (piece != null) ...[
           const SizedBox(height: 4),
-          if (_tachesRecues && !tachesPiece.any((t) => t['type'] == 'piece')) ...[
+          if (_tachesRecues && !rangee.taches.any((t) => t['type'] == 'piece')) ...[
             OutlinedButton(
-              key: ValueKey('faire-piece-${piece['id']}'),
-              onPressed: () => _ouvrirFormulaireTache(piece['id'] as String, fairePiece: true),
+              key: ValueKey('faire-piece-$id'),
+              onPressed: () => _ouvrirFormulaireTache(id, fairePiece: true),
               style: boutonSecondaire().copyWith(minimumSize: const WidgetStatePropertyAll(Size.fromHeight(44))),
               child: const Text('+ FAIRE LA PIÈCE', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, letterSpacing: 1)),
             ),
             const SizedBox(height: 8),
           ],
           OutlinedButton(
-            onPressed: () => _ouvrirFormulaireTache(piece['id'] as String),
+            onPressed: () => _ouvrirFormulaireTache(id),
             style: boutonSecondaire().copyWith(minimumSize: const WidgetStatePropertyAll(Size.fromHeight(44))),
-            child: const Text('+ AJOUTER UNE TÂCHE', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, letterSpacing: 1)),
+            child: const Text('+ AJOUTER UNE TÂCHE', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, letterSpacing: 1)),
           ),
-          const Divider(color: Palette.encre, thickness: 2, height: 32),
+          const SizedBox(height: 8),
         ],
-      ),
+      ],
     );
   }
 
