@@ -9,18 +9,6 @@
 
 ```
 STATUT DU PROJET : Actif
-MISSION : Retour d'usage n°9 (« Faire la pièce ») — En attente de ma capture
-  Détail : vérification finale réussie le 2026-12-01 (10 critères sur 10, émulateur) ; programme serveur mis en ligne ; 1.5.0 (5004) construite, envoyée en test fermé le 2026-12-01 sur accord, contrôles et examen de Google en cours ; fusionnée dans main le 2026-12-01 (d577ad5) sur accord de Kinder ; maisons jetables supprimées le 2026-12-01 sur accord ; test final de Kinder à faire
-CAPTURE : ouvrir Nickel 1.5.0 sur le téléphone, créer « + FAIRE LA PIÈCE » (onglet « Équipe », « Gérer la maison »), puis onglet « Maison » et déplier la pièce — regarder que la tâche est en première ligne avec « Votre tour » ou « Tour de [prénom] »
-MISSION : Retour d'usage n°8 (appui long, gestion dans Équipe, emoji de pièce) — En attente de ma capture
-  Détail : code fusionné dans main le 2026-11-29 (27eea3c, dispense de capture pour la fusion) ; version 1.4.0 (5003) fusionnée dans main le 2026-11-30 (bca21a1) sur accord de Kinder, APK construit et essayé sur émulateur le 2026-11-30 par la session qui l'a construit ; non envoyée seule au Play Store (son contenu est dans la 1.5.0) ; vérification finale par une session neuve réussie le 2026-12-05 (5 critères sur 5, sur code et tests, aucun écran vu) ; test final de Kinder à faire
-CAPTURE : ouvrir Nickel 1.5.0 sur le téléphone, onglet « Équipe » puis « Gérer la maison » ; revenir sur « Maison », déplier une pièce et appuyer longuement sur une tâche — regarder que « Modifier la tâche » s'ouvre
-MISSION : Retour d'usage n°7 (profil, fenêtre « Modifier », marché) — En attente de ma capture
-  Détail : vérification finale réussie le 2026-11-28 (9 critères sur 9, émulateur) ; 1.3.0 (5002) envoyée en test fermé le 2026-11-28, en cours d'examen au dernier constat ; fusionnée dans main le 2026-11-28 (e8ff51b) sur accord de Kinder ; test final de Kinder à faire
-CAPTURE : ouvrir Nickel 1.3.0 sur le téléphone, onglet « Mon profil », toucher le bloc « Marché » — regarder à l'ouverture la vitrine de saison et les quatre rayons
-MISSION : Retour d'usage n°6 (notifications, vue des tâches, menu du bas) — En attente de ma capture
-  Détail : vérification finale réussie le 2026-11-28 (11 critères sur 11, émulateur) ; 1.2.0 (5001) publiée en test fermé ; fusionnée dans main le 2026-11-28 (1cf9134) sur accord de Kinder ; test final de Kinder sur deux vrais téléphones à faire
-CAPTURE : ouvrir Nickel 1.2.0 sur deux vrais téléphones, le fermer sur le premier et cocher une tâche sur le second (interrupteur « Me prévenir » allumé sur le premier) — regarder que le premier reçoit la notification « [prénom] a fait 1 tâche(s) aujourd'hui, dernière : [tâche] »
 MISSION : Publication Play Store, test fermé (étapes 1 et 2 closes, test fermé depuis le 27/10) — En attente (1)
 MISSION : Vérifications terrain (Mission A) — En attente (2)
   Détail : statut d'origine « Plan validé » (hors liste)
@@ -44,6 +32,10 @@ IDÉES PARQUÉES :
   - Faire la pièce : annoncer le bonus de 10 XP (bandeau, « Comment ça marche ? »)
   - Faire la pièce : le bloc « Fait » compte la ligne comme une tâche de plus ; « Tour de … · Fait par … » prête à confusion ; « 1er · commence » en modification alors que le tour est ailleurs ; rien ne la distingue dans « Gérer la maison » ; ligne « déjà faite » décalée sur l'écran à cocher ; fiche avec « Pas de produit ni d'astuce »
   - Formulaire d'une tâche ordinaire : aide et erreur de fréquence probablement coupées à police x2 (non vu à l'écran)
+  - Onglet « Maison », proposé le 2026-11-29 et non réalisé, à confirmer : pièces en tuiles sur deux colonnes (rouge si retard, vert si propre), écran de la pièce au toucher, emoji proposé d'office d'après le nom (les pièces existantes n'en ont pas)
+  - Modèle générique à refaire à partir de « Chez nous » (demandé le 2026-09-30, avant la production)
+  - Images du jeu manquantes : « Les Kassos » (saison 4), une couverture en saison 1 et une en saison 3 (fiche 14), les 4 objets offerts à la collection complète (fiche 17)
+  - Nouveaux thèmes pour l'an 2 du jeu
 ```
 *(Bloc ajouté le 2026-10-30, validé par Kinder.)*
 
@@ -511,12 +503,11 @@ L'ensemble du cadrage est figé. L'exécution peut démarrer à l'étape 1.
 - Choix faits sans nouvelle décision : pièce dont toutes les tâches sont déjà faites le jour même = rien à cocher, le tour n'avance pas ; si la personne remplacée part avant la validation du remplaçant, la suivante passe ce tour ; formulaire « Faire la pièce » sans produit, ustensile, astuce ni pictogramme ; la ligne « pièce » apparaît dans l'historique comme une autre.
 - Supprimer de l'historique une tâche cochée ne retire pas le bonus : il faut supprimer aussi la ligne « pièce ».
 
-### Clôture en cours (2026-12-05)
+### Retours d'usage n°6 à 9 clos (2026-12-05)
 
-- Les retours n°6, 7, 8 et 9 sont vérifiés et fusionnés : seul le test de Kinder, sur la 1.5.0, puis sa validation écrite les ferment.
+- Validation écrite de Kinder : « Je valide les retours 6 à 9 ». Détail archivé dans `docs/archive/missions_closes.md`. Les « reste ta validation » des paragraphes ci-dessus sont donc levés.
 - Dernier APK : `mobile/build/app/outputs/flutter-apk/Nickel-1.5.0.apk` (1.5.0, 5004). Dossier `build` effacé par `flutter clean`.
 - Avant la prochaine version : Flutter 3.50.1 sur le PC fixe, jamais essayé sur ce projet (dépendances ajustées d'office, « material » déprécié).
-
 
 ---
 

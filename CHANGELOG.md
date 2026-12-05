@@ -1,5 +1,9 @@
 # CHANGELOG — Nickel
 
+## 2026-12-05 — Retours d'usage n°6, 7, 8 et 9 clos
+- [DOC] Validation écrite de Kinder : « Je valide les retours 6 à 9 ». Détail dans `docs/archive/missions_closes.md`.
+- [DOC] À sa demande, retours d'usage relus (conversations, fiche, code) : quatre manques ajoutés aux idées parquées (onglet « Maison » en tuiles, modèle générique, images du jeu, thèmes de l'an 2). Rien de codé.
+
 ## 2026-12-05 — Retour d'usage n°8 vérifié, APK 1.5.0 confirmé comme dernière version
 - [CHECK] Vérification finale du n°8 par une session neuve, sur `main` (1.5.0+5004) : 5 critères sur 5 et contrôle rapide réussis, sans aucun écran vu (critères 1, 2 et 4 jugés sur le code seul ; suite du 2026-12-01 reprise, non relancée).
 - [CHECK] `Nickel-1.5.0.apk` : version 1.5.0 (5004), universel, même certificat que la 1.4.0 ; aucun changement de code depuis sa construction, non reconstruit.
