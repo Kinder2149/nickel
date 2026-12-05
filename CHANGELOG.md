@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-05 — Retour d'usage n°10, clôture : suite au vert, vérification à lancer
+- [CHECK] N3 sur `nickel-retour-n10` (285a63c) : analyse sans problème, 270 tests de l'application, 7 du serveur, 5 des règles (émulateur local), APK 1.6.0 présent, même certificat que la 1.5.0. Captures de l'onglet « Maison » (rendu de test, données fictives) dans `docs/archive/`, prompt dans `docs/PROMPT_VERIFICATION_RETOUR10.md`. Rien vu sur appareil, rien d'envoyé.
+
 ## 2026-12-05 — Retour d'usage n°10, étape 2 : APK 1.6.0 construit
 - [CODE] [CHECK] Version 1.6.0+5005 ; `mobile/build/app/outputs/flutter-apk/Nickel-1.6.0.apk` (universel, même certificat que la 1.5.0), construit avec une copie à part de Flutter 3.41.4 (`G:\DEV_RAPIDE\flutter-3.41.4\flutter`, accord de Kinder) : analyse sans problème, 270 tests réussis. Non essayé sur appareil, rien d'envoyé. Le passage au Flutter 3.50.1 reste à faire à part.
 
