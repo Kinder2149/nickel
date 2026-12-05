@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-05 — Retour d'usage n°10, étape 2 : APK 1.6.0 construit
+- [CODE] [CHECK] Version 1.6.0+5005 ; `mobile/build/app/outputs/flutter-apk/Nickel-1.6.0.apk` (universel, même certificat que la 1.5.0), construit avec une copie à part de Flutter 3.41.4 (`G:\DEV_RAPIDE\flutter-3.41.4\flutter`, accord de Kinder) : analyse sans problème, 270 tests réussis. Non essayé sur appareil, rien d'envoyé. Le passage au Flutter 3.50.1 reste à faire à part.
+
 ## 2026-12-05 — Retour d'usage n°10, étape 2 : arrêtée avant l'APK, accord attendu
 - [CHECK] APK 1.6.0 non produit : Flutter 3.50.1 (stable) refuse l'outil de construction Android du projet (Gradle 8.14, minimum 9.3.1). Avant ce refus : analyse sans erreur (45 avis « déprécié »), 270 tests réussis. Rien d'installé, version restée 1.5.0+5004, modifications automatiques annulées.
 
