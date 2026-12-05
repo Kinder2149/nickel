@@ -10,11 +10,11 @@
 ```
 STATUT DU PROJET : Actif
 MISSION : Retour d'usage n°10 (repérer les pièces dans l'onglet « Maison ») — En chantier
-ÉTAPE : 2/3 — Version 1.6.0 et APK — S — En cours
+ÉTAPE : 3/3 — Clôture — S — En cours
 REPRISE
-  Fait : étape 1 faite le 2026-12-05 (b2f092a, 270 tests au vert) ; choix à signaler : « Autres » a aussi 🏠 et son cadre, nom à deux mots reconnus = le premier l'emporte
-  Reste : étapes 2 (APK, non construit : Flutter 3.50.1 exige de changer les outils Android) et 3
-  Prochaine action : Kinder accepte-t-il de télécharger Flutter 3.41.4 (1,8 Go, dossier à part sur G:) pour construire la 1.6.0 ?
+  Fait : étapes 1 (b2f092a) et 2 (285a63c, Nickel-1.6.0.apk, construit avec la copie G:\DEV_RAPIDE\flutter-3.41.4, accord de Kinder) ; choix à signaler : « Autres » a aussi 🏠 et son cadre, nom à deux mots reconnus = le premier l'emporte
+  Reste : étape 3 (N3, vérification, documents, envoi) ; passage au Flutter 3.50.1 à faire à part
+  Prochaine action : N3 et prompt de vérification, puis vérificateur
   Branche : nickel-retour-n10 (Kinder2149/nickel)
   Date : 2026-12-05
 MISSION : Publication Play Store, test fermé (étapes 1 et 2 closes, test fermé depuis le 27/10) — En attente (1)
