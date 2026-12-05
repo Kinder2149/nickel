@@ -9,12 +9,12 @@
 
 ```
 STATUT DU PROJET : Actif
-MISSION : Retour d'usage n°10 (repérer les pièces dans l'onglet « Maison ») — Plan prêt
-ÉTAPE : 1/3 — Emoji et bordure sur les menus dépliants — S — À faire
+MISSION : Retour d'usage n°10 (repérer les pièces dans l'onglet « Maison ») — En chantier
+ÉTAPE : 2/3 — Version 1.6.0 et APK — S — En cours
 REPRISE
-  Fait : plan et critères validés par Kinder le 2026-12-05 (§ 36) ; rien de codé
-  Reste : étapes 1 à 3 du § 36
-  Prochaine action : lancer l'étape 1 (executant-sonnet), critères 1 à 7 du § 36
+  Fait : étape 1 faite le 2026-12-05 (b2f092a, 270 tests au vert) ; choix à signaler : « Autres » a aussi 🏠 et son cadre, nom à deux mots reconnus = le premier l'emporte
+  Reste : étapes 2 (APK, non construit : Flutter 3.50.1 exige de changer les outils Android) et 3
+  Prochaine action : Kinder accepte-t-il de télécharger Flutter 3.41.4 (1,8 Go, dossier à part sur G:) pour construire la 1.6.0 ?
   Branche : nickel-retour-n10 (Kinder2149/nickel)
   Date : 2026-12-05
 MISSION : Publication Play Store, test fermé (étapes 1 et 2 closes, test fermé depuis le 27/10) — En attente (1)
