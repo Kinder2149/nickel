@@ -1,5 +1,10 @@
 # CHANGELOG — Nickel
 
+## 2026-12-05 — Retour d'usage n°8 vérifié, APK 1.5.0 confirmé comme dernière version
+- [CHECK] Vérification finale du n°8 par une session neuve, sur `main` (1.5.0+5004) : 5 critères sur 5 et contrôle rapide réussis, sans aucun écran vu (critères 1, 2 et 4 jugés sur le code seul ; suite du 2026-12-01 reprise, non relancée).
+- [CHECK] `Nickel-1.5.0.apk` : version 1.5.0 (5004), universel, même certificat que la 1.4.0 ; aucun changement de code depuis sa construction, non reconstruit.
+- [DOC] Flutter du PC fixe passé à 3.50.1 (après la construction) : il modifie `pubspec.lock` et quatre autres fichiers au premier lancement et signale 45 avis « material déprécié » ; modifications annulées, aucun APK construit avec. À traiter avant la prochaine version.
+
 ## 2026-12-01 — Retour d'usage n°9 : maisons de test supprimées
 - [DOC] Sur accord de Kinder (la maison réellement utilisée ne doit pas être touchée) : « TEST N9 » (J4J4HS) et « TEST N9 VERIF » (EECRGT) supprimées par leur identifiant, nom et code vérifiés avant ; les trois autres maisons de la base (« Chez nous » et deux « Chez nous (test) ») non touchées.
 

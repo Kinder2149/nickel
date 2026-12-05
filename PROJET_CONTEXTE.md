@@ -13,8 +13,8 @@ MISSION : Retour d'usage n°9 (« Faire la pièce ») — En attente de ma captu
   Détail : vérification finale réussie le 2026-12-01 (10 critères sur 10, émulateur) ; programme serveur mis en ligne ; 1.5.0 (5004) construite, envoyée en test fermé le 2026-12-01 sur accord, contrôles et examen de Google en cours ; fusionnée dans main le 2026-12-01 (d577ad5) sur accord de Kinder ; maisons jetables supprimées le 2026-12-01 sur accord ; test final de Kinder à faire
 CAPTURE : ouvrir Nickel 1.5.0 sur le téléphone, créer « + FAIRE LA PIÈCE » (onglet « Équipe », « Gérer la maison »), puis onglet « Maison » et déplier la pièce — regarder que la tâche est en première ligne avec « Votre tour » ou « Tour de [prénom] »
 MISSION : Retour d'usage n°8 (appui long, gestion dans Équipe, emoji de pièce) — En attente de ma capture
-  Détail : code fusionné dans main le 2026-11-29 (27eea3c, dispense de capture pour la fusion) ; version 1.4.0 (5003) fusionnée dans main le 2026-11-30 (bca21a1) sur accord de Kinder, APK construit et essayé sur émulateur le 2026-11-30 par la session qui l'a construit ; non envoyée au Play Store ; vérification finale par une session neuve non faite
-CAPTURE : ouvrir Nickel 1.4.0 sur le téléphone, onglet « Équipe » puis « Gérer la maison » ; revenir sur « Maison », déplier une pièce et appuyer longuement sur une tâche — regarder que « Modifier la tâche » s'ouvre
+  Détail : code fusionné dans main le 2026-11-29 (27eea3c, dispense de capture pour la fusion) ; version 1.4.0 (5003) fusionnée dans main le 2026-11-30 (bca21a1) sur accord de Kinder, APK construit et essayé sur émulateur le 2026-11-30 par la session qui l'a construit ; non envoyée seule au Play Store (son contenu est dans la 1.5.0) ; vérification finale par une session neuve réussie le 2026-12-05 (5 critères sur 5, sur code et tests, aucun écran vu) ; test final de Kinder à faire
+CAPTURE : ouvrir Nickel 1.5.0 sur le téléphone, onglet « Équipe » puis « Gérer la maison » ; revenir sur « Maison », déplier une pièce et appuyer longuement sur une tâche — regarder que « Modifier la tâche » s'ouvre
 MISSION : Retour d'usage n°7 (profil, fenêtre « Modifier », marché) — En attente de ma capture
   Détail : vérification finale réussie le 2026-11-28 (9 critères sur 9, émulateur) ; 1.3.0 (5002) envoyée en test fermé le 2026-11-28, en cours d'examen au dernier constat ; fusionnée dans main le 2026-11-28 (e8ff51b) sur accord de Kinder ; test final de Kinder à faire
 CAPTURE : ouvrir Nickel 1.3.0 sur le téléphone, onglet « Mon profil », toucher le bloc « Marché » — regarder à l'ouverture la vitrine de saison et les quatre rayons
@@ -510,6 +510,12 @@ L'ensemble du cadrage est figé. L'exécution peut démarrer à l'étape 1.
 - Non vus à l'écran : deux vrais téléphones, rappel « Votre tour », notification depuis la mise en ligne, départ d'un membre, ancienne version, largeurs 320 et 360, APK universel (variante x86_64 essayée).
 - Choix faits sans nouvelle décision : pièce dont toutes les tâches sont déjà faites le jour même = rien à cocher, le tour n'avance pas ; si la personne remplacée part avant la validation du remplaçant, la suivante passe ce tour ; formulaire « Faire la pièce » sans produit, ustensile, astuce ni pictogramme ; la ligne « pièce » apparaît dans l'historique comme une autre.
 - Supprimer de l'historique une tâche cochée ne retire pas le bonus : il faut supprimer aussi la ligne « pièce ».
+
+### Clôture en cours (2026-12-05)
+
+- Les retours n°6, 7, 8 et 9 sont vérifiés et fusionnés : seul le test de Kinder, sur la 1.5.0, puis sa validation écrite les ferment.
+- Dernier APK : `mobile/build/app/outputs/flutter-apk/Nickel-1.5.0.apk` (1.5.0, 5004). Dossier `build` effacé par `flutter clean`.
+- Avant la prochaine version : Flutter 3.50.1 sur le PC fixe, jamais essayé sur ce projet (dépendances ajustées d'office, « material » déprécié).
 
 
 ---
