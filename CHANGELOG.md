@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-05 — Retour d'usage n°10, étape 1 : emoji et bordure des pièces
+- [FEAT] Onglet « Maison » : chaque pièce dans son cadre, grand emoji devant le nom (choisi à la main, sinon d'après le nom), bord rouge si retard, vert si rien à faire, noir fin sinon. Affichage seulement ; 270 tests réussis, 45 avis connus, rien vu sur appareil.
+
 ## 2026-12-05 — Retour d'usage n°10 : plan validé
 - [DOC] Pièces de l'onglet « Maison » : maquette en tuiles refusée, menus dépliants gardés avec emoji et bordure de couleur ; plan et critères validés par Kinder (§ 36). Statut « Plan prêt », rien de codé.
 

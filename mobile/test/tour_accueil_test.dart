@@ -81,7 +81,7 @@ void main() {
 
   testWidgets('première ligne de la pièce, « Votre tour », prénom sur la ligne repliée', (tester) async {
     await _monter(tester);
-    expect(_textesEntete(tester), 'Cuisine | 2 à faire · 1 en retard · Tour de Alexandrine');
+    expect(_textesEntete(tester), '🍳 | Cuisine | 2 à faire · 1 en retard · Tour de Alexandrine');
     await _toucher(tester, _entete);
     expect(_lignes(tester), ['piece | Votre tour · Aujourd\'hui', 'retard | En retard de 2 j']);
   });
@@ -100,7 +100,7 @@ void main() {
 
   testWidgets('sans responsable : rien de plus', (tester) async {
     await _monter(tester, piece: _piece(tour: [], tourDe: null));
-    expect(_textesEntete(tester), 'Cuisine | 2 à faire · 1 en retard');
+    expect(_textesEntete(tester), '🍳 | Cuisine | 2 à faire · 1 en retard');
     await _toucher(tester, _entete);
     expect(_lignes(tester), ['piece | Aujourd\'hui', 'retard | En retard de 2 j']);
   });

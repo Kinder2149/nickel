@@ -265,7 +265,7 @@ class _VueAccueilState extends State<VueAccueil> {
           BlocAccueil.aVenir => _liste(c.aVenir, 'Rien de prévu.', _ligneAVenir),
         },
         const Divider(color: Palette.encre, thickness: 2, height: 24),
-        for (final piece in rangerParPiece(c, widget.pieces)) ..._piece(piece),
+        for (final piece in rangerParPiece(c, widget.pieces)) _piece(piece),
       ],
     );
   }
@@ -282,57 +282,70 @@ class _VueAccueilState extends State<VueAccueil> {
     return taches.map(ligne).toList();
   }
 
-  /// En-tête de la pièce (nom et nombres) et, dépliée, toutes ses tâches.
-  List<Widget> _piece(TachesPiece piece) {
+  /// Le cadre d'une pièce : en-tête (emoji, nom et nombres) et, dépliée, toutes
+  /// ses tâches. Bord rouge s'il y a du retard, vert s'il n'y a rien à faire.
+  Widget _piece(TachesPiece piece) {
     final depliee = _depliees.contains(piece.id);
     String? responsable;
     for (final t in piece.taches) {
       responsable ??= responsablePiece(t, widget.membres);
     }
     final prenom = responsable == null ? null : widget.prenomMembre(responsable);
-    return [
-      Semantics(
-        button: true,
-        expanded: depliee,
-        child: InkWell(
-          key: ValueKey('piece-${piece.id}'),
-          onTap: () => setState(() => depliee ? _depliees.remove(piece.id) : _depliees.add(piece.id)),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(piece.emoji.isEmpty ? piece.nom : '${piece.emoji}  ${piece.nom}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Palette.encre)),
-                      const SizedBox(height: 2),
-                      Text.rich(
-                        TextSpan(
-                          text: piece.aFaire == 0 ? 'Rien à faire' : '${piece.aFaire} à faire',
-                          children: [
-                            if (piece.enRetard > 0) ...[
-                              const TextSpan(text: ' · '),
-                              TextSpan(text: '${piece.enRetard} en retard', style: const TextStyle(color: Palette.rouge)),
-                            ],
-                            if (prenom != null) TextSpan(text: ' · Tour de $prenom'),
-                          ],
-                        ),
-                        style: const TextStyle(fontSize: 12, color: Palette.encreDouce),
+    final couleurBord = piece.enRetard > 0 ? Palette.rouge : (piece.aFaire == 0 ? Palette.vert : Palette.encre);
+    return Container(
+      key: ValueKey('cadre-piece-${piece.id}'),
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: BoxDecoration(border: Border.all(color: couleurBord, width: couleurBord == Palette.encre ? 1 : 2.5)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            button: true,
+            expanded: depliee,
+            child: InkWell(
+              key: ValueKey('piece-${piece.id}'),
+              onTap: () => setState(() => depliee ? _depliees.remove(piece.id) : _depliees.add(piece.id)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  children: [
+                    // Un dessin devant le nom : il ne grossit pas avec la police.
+                    Text(emojiDePiece(piece.nom, piece.emoji), textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 32)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(piece.nom, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Palette.encre)),
+                          const SizedBox(height: 2),
+                          Text.rich(
+                            TextSpan(
+                              text: piece.aFaire == 0 ? 'Rien à faire' : '${piece.aFaire} à faire',
+                              children: [
+                                if (piece.enRetard > 0) ...[
+                                  const TextSpan(text: ' · '),
+                                  TextSpan(text: '${piece.enRetard} en retard', style: const TextStyle(color: Palette.rouge)),
+                                ],
+                                if (prenom != null) TextSpan(text: ' · Tour de $prenom'),
+                              ],
+                            ),
+                            style: const TextStyle(fontSize: 12, color: Palette.encreDouce),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    Icon(depliee ? Icons.expand_less : Icons.expand_more, color: Palette.encreDouce),
+                  ],
                 ),
-                Icon(depliee ? Icons.expand_less : Icons.expand_more, color: Palette.encreDouce),
-              ],
+              ),
             ),
           ),
-        ),
+          if (depliee)
+            for (final t in piece.taches) _ligneDePiece(t),
+        ],
       ),
-      if (depliee)
-        for (final t in piece.taches) _ligneDePiece(t),
-      const Divider(color: Palette.trait, height: 1),
-    ];
+    );
   }
 
   Widget _ligneDePiece(Map<String, dynamic> t) {
