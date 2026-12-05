@@ -282,69 +282,15 @@ class _VueAccueilState extends State<VueAccueil> {
     return taches.map(ligne).toList();
   }
 
-  /// Le cadre d'une pièce : en-tête (emoji, nom et nombres) et, dépliée, toutes
-  /// ses tâches. Bord rouge s'il y a du retard, vert s'il n'y a rien à faire.
   Widget _piece(TachesPiece piece) {
     final depliee = _depliees.contains(piece.id);
-    String? responsable;
-    for (final t in piece.taches) {
-      responsable ??= responsablePiece(t, widget.membres);
-    }
-    final prenom = responsable == null ? null : widget.prenomMembre(responsable);
-    final couleurBord = piece.enRetard > 0 ? Palette.rouge : (piece.aFaire == 0 ? Palette.vert : Palette.encre);
-    return Container(
-      key: ValueKey('cadre-piece-${piece.id}'),
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(border: Border.all(color: couleurBord, width: couleurBord == Palette.encre ? 1 : 2.5)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            button: true,
-            expanded: depliee,
-            child: InkWell(
-              key: ValueKey('piece-${piece.id}'),
-              onTap: () => setState(() => depliee ? _depliees.remove(piece.id) : _depliees.add(piece.id)),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Row(
-                  children: [
-                    // Un dessin devant le nom : il ne grossit pas avec la police.
-                    Text(emojiDePiece(piece.nom, piece.emoji), textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 32)),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(piece.nom, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Palette.encre)),
-                          const SizedBox(height: 2),
-                          Text.rich(
-                            TextSpan(
-                              text: piece.aFaire == 0 ? 'Rien à faire' : '${piece.aFaire} à faire',
-                              children: [
-                                if (piece.enRetard > 0) ...[
-                                  const TextSpan(text: ' · '),
-                                  TextSpan(text: '${piece.enRetard} en retard', style: const TextStyle(color: Palette.rouge)),
-                                ],
-                                if (prenom != null) TextSpan(text: ' · Tour de $prenom'),
-                              ],
-                            ),
-                            style: const TextStyle(fontSize: 12, color: Palette.encreDouce),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(depliee ? Icons.expand_less : Icons.expand_more, color: Palette.encreDouce),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          if (depliee)
-            for (final t in piece.taches) _ligneDePiece(t),
-        ],
-      ),
+    return CadrePiece(
+      piece: piece,
+      depliee: depliee,
+      surBascule: () => setState(() => depliee ? _depliees.remove(piece.id) : _depliees.add(piece.id)),
+      membres: widget.membres,
+      prenomMembre: widget.prenomMembre,
+      contenu: [for (final t in piece.taches) _ligneDePiece(t)],
     );
   }
 
@@ -361,20 +307,12 @@ class _VueAccueilState extends State<VueAccueil> {
   String _sousTitre(String etat, Map<String, dynamic> t, bool dansPiece) =>
       [etat, if (!dansPiece) widget.nomPiece(t)].where((x) => x.isNotEmpty).join(' · ');
 
+  EtatTache _etat(Map<String, dynamic> t, bool dansPiece) =>
+      etatTache(t, faitesDuJour: widget.classement.faitesDuJour, prenomMembre: widget.prenomMembre, dansPiece: dansPiece);
+
   Widget _ligneAFaire(Map<String, dynamic> t, {bool dansPiece = false}) {
-    final statut = statutTache(t);
-    var etat = '';
-    var couleur = Palette.encreDouce;
-    if (statut == 'retard') {
-      final jours = joursEntre(t['prochaineEcheance'] as String, dateAujourdhui());
-      etat = 'En retard de $jours j';
-      couleur = Palette.rouge;
-    } else if (statut == 'aujourdhui') {
-      etat = 'Aujourd\'hui';
-    } else if (dansPiece) {
-      etat = 'Jamais faite';
-    }
-    return _ligne(t, sousTitre: _sousTitre(etat, t, dansPiece), couleurSousTitre: couleur, caseAppuyee: true, bouton: _bouton('FAIT', () => widget.surFait(t)));
+    final etat = _etat(t, dansPiece);
+    return _ligne(t, sousTitre: _sousTitre(etat.texte, t, dansPiece), couleurSousTitre: etat.couleur, caseAppuyee: true, bouton: _bouton('FAIT', () => widget.surFait(t)));
   }
 
   Widget _ligneFait(Map<String, dynamic> t, {bool dansPiece = false}) {
@@ -384,16 +322,13 @@ class _VueAccueilState extends State<VueAccueil> {
       final gain = t['type'] == 'piece' ? '' : ' · +${xpPourTache(t)} XP';
       return _ligne(t, sousTitre: 'Fait$gain · annulable quelques secondes', bouton: _bouton('ANNULER', () => widget.enAttente.annuler(id)));
     }
-    final par = widget.prenomMembre(widget.classement.faitesDuJour[id]?['realiseParId'] as String?);
-    final etat = par != null ? 'Fait par $par' : (dansPiece ? 'Fait' : '');
-    return _ligne(t, sousTitre: _sousTitre(etat, t, dansPiece), couleurSousTitre: Palette.vert);
+    final etat = _etat(t, dansPiece);
+    return _ligne(t, sousTitre: _sousTitre(etat.texte, t, dansPiece), couleurSousTitre: etat.couleur);
   }
 
   Widget _ligneAVenir(Map<String, dynamic> t, {bool dansPiece = false}) {
-    final jours = joursEntre(dateAujourdhui(), t['prochaineEcheance'] as String);
-    final quand = jours == 1 ? 'Demain' : 'Dans $jours j';
     // Toujours cochable, même en avance (D7, règle héritée de la V1).
-    return _ligne(t, sousTitre: _sousTitre(quand, t, dansPiece), bouton: _bouton('FAIT', () => widget.surFait(t)));
+    return _ligne(t, sousTitre: _sousTitre(_etat(t, dansPiece).texte, t, dansPiece), bouton: _bouton('FAIT', () => widget.surFait(t)));
   }
 
   Widget _ligne(Map<String, dynamic> t, {required String sousTitre, Color couleurSousTitre = Palette.encreDouce, bool caseAppuyee = false, Widget? bouton}) {
@@ -424,6 +359,122 @@ class _VueAccueilState extends State<VueAccueil> {
       ),
       child: Text(texte, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
     );
+  }
+}
+
+/// Le cadre d'une pièce (accueil et « Gérer la maison ») : en-tête (emoji, nom
+/// et résumé) et, dépliée, son [contenu]. Bord rouge s'il y a du retard, vert
+/// s'il n'y a rien à faire, neutre si la pièce n'a aucune tâche.
+class CadrePiece extends StatelessWidget {
+  const CadrePiece({
+    super.key,
+    required this.piece,
+    required this.depliee,
+    required this.surBascule,
+    required this.membres,
+    required this.prenomMembre,
+    required this.contenu,
+  });
+
+  final TachesPiece piece;
+  final bool depliee;
+  final VoidCallback surBascule;
+  final Set<String> membres;
+  final String? Function(String?) prenomMembre;
+  final List<Widget> contenu;
+
+  @override
+  Widget build(BuildContext context) {
+    String? responsable;
+    for (final t in piece.taches) {
+      responsable ??= responsablePiece(t, membres);
+    }
+    final prenom = responsable == null ? null : prenomMembre(responsable);
+    final vide = piece.taches.isEmpty;
+    final couleurBord = vide ? Palette.trait : (piece.enRetard > 0 ? Palette.rouge : (piece.aFaire == 0 ? Palette.vert : Palette.encre));
+    final epais = couleurBord == Palette.rouge || couleurBord == Palette.vert;
+    return Container(
+      key: ValueKey('cadre-piece-${piece.id}'),
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: BoxDecoration(border: Border.all(color: couleurBord, width: epais ? 2.5 : 1)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            button: true,
+            expanded: depliee,
+            child: InkWell(
+              key: ValueKey('piece-${piece.id}'),
+              onTap: surBascule,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  children: [
+                    // Un dessin devant le nom : il ne grossit pas avec la police.
+                    Text(emojiDePiece(piece.nom, piece.emoji), textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 32)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(piece.nom, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Palette.encre)),
+                          const SizedBox(height: 2),
+                          Text.rich(
+                            TextSpan(
+                              text: vide ? 'Aucune tâche' : (piece.aFaire == 0 ? 'Rien à faire' : '${piece.aFaire} à faire'),
+                              children: [
+                                if (piece.enRetard > 0) ...[
+                                  const TextSpan(text: ' · '),
+                                  TextSpan(text: '${piece.enRetard} en retard', style: const TextStyle(color: Palette.rouge)),
+                                ],
+                                if (prenom != null) TextSpan(text: ' · Tour de $prenom'),
+                              ],
+                            ),
+                            style: const TextStyle(fontSize: 12, color: Palette.encreDouce),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(depliee ? Icons.expand_less : Icons.expand_more, color: Palette.encreDouce),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (depliee) ...contenu,
+        ],
+      ),
+    );
+  }
+}
+
+typedef EtatTache = ({String texte, Color couleur});
+
+/// L'état écrit sous une tâche (accueil et « Gérer la maison »). [dansPiece] :
+/// vue par pièce, où une tâche jamais faite ou faite le dit.
+EtatTache etatTache(
+  Map<String, dynamic> t, {
+  required Map<String, Map<String, dynamic>> faitesDuJour,
+  required String? Function(String?) prenomMembre,
+  bool dansPiece = true,
+}) {
+  final faite = faitesDuJour[t['id']];
+  if (faite != null) {
+    final par = prenomMembre(faite['realiseParId'] as String?);
+    return (texte: par != null ? 'Fait par $par' : (dansPiece ? 'Fait' : ''), couleur: Palette.vert);
+  }
+  switch (statutTache(t)) {
+    case 'retard':
+      final jours = joursEntre(t['prochaineEcheance'] as String, dateAujourdhui());
+      return (texte: 'En retard de $jours j', couleur: Palette.rouge);
+    case 'aujourdhui':
+      return (texte: 'Aujourd\'hui', couleur: Palette.encreDouce);
+    case 'avenir':
+      final jours = joursEntre(dateAujourdhui(), t['prochaineEcheance'] as String);
+      return (texte: jours == 1 ? 'Demain' : 'Dans $jours j', couleur: Palette.encreDouce);
+    default:
+      return (texte: dansPiece ? 'Jamais faite' : '', couleur: Palette.encreDouce);
   }
 }
 
@@ -588,6 +639,8 @@ class LigneTache extends StatelessWidget {
     this.couleurSousTitre = Palette.encreDouce,
     this.caseAppuyee = false,
     this.bouton,
+    this.detail,
+    this.fin,
   });
 
   final Map<String, dynamic> tache;
@@ -595,6 +648,12 @@ class LigneTache extends StatelessWidget {
   final Color couleurSousTitre;
   final bool caseAppuyee;
   final Widget? bouton;
+
+  /// Seconde ligne, discrète, sous le sous-titre.
+  final String? detail;
+
+  /// Remplace le bouton et la coche en bout de ligne.
+  final Widget? fin;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
@@ -634,12 +693,13 @@ class LigneTache extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(sousTitre, style: TextStyle(fontSize: 12, color: couleurSousTitre)),
                     ),
+                  if (detail != null) Text(detail!, style: const TextStyle(fontSize: 11, color: Palette.encreDouce)),
                   if (grande && bouton != null) Padding(padding: const EdgeInsets.only(top: 6), child: bouton),
                 ],
               ),
             ),
             const SizedBox(width: 8),
-            if (bouton == null) coche else if (!grande) bouton!,
+            if (fin != null) fin! else if (bouton == null) coche else if (!grande) bouton!,
           ],
         ),
       ),

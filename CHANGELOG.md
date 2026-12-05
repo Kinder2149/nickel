@@ -1,5 +1,30 @@
 # CHANGELOG — Nickel
 
+## 2026-12-05 — Retour d'usage n°11 fusionné dans main
+- [DOC] Sur accord de Kinder (« Oui, fusionne ») : `nickel-unification-pieces` fusionnée dans `main`, branche supprimée. Le n°11 passera « En attente de ton test » après la validation du n°10.
+
+## 2026-12-05 — Retour d'usage n°11 : vérifié, accord de fusion attendu
+- [CHECK] Vérification finale par une session neuve : critères des étapes 1 à 3, version et APK réussis, aucun échec. Non vérifiés : critères à l'écran, installation par-dessus la 1.6.0, contrôle rapide.
+- [DOC] Bilan : « Gérer la maison » s'ouvre depuis « Maison » et reprend ses pièces et l'état des tâches ; version 1.7.0 (5006). Rien d'envoyé au Play Store.
+
+## 2026-12-05 — Retour d'usage n°11, étape 4 : version 1.7.0
+- [BUILD] Version 1.7.0 (5006), APK signé comme la 1.6.0 ; 290 tests de l'application, 7 du serveur, 5 des règles réussis ; captures et prompt de vérification prêts.
+
+## 2026-12-05 — Retour d'usage n°11, étape 3 : l'accès
+- [UI] « Gérer la maison » s'ouvre aussi depuis l'onglet « Maison », à côté de « Paramètres » (le bouton d'« Équipe » reste) ; les messages d'aide indiquent ce chemin.
+
+## 2026-12-05 — Retour d'usage n°11, étape 2 : les tâches
+- [UI] Dans « Gérer la maison », chaque tâche montre le même état et le même tour que l'accueil, dans le même ordre, avec sa fréquence et son produit ; l'astuce reste dans « Modifier » ; toucher la ligne propose « Modifier » et « Supprimer », rien ne se coche.
+
+## 2026-12-05 — Retour d'usage n°11, étape 1 : les pièces
+- [UI] « Gérer la maison » présente les pièces comme l'accueil (icône, cadre, résumé), repliées à l'ouverture ; pièce vide en cadre neutre « Aucune tâche » ; icône affichée entourée dans « Modifier la pièce » ; « Modifier » et « Supprimer » l'un sous l'autre.
+
+## 2026-12-05 — Retour d'usage n°11 : pause forfait avant l'étape 1
+- [DOC] Forfait à 85 % sur 5 h au démarrage du chantier : rien lancé ni codé, relais. Reprise à l'étape 1.
+
+## 2026-12-05 — Retour d'usage n°11 : plan validé
+- [DOC] « Gérer la maison » à unifier avec l'onglet « Maison » ; plan (4 étapes) et critères validés par Kinder (§ 37). Statut « Plan prêt », rien de codé.
+
 ## 2026-12-05 — Retour d'usage n°10 fusionné dans main
 - [DOC] Sur accord de Kinder (« Oui, fusionne ») : `nickel-retour-n10` fusionnée dans `main`, branche supprimée. Mission « En attente de ton test » (1.6.0 à installer).
 

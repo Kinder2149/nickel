@@ -9,6 +9,14 @@
 
 ```
 STATUT DU PROJET : Actif
+MISSION : Retour d'usage n°11 (unifier « Gérer la maison » avec l'onglet « Maison ») — En chantier
+ÉTAPE : 4/4 — Clôture — S — Faite
+REPRISE
+  Fait : étapes 1 à 3 ; suite complète au vert (290, serveur 7, règles 5) ; APK mobile/build/app/outputs/flutter-apk/Nickel-1.7.0.apk ; vérification finale sans échec ; fusionnée dans main le 2026-12-05 sur accord de Kinder
+  Reste : validation écrite du n°10 par Kinder, puis passage du n°11 « En attente de ton test » (R29), son test et sa validation
+  Prochaine action : recueillir la validation écrite du n°10 (la 1.7.0 contient la 1.6.0, un seul essai peut couvrir les deux)
+  Branche : main (Kinder2149/nickel)
+  Date : 2026-12-05
 MISSION : Retour d'usage n°10 (repérer les pièces dans l'onglet « Maison ») — En attente de ton test
 ÉTAPE : 3/3 — Clôture — S — Faite
 REPRISE
@@ -26,7 +34,7 @@ MISSION : Retour d'usage n°5 (formulaires guidés, messages d'erreur, historiqu
   Détail : validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance)
 MISSION : Jeu, mission 4 (objets permanents remplacés) — Close
 IDÉES PARQUÉES :
-  - « Gérer la maison » montre l'emoji enregistré, pas celui affiché dans l'onglet « Maison »
+  - « Gérer la maison » ouvert dans les 5 secondes après « Fait » peut montrer la tâche encore à faire (lu dans le code, non essayé)
   - Passer le projet au Flutter 3.50.1 du PC fixe (Gradle 9.3.1 exigé, « material » déprécié)
   - Marché : rayons trop bas sous la vitrine, et à garder en haut au défilement
   - Marché : prix « il manque » gris pâle ; objectif non repéré sur sa carte ; objets à succès et couverture « Sommet » pauvres à côté des images ; pointe du « Blason du lion » coupée
@@ -523,6 +531,14 @@ L'ensemble du cadrage est figé. L'exécution peut démarrer à l'étape 1.
 - 1.6.0 (5005) construite avec une copie à part de Flutter 3.41.4 (`G:\DEV_RAPIDE\flutter-3.41.4`, accord de Kinder). Le Flutter 3.50.1 du PC ne construit pas le projet (Gradle 8.14, 9.3.1 exigé) : passage à faire dans une mission à part.
 - Vérification finale : critères 1 à 7 et APK réussis, aucun échec. Non vérifiés : installation par-dessus la 1.5.0, contrôle rapide (service d'installation de l'émulateur en panne, deux essais), tout affichage sur un appareil. Le test de Kinder les couvre.
 - Choix faits sans nouvelle décision : « Autres » a aussi 🏠 et son cadre ; nom à deux mots reconnus, le premier écrit l'emporte (« Chambre avec douche » → 🛏️).
+- Envoi en test fermé Play : hors mission, accord à part.
+
+### Après le retour d'usage n°11 (2026-12-05)
+
+- 1.7.0 (5006), même certificat que la 1.6.0. Vérification finale : étapes 1 à 3, version et APK réussis, aucun échec. Non vérifiés : les quatre critères à l'écran, l'installation par-dessus la 1.6.0, le contrôle rapide, la police au maximum à l'image (prouvée par test).
+- Choix faits sans nouvelle décision : « Modifier » et « Supprimer » l'un sous l'autre (mots coupés côte à côte) ; lignes de tâche identiques à l'accueil, astuce retirée de la ligne ; les deux boutons de « Maison » passent sous « Bonjour » si la place manque.
+- Chantier poursuivi au-delà du seuil de forfait (85 %), sur demande de Kinder (« Continue »).
+- À regarder au test : dans une pièce dépliée, « Modifier » et « Supprimer » de la pièce passent avant les tâches et ne disent pas qu'ils visent la pièce.
 - Envoi en test fermé Play : hors mission, accord à part.
 
 ---
@@ -2153,4 +2169,66 @@ Accord avant la fusion ; installation de l'APK et test. La maison réellement ut
 
 ### Points d'attention
 - Flutter 3.50.1 sur le PC fixe modifie `pubspec.lock` et quatre autres fichiers au premier lancement et signale 45 avis « material déprécié » (CHANGELOG du 2026-12-05) : à traiter avant de construire l'APK de l'étape 2.
+- Envoi en test fermé Play : hors mission, accord de Kinder à part.
+
+---
+
+## 37. RETOUR D'USAGE #11 — UNIFIER « GÉRER LA MAISON » — cadrage et plan validés le 2026-12-05
+
+**Retour** : « Gérer la maison » ne montre pas les mêmes informations sur les pièces que l'onglet « Maison » (captures de Kinder, 1.6.0).
+**Validation** : orientation (« Oui, on part là-dessus ») puis plan et critères (« Je valide ») validés par Kinder le 2026-12-05.
+
+### Décisions
+- « Gérer la maison » reprend la présentation de l'onglet « Maison » ; ajouter, modifier et supprimer restent réservés à cet écran, et on n'y coche rien.
+- Un accès à « Gérer la maison » s'ajoute dans l'onglet « Maison » ; celui de l'onglet « Équipe » reste.
+- L'écran « Paramètres », la fiche d'une tâche et les données enregistrées ne changent pas.
+
+### Étapes et critères
+
+| # | Étape | Niveau | Fichiers pressentis | Preuve |
+|---|---|---|---|---|
+| 1 | Les pièces | S | `ecran_gestion.dart`, `widgets_accueil.dart`, leurs tests | N1 |
+| 2 | Les tâches | S | les mêmes | N1 |
+| 3 | L'accès | S | `ecran_accueil.dart`, `ecran_piece.dart`, leurs tests | N1 |
+| 4 | Clôture | S | version, documents | N3 |
+
+Compte : 4 Sonnet, 0 Haiku, 0 Opus.
+
+**Critères de l'étape 1**
+1. Chaque pièce qui a des tâches a la même icône, la même couleur de cadre et le même résumé sur les deux écrans.
+2. Les pièces sont repliées à l'ouverture et se déplient séparément.
+3. Une pièce vide reste visible, avec un cadre neutre et la mention « Aucune tâche ».
+4. Dans « Modifier la pièce », l'icône affichée est entourée. Enregistrer sans rien changer ne modifie pas la pièce.
+5. Une pièce dépliée permet toujours de la modifier, de la supprimer et d'ajouter des tâches (« faire la pièce » compris).
+
+**Critères de l'étape 2**
+1. Chaque ligne affiche le même état que sur l'accueil (en retard, aujourd'hui, à venir, jamais faite, faite) et, s'il y en a un, le tour.
+2. Elle affiche aussi sa fréquence et son produit. L'astuce reste visible dans « Modifier ».
+3. « Faire la pièce » reste la première ligne, et les tâches suivent le même ordre que sur l'accueil.
+4. Toucher une ligne propose « Modifier » et « Supprimer ». On ne coche rien depuis cet écran.
+
+**Critères de l'étape 3**
+1. Un bouton « Gérer la maison », à côté de « Paramètres » dans l'onglet « Maison », ouvre l'écran.
+2. Le bouton de l'onglet « Équipe » reste en place.
+3. Les messages qui disent « Équipe → Gérer la maison » indiquent le nouveau chemin.
+4. Les deux boutons restent lisibles avec la police Android au maximum.
+
+**Étape 4 — Clôture** : tous les tests, version 1.7.0 (5006) et APK installable par-dessus la 1.6.0, une capture de design par écran touché, vérification par une session neuve, puis accord de fusion de Kinder.
+
+### Critère de fin de mission (à l'écran, sur le téléphone)
+1. Depuis « Maison », « Gérer la maison » s'ouvre en un geste.
+2. Chaque pièce s'y reconnaît : même icône, même couleur, mêmes nombres.
+3. Une pièce dépliée montre l'état de chaque tâche.
+4. Une pièce et une tâche modifiées là se retrouvent modifiées sur l'accueil.
+
+### Interventions de Kinder
+Aucune pendant le chantier. Accord avant la fusion ; installation de l'APK et test. La maison réellement utilisée n'est jamais touchée par les tests.
+
+### Points d'attention
+- Réutiliser le classement et le rangement par pièce de l'accueil plutôt que les recopier. « Gérer la maison » aura besoin des membres et des réalisations en plus des pièces et des tâches.
+- Des tests existants supposent les tâches toujours visibles dans « Gérer la maison » (`test/faire_piece_test.dart`) : à adapter au repli.
+- Tâches sans pièce connue (cas non attendu) : si le rangement de l'accueil les montre sous « Autres », même chose ici, sans actions sur la pièce.
+- APK : Flutter 3.41.4 à part (`G:\DEV_RAPIDE\flutter-3.41.4\flutter`) ; le 3.50.1 du PC ne construit pas le projet.
+- Le retour n°10 attend encore le test de Kinder : il doit être validé avant que le n°11 passe « En attente de ton test » (R29).
+- Pas de carte graphify sur ce projet (`/graphify` proposé, non décidé).
 - Envoi en test fermé Play : hors mission, accord de Kinder à part.

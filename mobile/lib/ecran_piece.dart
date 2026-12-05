@@ -109,7 +109,7 @@ class _EcranPieceState extends State<EcranPiece> {
                   const SizedBox(height: 8),
                   if (sansTache)
                     const Text(
-                      'Cette pièce n\'a pas encore d\'autre tâche à cocher. Ajoutez-en depuis Équipe → Gérer la maison.',
+                      'Cette pièce n\'a pas encore d\'autre tâche à cocher. Ajoutez-en depuis l\'onglet « Maison » → Gérer la maison.',
                       style: TextStyle(color: Palette.encre),
                     )
                   else ...[
