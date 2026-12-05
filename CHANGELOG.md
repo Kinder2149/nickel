@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-05 — Retour d'usage n°11, étape 3 : l'accès
+- [UI] « Gérer la maison » s'ouvre aussi depuis l'onglet « Maison », à côté de « Paramètres » (le bouton d'« Équipe » reste) ; les messages d'aide indiquent ce chemin.
+
 ## 2026-12-05 — Retour d'usage n°11, étape 2 : les tâches
 - [UI] Dans « Gérer la maison », chaque tâche montre le même état et le même tour que l'accueil, dans le même ordre, avec sa fréquence et son produit ; l'astuce reste dans « Modifier » ; toucher la ligne propose « Modifier » et « Supprimer », rien ne se coche.
 

@@ -230,6 +230,12 @@ class _EcranAccueilState extends State<EcranAccueil> {
     );
   }
 
+  void _ouvrirGestion() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => EcranGestion(maisonId: widget.maisonId, monId: widget.profil.id)),
+    );
+  }
+
   // ------------------------------------------------------------ calculs
 
   String _nomPiece(Map<String, dynamic> t) {
@@ -277,24 +283,7 @@ class _EcranAccueilState extends State<EcranAccueil> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(22, 16, 12, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Bonjour ${widget.profil.prenom}',
-                      style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2.5, color: Palette.encreFaible),
-                    ),
-                  ),
-                  TextButton.icon(
-                    onPressed: _ouvrirParametres,
-                    icon: const Icon(Icons.settings_outlined, size: 16, color: Palette.encreDouce),
-                    label: const Text('Paramètres', style: TextStyle(color: Palette.encreDouce)),
-                  ),
-                ],
-              ),
-            ),
+            EnTeteAccueil(prenom: widget.profil.prenom, surGerer: _ouvrirGestion, surParametres: _ouvrirParametres),
             Container(
               margin: const EdgeInsets.fromLTRB(22, 4, 22, 16),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -346,7 +335,7 @@ class _EcranAccueilState extends State<EcranAccueil> {
       return const Padding(
         padding: EdgeInsets.all(22),
         child: Text(
-          'Aucune tâche pour l\'instant. Ajoutez-en depuis Équipe → Gérer la maison.',
+          'Aucune tâche pour l\'instant. Ajoutez-en depuis l\'onglet « Maison » → Gérer la maison.',
           style: TextStyle(color: Palette.encreDouce),
         ),
       );
@@ -512,6 +501,45 @@ class _EcranAccueilState extends State<EcranAccueil> {
           Text(libelle.toUpperCase(), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.5, color: Palette.encreFaible)),
           const SizedBox(height: 4),
           Text(texte, style: const TextStyle(color: Palette.encre)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Haut de l'onglet « Maison » : le bonjour et les deux accès. Les boutons
+/// passent à la ligne quand la place manque (grande police, petit écran).
+class EnTeteAccueil extends StatelessWidget {
+  const EnTeteAccueil({super.key, required this.prenom, required this.surGerer, required this.surParametres});
+
+  final String prenom;
+  final VoidCallback surGerer;
+  final VoidCallback surParametres;
+
+  Widget _acces(IconData icone, String libelle, VoidCallback action) => TextButton.icon(
+        onPressed: action,
+        icon: Icon(icone, size: 16, color: Palette.encreDouce),
+        label: Text(libelle, style: const TextStyle(color: Palette.encreDouce)),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 16, 12, 0),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            'Bonjour $prenom',
+            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2.5, color: Palette.encreFaible),
+          ),
+          Wrap(
+            children: [
+              _acces(Icons.home_work_outlined, 'Gérer la maison', surGerer),
+              _acces(Icons.settings_outlined, 'Paramètres', surParametres),
+            ],
+          ),
         ],
       ),
     );
