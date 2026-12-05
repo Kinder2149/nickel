@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-05 — Retour d'usage n°10, étape 2 : arrêtée avant l'APK, accord attendu
+- [CHECK] APK 1.6.0 non produit : Flutter 3.50.1 (stable) refuse l'outil de construction Android du projet (Gradle 8.14, minimum 9.3.1). Avant ce refus : analyse sans erreur (45 avis « déprécié »), 270 tests réussis. Rien d'installé, version restée 1.5.0+5004, modifications automatiques annulées.
+
 ## 2026-12-05 — Retour d'usage n°10, étape 1 : emoji et bordure des pièces
 - [FEAT] Onglet « Maison » : chaque pièce dans son cadre, grand emoji devant le nom (choisi à la main, sinon d'après le nom), bord rouge si retard, vert si rien à faire, noir fin sinon. Affichage seulement ; 270 tests réussis, 45 avis connus, rien vu sur appareil.
 
