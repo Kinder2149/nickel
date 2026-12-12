@@ -16,37 +16,15 @@ REPRISE
   Reste : test et validation écrite de Kinder
   Prochaine action : Kinder ouvre « Gérer la maison » depuis l'onglet « Maison » (1.7.0) et regarde les quatre critères du § 37
   Branche : main (Kinder2149/nickel)
-  Date : 2026-12-05
-MISSION : Publication Play Store, test fermé (étapes 1 et 2 closes, test fermé depuis le 27/10) — En attente (1)
-MISSION : Vérifications terrain (Mission A) — En attente (2)
-  Détail : statut d'origine « Plan validé » (hors liste)
-MISSION : Jeu, missions 1 à 3 (accessibilité, boucle de la semaine, collections) — Close
-  Détail : police au maximum réparée, validée par Kinder le 2026-11-11, fusionnée dans main (c6ec4e4)
-MISSION : Retour d'usage n°5 (formulaires guidés, messages d'erreur, historique) — Close
-  Détail : validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance)
-MISSION : Jeu, mission 4 (objets permanents remplacés) — Close
+  Date : 2026-12-12
+SERVICES : section 2
 IDÉES PARQUÉES :
-  - « Gérer la maison » ouvert dans les 5 secondes après « Fait » peut montrer la tâche encore à faire (lu dans le code, non essayé)
-  - Passer le projet au Flutter 3.50.1 du PC fixe (Gradle 9.3.1 exigé, « material » déprécié)
-  - Marché : rayons trop bas sous la vitrine, et à garder en haut au défilement
-  - Marché : prix « il manque » gris pâle ; objectif non repéré sur sa carte ; objets à succès et couverture « Sommet » pauvres à côté des images ; pointe du « Blason du lion » coupée
+  - « Gérer la maison » ouvert juste après « Fait » peut montrer la tâche encore à faire (lu dans le code, non essayé)
+  - Passer au Flutter 3.50.1 du PC fixe (Gradle 9.3.1 exigé)
+  - Marché : mise en page des rayons et prix « il manque » à revoir (voir section 38)
   - Fenêtre « Modifier » : couverture noire choisie sans repère visible
-  - Équipe : « XP vers le niveau suivant » presque illisible sur fond noir
   - Fiche Play Store : refaire la capture « profil » (ancien écran)
-  - Avant la production : noms et enseignes de marques visibles dans des images (SpaceX, ville cyberpunk)
-  - Profil : le « Bonjour » qui garde l'ancien prénom jusqu'au redémarrage (défaut déjà présent en 1.1.0)
-  - Avant la production : aligner la phrase de confidentialité « visibles uniquement par ses membres » sur les règles d'accès réelles
-  - Enrichir produits et astuces du modèle (Mission C)
-  - Refonte du modèle de tâches (Mission D)
-  - Objets de la Saison 1 inspirés de Game of Thrones, à traiter avant la production
-  - Faire la pièce : annoncer le bonus de 10 XP (bandeau, « Comment ça marche ? »)
-  - Faire la pièce : le bloc « Fait » compte la ligne comme une tâche de plus ; « Tour de … · Fait par … » prête à confusion ; « 1er · commence » en modification alors que le tour est ailleurs ; rien ne la distingue dans « Gérer la maison » ; ligne « déjà faite » décalée sur l'écran à cocher ; fiche avec « Pas de produit ni d'astuce »
-  - Formulaire d'une tâche ordinaire : aide et erreur de fréquence probablement coupées à police x2 (non vu à l'écran)
-  - Modèle générique à refaire à partir de « Chez nous » (demandé le 2026-09-30, avant la production)
-  - Images du jeu manquantes : « Les Kassos » (saison 4), une couverture en saison 1 et une en saison 3 (fiche 14), les 4 objets offerts à la collection complète (fiche 17)
-  - Nouveaux thèmes pour l'an 2 du jeu
 ```
-*(Bloc ajouté le 2026-10-30, validé par Kinder.)*
 
 ### Police au maximum — réparée (constatée le 2026-11-10, validée le 2026-11-11)
 
@@ -80,6 +58,15 @@ j'ouvre l'app
 ```
 
 Tout ce qui ne sert pas cette boucle est hors V1.
+
+---
+
+**Services** (R84 ; aucun service = écrire « aucun ». Jamais de clé ni de mot de passe ici)
+
+| Service | À quoi il sert | Outil d'accès (ligne de commande, Kinder, Chrome en lecture) | État de connexion (connecté, à connecter, à vérifier) et date |
+|---|---|---|---|
+| Firebase (Firestore, données du foyer partagées) | Stockage des tâches, membres et données de la maison | firebase (ligne de commande) | connecté (PC fixe, 2026-12-12) |
+| Google Play Console | Publication sur le Play Store (test fermé depuis le 27/10) | Kinder | à vérifier |
 
 ---
 
@@ -2224,3 +2211,50 @@ Aucune pendant le chantier. Accord avant la fusion ; installation de l'APK et te
 - Le retour n°10 attend encore le test de Kinder : il doit être validé avant que le n°11 passe « En attente de ton test » (R29).
 - Pas de carte graphify sur ce projet (`/graphify` proposé, non décidé).
 - Envoi en test fermé Play : hors mission, accord de Kinder à part.
+
+---
+
+## 38. BACKLOG
+
+### Sorti du bloc STATUT le 2026-12-12
+
+```
+STATUT DU PROJET : Actif
+MISSION : Retour d'usage n°11 (unifier « Gérer la maison » avec l'onglet « Maison ») — En attente de ton test
+ÉTAPE : 4/4 — Clôture — S — Faite
+REPRISE
+  Fait : étapes 1 à 4 ; vérification finale sans échec ; fusionnée dans main le 2026-12-05 sur accord de Kinder ; APK mobile/build/app/outputs/flutter-apk/Nickel-1.7.0.apk ; n°10 validé et clos le 2026-12-05
+  Reste : test et validation écrite de Kinder
+  Prochaine action : Kinder ouvre « Gérer la maison » depuis l'onglet « Maison » (1.7.0) et regarde les quatre critères du § 37
+  Branche : main (Kinder2149/nickel)
+  Date : 2026-12-05
+MISSION : Publication Play Store, test fermé (étapes 1 et 2 closes, test fermé depuis le 27/10) — En attente (1)
+MISSION : Vérifications terrain (Mission A) — En attente (2)
+  Détail : statut d'origine « Plan validé » (hors liste)
+MISSION : Jeu, missions 1 à 3 (accessibilité, boucle de la semaine, collections) — Close
+  Détail : police au maximum réparée, validée par Kinder le 2026-11-11, fusionnée dans main (c6ec4e4)
+MISSION : Retour d'usage n°5 (formulaires guidés, messages d'erreur, historique) — Close
+  Détail : validée sur émulateur le 2026-11-10 (réserve : essai téléphone de Kinder à sa convenance)
+MISSION : Jeu, mission 4 (objets permanents remplacés) — Close
+IDÉES PARQUÉES :
+  - « Gérer la maison » ouvert dans les 5 secondes après « Fait » peut montrer la tâche encore à faire (lu dans le code, non essayé)
+  - Passer le projet au Flutter 3.50.1 du PC fixe (Gradle 9.3.1 exigé, « material » déprécié)
+  - Marché : rayons trop bas sous la vitrine, et à garder en haut au défilement
+  - Marché : prix « il manque » gris pâle ; objectif non repéré sur sa carte ; objets à succès et couverture « Sommet » pauvres à côté des images ; pointe du « Blason du lion » coupée
+  - Fenêtre « Modifier » : couverture noire choisie sans repère visible
+  - Équipe : « XP vers le niveau suivant » presque illisible sur fond noir
+  - Fiche Play Store : refaire la capture « profil » (ancien écran)
+  - Avant la production : noms et enseignes de marques visibles dans des images (SpaceX, ville cyberpunk)
+  - Profil : le « Bonjour » qui garde l'ancien prénom jusqu'au redémarrage (défaut déjà présent en 1.1.0)
+  - Avant la production : aligner la phrase de confidentialité « visibles uniquement par ses membres » sur les règles d'accès réelles
+  - Enrichir produits et astuces du modèle (Mission C)
+  - Refonte du modèle de tâches (Mission D)
+  - Objets de la Saison 1 inspirés de Game of Thrones, à traiter avant la production
+  - Faire la pièce : annoncer le bonus de 10 XP (bandeau, « Comment ça marche ? »)
+  - Faire la pièce : le bloc « Fait » compte la ligne comme une tâche de plus ; « Tour de … · Fait par … » prête à confusion ; « 1er · commence » en modification alors que le tour est ailleurs ; rien ne la distingue dans « Gérer la maison » ; ligne « déjà faite » décalée sur l'écran à cocher ; fiche avec « Pas de produit ni d'astuce »
+  - Formulaire d'une tâche ordinaire : aide et erreur de fréquence probablement coupées à police x2 (non vu à l'écran)
+  - Modèle générique à refaire à partir de « Chez nous » (demandé le 2026-09-30, avant la production)
+  - Images du jeu manquantes : « Les Kassos » (saison 4), une couverture en saison 1 et une en saison 3 (fiche 14), les 4 objets offerts à la collection complète (fiche 17)
+  - Nouveaux thèmes pour l'an 2 du jeu
+```
+*(Bloc ajouté le 2026-10-30, validé par Kinder.)*
