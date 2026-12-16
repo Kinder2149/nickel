@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-16 — Fiche remise à plat
+- [DOC] Remise à plat de `PROJET_CONTEXTE.md` (2260 → moins de 400 lignes) : un seul bloc STATUT, ligne Famille (Perso, D1), sections 1 à 10 du gabarit. Historique déplacé mot pour mot dans `docs/historique_fiche.md`.
+
 ## 2026-12-05 — Retour d'usage n°10 clos
 - [DOC] Validation écrite de Kinder : « Je valide le 10 ». Détail dans `docs/archive/missions_closes.md`. Le n°11 passe « En attente de ton test ».
 
