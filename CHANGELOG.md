@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-19 — Famille Proche-petit groupe
+- [DOC] Fiche : famille « Proche-petit groupe » au lieu de « Perso » (décision de Kinder, D18) ; sections 5 et 7 ajoutées.
+
 ## 2026-12-16 — Fiche remise à plat
 - [DOC] Remise à plat de `PROJET_CONTEXTE.md` (2260 → moins de 400 lignes) : un seul bloc STATUT, ligne Famille (Perso, D1), sections 1 à 10 du gabarit. Historique déplacé mot pour mot dans `docs/historique_fiche.md`.
 

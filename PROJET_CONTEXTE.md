@@ -5,8 +5,8 @@
 > Créé le 2026-09-07 — Habitat pilote : appartement Val / Sam / Yo
 > La **section 4** contient les décisions figées inviolables.
 
-**Famille** : Perso
-**Dernière mise à jour** : 2026-12-16
+**Famille** : Proche-petit groupe
+**Dernière mise à jour** : 2026-12-19
 
 ---
 
@@ -38,14 +38,14 @@ IDÉES PARQUÉES :
 | Champ | Valeur |
 |---|---|
 | Nom | Nickel |
-| Famille | Perso |
+| Famille | Proche-petit groupe |
 | Type | Mobile |
 | Profil de design | à vérifier (non écrit dans la fiche d'origine) |
 | Objectif (1 phrase) | Répondre à une seule question : est-ce que cette application est réellement utilisée au quotidien par les 3 habitants ? |
 | Statut | Voir le bloc STATUT en tête de fichier |
 | Publié | test fermé depuis le 27/10 (Play Console, constat du 2026-11-28) |
 | Utilisateurs | 3 habitants de l'appartement pilote : Val, Sam, Yo |
-| Dernière mise à jour | 2026-12-16 |
+| Dernière mise à jour | 2026-12-19 |
 
 ### Objectif du pilote (texte de l'ancienne section 1)
 
@@ -253,6 +253,13 @@ Ce sont deux endroits différents du modèle : ils ne peuvent pas se confondre. 
 
 ---
 
+## 5. RÈGLES SPÉCIFIQUES AU PROJET
+
+- Hygiène git : voir `CLAUDE.md` du projet.
+- Autres règles propres au projet : à vérifier.
+
+---
+
 ## 6. DÉCISIONS FIGÉES — INVIOLABLES
 
 Ces décisions ne se rouvrent pas sans décision explicite de Kinder.
@@ -276,6 +283,7 @@ Ces décisions ne se rouvrent pas sans décision explicite de Kinder.
 | D15 | (2026-11-28) **Bibliothèque d'astuces supprimée** (onglet, page Sécurité, contenu) ; « Mon profil » prend sa place dans le menu. Le champ astuce d'une tâche reste. Remplace « deux portes » (§ 21) ; abandonne la Mission B. | L'onglet ne sert pas |
 | D16 | (2026-11-28) **Une tâche déjà faite aujourd'hui ne se coche pas une seconde fois** ; toutes les autres restent cochables (D7). | Éviter les points gagnés deux fois |
 | D17 | (2026-11-30) **Une tâche « faire la pièce » peut avoir un responsable désigné** ; les tâches ordinaires n'en ont toujours pas. Détail : § 35. Ajuste D11 et « aucun responsable de tâche, définitivement » (2026-09-30, § 23). | Dans un foyer à trois, une pièce revient chaque semaine à quelqu'un |
+| D18 | (2026-12-19) **Famille « Proche-petit groupe »** (décision de Kinder). Remplace « Perso ». | Les utilisateurs forment un cercle connu et fermé |
 
 ### Hors périmètre V1 — reporté
 
@@ -292,6 +300,23 @@ Ces décisions ne se rouvrent pas sans décision explicite de Kinder.
 ### Exclusions de contenu
 
 - Les chambres individuelles sont hors périmètre du ménage commun (gestion perso par habitant).
+
+---
+
+## 7. FICHIERS DE DOCUMENTATION
+
+| Fichier | Rôle |
+|---|---|
+| PROJET_CONTEXTE.md | Source de vérité (ce fichier) |
+| CHANGELOG.md | Historique des changements |
+| CLAUDE.md | Configuration de l'outil (hygiène git) |
+| docs/historique_fiche.md | Historique déplacé de cette fiche |
+| docs/archive/missions_closes.md | Missions closes (archive) |
+| docs/PROMPT_PEAUFINAGE_V2.md, docs/PROMPT_VERIFICATION_RETOUR10.md, docs/PROMPT_VERIFICATION_RETOUR11.md | Prompts de mission |
+| publication/PUBLICATION_PLAYSTORE.md | Publication Play Store |
+| mobile/README.md | à vérifier |
+
+Limite de 5 fichiers .md (famille Proche-petit groupe) : respect à vérifier (archivage ou exception à justifier en section 6).
 
 ---
 
