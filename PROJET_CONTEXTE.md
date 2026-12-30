@@ -17,9 +17,9 @@ STATUT DU PROJET : Actif
 MISSION : Envoi de la 1.7.0 en test fermé — En attente de ton test
 ÉTAPE : 4/4 — Clôture — S — Faite
 REPRISE
-  Fait : retour n°11 validé par Kinder le 2026-12-30 (« nickel validé ») ; paquet signé 1.7.0 (5006) prêt (publication/app-release.aab), même certificat que la 1.5.0 ; 290 tests verts. En test fermé sur Google : 1.5.0 (5004).
-  Reste : envoi de la 1.7.0 en test fermé par Kinder.
-  Prochaine action : Kinder téléverse le paquet dans la Play Console, notes de version en section 12 de publication/PUBLICATION_PLAYSTORE.md.
+  Fait : retour n°11 validé par Kinder le 2026-12-30 (« nickel validé ») ; paquet signé 1.7.0 (5006) prêt (publication/app-release.aab), même certificat que la 1.5.0 ; 290 tests verts ; envoyé par Kinder, en examen chez Google (production) le 2026-12-30.
+  Reste : verdict de Google ; accord de fusion de Kinder.
+  Prochaine action : Kinder écrit le verdict de Google sur la 1.7.0.
   Branche : version-1.7.0 (à fusionner dans main après accord de Kinder), dépôt Kinder2149/nickel
   Date : 2026-12-30
 SERVICES : section 2
