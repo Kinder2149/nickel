@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-30 — 1.7.0 (5006) : paquet Play prêt, rien d'envoyé
+- [BUILD] `publication/app-release.aab` signé (même certificat que la 1.5.0) ; `flutter analyze` sans problème, 290 tests sur 290 ; notes de version en section 12 de `publication/PUBLICATION_PLAYSTORE.md`.
+
 ## 2026-12-19 — Famille Proche-petit groupe
 - [DOC] Fiche : famille « Proche-petit groupe » au lieu de « Perso » (décision de Kinder, D18) ; sections 5 et 7 ajoutées.
 

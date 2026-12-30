@@ -12,7 +12,7 @@
 
 | Élément | Fichier | Note |
 |---|---|---|
-| Paquet à téléverser | `app-release.aab` (46 Mo) | version **1.5.0 (5004)** (construite le 2026-12-01, **pas encore envoyée**), signé avec la clé `nickel-release` ; non versionné dans git |
+| Paquet à téléverser | `app-release.aab` (46 Mo) | version **1.7.0 (5006)** (construite le 2026-12-30, **pas encore envoyée**, section 12), signé avec la clé `nickel-release` ; non versionné dans git |
 | Icône 512 × 512 | `icone-512.png` | |
 | Image de présentation 1024 × 500 | `image-presentation-1024x500.png` | |
 | 7 captures téléphone | `captures/1_accueil.png` … `7_profil.png` | 1140 × 2240 (rapport accepté par Play) |
@@ -267,5 +267,25 @@ Aussi :
 Onglet « Maison » : les pièces se repèrent mieux
 • Un grand emoji devant chaque pièce
 • Bord rouge s'il y a du retard, vert s'il n'y a rien à faire
+</fr-FR>
+```
+
+---
+
+## 12. Version 1.7.0 (5006) : paquet prêt, rien d'envoyé
+
+**Préparée le 2026-12-30** : `publication/app-release.aab`, même certificat que la 1.5.0. La 1.6.0 (5005) n'a pas été envoyée : les notes reprennent ses nouveautés.
+
+**Notes de version** :
+```
+<fr-FR>
+Les pièces se repèrent mieux
+• Onglet « Maison » : un grand emoji devant chaque pièce
+• Bord rouge s'il y a du retard, vert s'il n'y a rien à faire
+« Gérer la maison » repensé
+• Accessible aussi depuis l'onglet « Maison »
+• Mêmes pièces qu'à l'accueil, repliées à l'ouverture
+• Chaque tâche affiche son état, son tour, sa fréquence et son produit
+• Touchez une tâche pour la modifier ou la supprimer
 </fr-FR>
 ```
