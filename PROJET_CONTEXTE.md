@@ -14,14 +14,14 @@
 
 ```
 STATUT DU PROJET : Actif
-MISSION : Retour d'usage n°11 (unifier « Gérer la maison » avec l'onglet « Maison ») — En attente de ton test
+MISSION : Envoi de la 1.7.0 en test fermé — En attente de ton test
 ÉTAPE : 4/4 — Clôture — S — Faite
 REPRISE
-  Fait : étapes 1 à 4 ; vérification finale sans échec ; fusionnée dans main le 2026-12-05 sur accord de Kinder ; APK mobile/build/app/outputs/flutter-apk/Nickel-1.7.0.apk ; n°10 validé et clos le 2026-12-05
-  Reste : test et validation écrite de Kinder
-  Prochaine action : Kinder ouvre « Gérer la maison » depuis l'onglet « Maison » (1.7.0) et regarde les quatre critères du § 37
-  Branche : main (Kinder2149/nickel)
-  Date : 2026-12-16
+  Fait : retour n°11 validé par Kinder le 2026-12-30 (« nickel validé ») ; paquet signé 1.7.0 (5006) prêt (publication/app-release.aab), même certificat que la 1.5.0 ; 290 tests verts. En test fermé sur Google : 1.5.0 (5004).
+  Reste : envoi de la 1.7.0 en test fermé par Kinder.
+  Prochaine action : Kinder téléverse le paquet dans la Play Console, notes de version en section 12 de publication/PUBLICATION_PLAYSTORE.md.
+  Branche : version-1.7.0 (à fusionner dans main après accord de Kinder), dépôt Kinder2149/nickel
+  Date : 2026-12-30
 SERVICES : section 2
 IDÉES PARQUÉES :
   - « Gérer la maison » ouvert juste après « Fait » peut montrer la tâche encore à faire (lu dans le code, non essayé)
