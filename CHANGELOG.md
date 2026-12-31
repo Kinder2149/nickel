@@ -1,5 +1,8 @@
 # CHANGELOG — Nickel
 
+## 2026-12-31 — Envoi de la 1.7.0 clos
+- [DOC] Validé par Kinder (« c'est ok ») ; mission sortie du bloc STATUT, projet « En production », version-1.7.0 fusionnée dans main.
+
 ## 2026-12-30 — 1.7.0 (5006) : paquet Play prêt, rien d'envoyé
 - [BUILD] `publication/app-release.aab` signé (même certificat que la 1.5.0) ; `flutter analyze` sans problème, 290 tests sur 290 ; notes de version en section 12 de `publication/PUBLICATION_PLAYSTORE.md`.
 

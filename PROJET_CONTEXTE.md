@@ -13,15 +13,14 @@
 ## STATUT — fait foi pour les statuts (lu par Pilotage)
 
 ```
-STATUT DU PROJET : Actif
-MISSION : Envoi de la 1.7.0 en test fermé — En attente de ton test
-ÉTAPE : 4/4 — Clôture — S — Faite
+STATUT DU PROJET : En production
+MISSION : aucune
 REPRISE
-  Fait : retour n°11 validé par Kinder le 2026-12-30 (« nickel validé ») ; paquet signé 1.7.0 (5006) prêt (publication/app-release.aab), même certificat que la 1.5.0 ; 290 tests verts ; envoyé par Kinder, en examen chez Google (production) le 2026-12-30.
-  Reste : verdict de Google ; accord de fusion de Kinder.
-  Prochaine action : Kinder écrit le verdict de Google sur la 1.7.0.
-  Branche : version-1.7.0 (à fusionner dans main après accord de Kinder), dépôt Kinder2149/nickel
-  Date : 2026-12-30
+  Fait : « Envoi de la 1.7.0 » validé par Kinder le 2026-12-31 (1.7.0, « c'est ok ») et clos ; branche version-1.7.0 fusionnée dans main
+  Reste : rien d'obligatoire ; missions à venir en section 9
+  Prochaine action : aucune
+  Branche : main (Kinder2149/nickel)
+  Date : 2026-12-31
 SERVICES : section 2
 IDÉES PARQUÉES :
   - « Gérer la maison » ouvert juste après « Fait » peut montrer la tâche encore à faire (lu dans le code, non essayé)
@@ -323,7 +322,7 @@ Limite de 5 fichiers .md (famille Proche-petit groupe) : respect à vérifier (a
 ## 8. SESSION EN COURS
 
 **Graphify :** absent (pas de `graphify-out/GRAPH_REPORT.md`) → signalé ; `/graphify` à proposer, Kinder décide (R28)
-**Objectif de la session :** aucune session ouverte ; la mission en cours attend le test de Kinder (voir STATUT)
+**Objectif de la session :** aucune session ouverte ; aucune mission en cours (envoi de la 1.7.0 clos le 2026-12-31)
 **Résultat fin de session :** voir REPRISE du bloc STATUT
 
 ### Dernières suites de mission (texte de l'ancienne section 8, « Ce qui reste à décider »)
